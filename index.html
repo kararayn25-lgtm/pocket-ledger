@@ -1565,7 +1565,7 @@ function renderMore(){
    <label class="btn ghost" style="cursor:pointer">${T('imp')}<input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" id="imp" hidden></label>
    <div class="muted" style="width:100%">${T('dataLocal')}</div>
    <button class="btn danger sm" id="wipe">${T('wipe')}</button></div></div>
-  <div class="muted" style="text-align:center;margin:20px 0">${T("app")} · v3.6 · ${T('nTx',S.tx.length)}</div>`;
+  <div class="muted" style="text-align:center;margin:20px 0">${T("app")} · v3.7 · ${T('nTx',S.tx.length)}</div>`;
   moreView();
   $('sTheme').value=s.theme;$('sLang').value=L();
   $('sLang').onchange=e=>{s.lang=e.target.value;save();render()};
@@ -2113,18 +2113,35 @@ function ocrFrame(){if(OCRF)return OCRF;const u=ocrFrameURL(),org=new URL(u).ori
   OCRF=new Promise((res,rej)=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:1px;height:1px;border:0;left:-10px;top:-10px;opacity:0;pointer-events:none';
     const to=setTimeout(()=>{OCRF=null;f.remove();rej(new Error('reader frame did not start'))},20000);
     const on=e=>{const m=e.data;if(!m||m.pl!=='ocr'||e.source!==f.contentWindow)return;
-      if(m.ready){clearTimeout(to);res(f)}else if(m.prog){OCRP&&OCRP(m.prog)}else if(m.id&&OCRFQ[m.id]){const q=OCRFQ[m.id];delete OCRFQ[m.id];m.error?q[1](new Error(m.error)):q[0](m.text||'')}};
+      if(m.ready){clearTimeout(to);res(f)}else if(m.prog){OCRP&&OCRP(m.prog)}else if(m.id&&OCRFQ[m.id]){const q=OCRFQ[m.id];delete OCRFQ[m.id];m.error?q[1](new Error(m.error)):q[0]({text:m.text||'',conf:m.conf||0,lines:m.lines||[]})}};
     window.addEventListener('message',on);f.src=u;document.body.appendChild(f)});
   OCRF.catch(()=>{});OCRF.org=org;return OCRF}
 async function ocrRun(kind,c){
   if(ocrFrameURL()){const org=new URL(ocrFrameURL()).origin,f=await ocrFrame();const img=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('image')),'image/png'));
     return new Promise((res,rej)=>{const id=++OCRFN;OCRFQ[id]=[res,rej];setTimeout(()=>{if(OCRFQ[id]){delete OCRFQ[id];rej(new Error('timeout'))}},180000);f.contentWindow.postMessage({pl:'ocr',id,kind,img},org)})}
   if(kind==='ara'){if(!OCRA){const base=new URL(OCR_DIR,location.href).href;OCRA=await Tesseract.createWorker('ara',1,{workerPath:base+'worker.min.js',corePath:base+(simdOK()?'tesseract-core-simd-lstm.wasm.js':'tesseract-core-lstm.wasm.js'),langPath:base+'lang',gzip:!(location.protocol==='file:'&&window.AndroidBridge),workerBlobURL:location.protocol!=='file:',errorHandler:()=>{}});await OCRA.setParameters({tessedit_pageseg_mode:'6'})}
-    return (await OCRA.recognize(c)).data.text||''}
-  return ((await (await ocrWorker()).recognize(c)).data.text)||''}
-async function rcPrep(file){const url=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=url});
-  const long=Math.max(img.width,img.height);let k=Math.min(1,2400/long);if(long*k<1400)k=1400/long;
-  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    return ocrOut((await OCRA.recognize(c,{},{text:true,blocks:true})).data)}
+  return ocrOut((await (await ocrWorker()).recognize(c,{},{text:true,blocks:true})).data)}
+function ocrOut(d){const lines=[];(d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>lines.push({text:(l.text||'').trim(),conf:l.confidence||0}))));return {text:d.text||'',conf:d.confidence||0,lines}}
+async function rcImg(file){const url=URL.createObjectURL(file);try{return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('image could not be opened'));i.src=url})}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}}
+/* the receipt paper = the largest bright area; returns its box in image pixels (null = use the whole photo) */
+function rcPaper(img){try{const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height,k=300/Math.max(W0,H0),W=Math.max(1,Math.round(W0*k)),H=Math.max(1,Math.round(H0*k));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);const q=g.getImageData(0,0,W,H).data,n=W*H,y=new Uint8Array(n),h=new Uint32Array(256);
+  for(let i=0;i<n;i++){const v=(q[i*4]*299+q[i*4+1]*587+q[i*4+2]*114)/1000|0;y[i]=v;h[v]++}
+  let p=255,acc=0;while(p>0&&(acc+=h[p])<n*.02)p--;const t=p-30;const lab=new Int32Array(n),st=new Int32Array(n);let best=null,id=0;
+  for(let s0=0;s0<n;s0++){if(lab[s0]||y[s0]<=t)continue;id++;let sp=0,cnt=0,x0=W,x1=0,y0=H,y1=0;st[sp++]=s0;lab[s0]=id;
+    while(sp){const i=st[--sp],xx=i%W,yy=(i/W)|0;cnt++;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;
+      const nb=[xx>0?i-1:-1,xx<W-1?i+1:-1,yy>0?i-W:-1,yy<H-1?i+W:-1];for(const j of nb)if(j>=0&&!lab[j]&&y[j]>t){lab[j]=id;st[sp++]=j}}
+    if(!best||cnt>best.cnt)best={cnt,x0,x1,y0,y1}}
+  if(!best||best.cnt<n*.06)return null;const px=W*.05,py=H*.05;
+  const x0=Math.max(0,best.x0-px)/k,y0=Math.max(0,best.y0-py)/k,x1=Math.min(W,best.x1+px)/k,y1=Math.min(H,best.y1+py)/k;
+  return {x:x0,y:y0,w:x1-x0,h:y1-y0}}catch(e){return null}}
+/* crop to the paper, turn it (0/90/180/270° clockwise), scale and clean up for reading */
+function rcCanvas(img,box,rot){const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height;box=box||{x:0,y:0,w:W0,h:H0};
+  const side=rot===90||rot===270,bw=side?box.h:box.w,bh=side?box.w:box.h,long=Math.max(bw,bh),short=Math.min(bw,bh);
+  let k=Math.min(1,2400/long);if(long*k<1400)k=1400/long;if(short*k<1000)k=Math.min(1000/short,3200/long,2.5);
+  const c=document.createElement('canvas');c.width=Math.round(bw*k);c.height=Math.round(bh*k);const g=c.getContext('2d',{willReadFrequently:true});
+  g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);g.drawImage(img,box.x,box.y,box.w,box.h,-box.w*k/2,-box.h*k/2,box.w*k,box.h*k);g.setTransform(1,0,0,1,0,0);
   const d=g.getImageData(0,0,c.width,c.height),q=d.data,h=new Uint32Array(256);
   for(let i=0;i<q.length;i+=4){const y=(q[i]*299+q[i+1]*587+q[i+2]*114)/1000|0;q[i]=y;h[y]++}
   const n=q.length/4;let lo=0,hi=255,a=0;while(lo<255&&(a+=h[lo])<n*.01)lo++;a=0;while(hi>0&&(a+=h[hi])<n*.01)hi--;const sp=Math.max(1,hi-lo);
@@ -2133,10 +2150,13 @@ async function rcPrep(file){const url=URL.createObjectURL(file);const img=await 
 async function scanReceipt(file,prog){prog=prog||(()=>{});
   const steps={'loading tesseract core':[0,.15],'initializing tesseract':[.15,.2],'loading language traineddata':[.2,.45],'initializing api':[.45,.5],'recognizing text':[.5,1]};
   OCRP=m=>{const s=steps[m.status];if(s)prog(s[0]+(s[1]-s[0])*(m.progress||0),m.status==='recognizing text'?T('scanRead'):T('scanLoad'))};
-  prog(.02,T('scanLoad'));const c=await rcPrep(file);if(!ocrFrameURL())await ocrWorker();
-  const data={text:await ocrRun('main',c)};let r=parseReceipt(data.text||'');
+  prog(.02,T('scanLoad'));const img=await rcImg(file),box=rcPaper(img);if(!ocrFrameURL())await ocrWorker();
+  /* a receipt is long and narrow: if the paper lies sideways, read it turned; if the reader is unsure, try the other way round */
+  const order=box&&box.w>box.h*1.5?[90,270]:[0,180];let c=rcCanvas(img,box,order[0]),o=await ocrRun('main',c);
+  if(o.conf<60){prog(.5,T('scanRead'));const c2=rcCanvas(img,box,order[1]),o2=await ocrRun('main',c2);if(o2.conf>o.conf){o=o2;c=c2}}
+  const data={text:o.text};let r=parseReceipt(o.text,o.lines);
   if(!(r.amount>0)||!guessCat('exp',r)){prog(.9,T('scanRead'));try{
-    const t2=await ocrRun('ara',c);const r2=parseReceipt(t2);r={amount:r.amount>0?r.amount:r2.amount,cur:r.cur||r2.cur,date:r.date||r2.date,merchant:r2.merchant||r.merchant,text:(data.text||'')+'\n'+t2}}catch(e){}}
+    const o2=await ocrRun('ara',c),t2=o2.text;const r2=parseReceipt(t2,o2.lines);r={amount:r.amount>0?r.amount:r2.amount,cur:r.cur||r2.cur,date:r.date||r2.date,merchant:r2.merchant||r.merchant,text:(data.text||'')+'\n'+t2}}catch(e){}}
   OCRP=null;ocrIdle();return r}
 /* text helpers */
 const rcDig=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,',');
@@ -2147,14 +2167,15 @@ function rcNum(tok,cur){let x=tok.replace(/\s/g,'');const C=x.includes(','),D=x.
   else if(D){const p=x.split('.');if(p.length>2||(p[p.length-1].length===3&&cur!=='USD'&&cur!=='EUR'))x=x.replace(/\./g,'')}
   const v=parseFloat(x);return isFinite(v)?v:NaN}
 const RC_NUM=/\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,3})?/g;
-const RC_TOT=[[3,['grand total','net total','total amount','amount due','total due','balance due','total to pay','net amount','الاجمالي','اجمالي','المجموع الكلي','المبلغ الكلي','المبلغ الاجمالي','صافي المبلغ','الصافي','المطلوب','مجموع الفاتوره']],[2,['total','المجموع','مجموع','الكلي','الحساب']],[1,['amount','المبلغ','sum','net','صافي']]];
+const RC_TOT=[[3,['grand total','net total','total amount','amount due','total due','balance due','total to pay','net amount','الاجمالي','اجمالي','المجموع الكلي','المبلغ الكلي','المبلغ الاجمالي','صافي المبلغ','صافي مبلغ','الصافي','المطلوب','مجموع الفاتوره']],[2,['total','المجموع','مجموع','الكلي','الحساب']],[1,['amount','المبلغ','sum','net','صافي']]];
 const RC_EXC=['subtotal','sub total','sub-total','tax','vat','discount','change','cash','paid','tendered','tip','service','card','visa','qty','quantity','items','item','tel','phone','الفرعي','ضريبه','خصم','الباقي','المتبقي','نقدا','نقدي','المدفوع','مدفوع','عدد','الكميه','هاتف','رقم','خدمه'];
-function parseReceipt(text){const raw=rcDig(text);const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);const L=lines.map(arNorm);const all=arNorm(raw);
-  const cur=/\biqd\b|د\.?\s?ع|دينار|ع\.?\s?د/.test(all)?'IQD':/\$|\busd\b|دولار/.test(all)?'USD':/€|\beur\b|يورو/.test(all)?'EUR':'';
+function parseReceipt(text,olines){const BD=/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;const LC=new Map((olines||[]).map(l=>[rcDig(l.text).replace(BD,'').trim(),l.conf]));const raw=rcDig(text).replace(BD,'');const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);const L=lines.map(arNorm);const all=arNorm(raw);
+  const cur=/\biqd\b|د\.?\s?ع|دينار|ع\.?\s?د/.test(all)?'IQD':/\$\s?\d|\d\s?\$|\busd\b|دولار/.test(all)?'USD':/€|\beur\b|يورو/.test(all)?'EUR':'';
   const nums=(l)=>(l.replace(/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}(:\d{2})?\b/g,' ').match(RC_NUM)||[]).map(t=>rcNum(t,cur)).filter(v=>v>0&&v<1e10);
   let best=null;
-  L.forEach((l,i)=>{if(RC_EXC.some(w=>l.includes(w)))return;let st=0;for(const [k,ws] of RC_TOT)if(ws.some(w=>l.includes(w))){st=k;break}if(!st)return;
-    const free=j=>lines[j]&&!RC_EXC.some(w=>L[j].includes(w))&&!RC_TOT.some(([,ws])=>ws.some(w=>L[j].includes(w)));let ns=nums(lines[i]);if(!ns.length&&free(i+1))ns=nums(lines[i+1]);if(!ns.length&&free(i-1))ns=nums(lines[i-1]);if(!ns.length)return;
+  const isSub=l=>/اجمالي\s*ال?فر|sub\s*-?\s*tot/.test(l);
+  L.forEach((l,i)=>{if(RC_EXC.some(w=>l.includes(w))||isSub(l))return;let st=0;for(const [k,ws] of RC_TOT)if(ws.some(w=>l.includes(w))){st=k;break}if(!st)return;
+    const free=j=>lines[j]&&!RC_EXC.some(w=>L[j].includes(w))&&!isSub(L[j])&&!RC_TOT.some(([,ws])=>ws.some(w=>L[j].includes(w)));let ns=nums(lines[i]);if(!ns.length&&free(i+1))ns=nums(lines[i+1]);if(!ns.length&&free(i-1))ns=nums(lines[i-1]);if(!ns.length)return;
     const v=Math.max(...ns);if(!best||st>best.st||(st===best.st&&i>=best.i))best={st,i,v}});
   let amount=best?best.v:0;
   if(!amount){let mx=0;lines.forEach((l,i)=>{if(RC_EXC.some(w=>L[i].includes(w)))return;if(/\d{7,}/.test(l.replace(/[.,\s]/g,''))&&!/[.,]\d{3}/.test(l))return;nums(l).forEach(v=>{if(v>mx&&!(v>=1900&&v<=2100&&Number.isInteger(v)&&!/[.,]/.test(l)))mx=v})});amount=mx}
@@ -2165,12 +2186,14 @@ function parseReceipt(text){const raw=rcDig(text);const lines=raw.split(/\n/).ma
   let mm=raw.match(/\b(20\d{2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})\b/);if(mm)date=ok(+mm[1],+mm[2],+mm[3]);
   if(!date){mm=raw.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/);if(mm){date=ok(+mm[3],+mm[2],+mm[1])||ok(+mm[3],+mm[1],+mm[2])}}
   // shop name: first meaningful line near the top
-  let merchant='';for(const [i,l] of lines.slice(0,6).entries()){const n=L[i];if(/\bdate\b|تاريخ|\d[.,]\d{3}|\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/.test(n))break;if(/receipt|invoice|فاتوره|وصل|tel|phone|هاتف|date|تاريخ|www|http|@|vat|tax|ضريبه|رقم|^no\b|cashier|كاشير|street|road|\bst\b|شارع|طريق|حي |منطقه|محله|baghdad|basra|erbil|najaf|karbala|mosul|kirkuk|sulay|بغداد|البصره|بصره|اربيل|النجف|كربلاء|الموصل|كركوك|السليمانيه|الحله|بابل|الناصريه|العماره|الكوت|الديوانيه|السماوه|دهوك|تكريت|الرمادي|بعقوبه|ديالى|الانبار|ذي قار|ميسان|واسط/.test(n))continue;
+  let merchant='';for(let [i,l] of lines.slice(0,6).entries()){let n=L[i];if(LC.size&&LC.has(l)&&LC.get(l)<65)continue;
+    if(/^اسم\s|اسم\s*ال(فرع|فراع)|الفرع|branch/.test(n)){l=l.replace(/^\s*اسم\s*\S{1,6}(\s\S{1,2}(?=\s))?\s*[:：]?/,'').replace(/^.*?(اسم\s*ال(فرع|فراع)|الفرع|branch( name)?)\s*[:：]?/i,'').split(/[«»\-–|\/]/)[0].trim();n=arNorm(l);if(!l)continue}
+    const ar=(l.match(/[؀-ۿ]/g)||[]).length,la=(l.match(/[a-z]/gi)||[]).length;if(ar&&la&&Math.min(ar,la)>Math.max(ar,la)*.25)continue;if(/\bdate\b|تاريخ|\d[.,]\d{3}|\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/.test(n))break;if(/receipt|invoice|فاتوره|وصل|ايصال|tel|phone|هاتف|date|تاريخ|www|http|@|vat|tax|ضريبه|رقم|^no\b|cashier|كاشير|street|road|\bst\b|شارع|طريق|حي |منطقه|محله|baghdad|basra|erbil|najaf|karbala|mosul|kirkuk|sulay|بغداد|البصره|بصره|اربيل|النجف|كربلاء|الموصل|كركوك|السليمانيه|الحله|بابل|الناصريه|العماره|الكوت|الديوانيه|السماوه|دهوك|تكريت|الرمادي|بعقوبه|ديالى|الانبار|ذي قار|ميسان|واسط/.test(n))continue;
     const letters=(l.match(/\p{L}/gu)||[]).length;if(letters<3||letters<l.replace(/\s/g,'').length*.5)continue;merchant=l.replace(/[^\p{L}\p{N}&'’\- ]/gu,' ').replace(/\s+/g,' ').trim().slice(0,40);if(merchant)break}
   return {amount,cur,date,merchant,text}}
 /* category guess: what you saved before for this shop, then keywords */
-const RC_KW={cFood:['restaurant','cafe','coffee','pizza','burger','shawarma','grill','kebab','bakery','supermarket','market','hyper','grocery','groceries','food','kitchen','sweets','juice','meat','chicken','مطعم','كافيه','كوفي','مقهى','قهوه','بيتزا','برجر','برگر','شاورما','مشويات','كباب','فرن','مخبز','صمون','اسواق','سوق','سوبر','ماركت','هايبر','حلويات','عصير','مواد غذائيه','خضار','لحوم','قصاب','دجاج'],
- cTransport:['fuel','petrol','gasoline','diesel','gas station','taxi','careem','uber','parking','car wash','garage','tyre','tire','oil change','بنزين','وقود','محطه','كاز','تكسي','تاكسي','كريم','موقف','غسيل','كراج','اطارات','تبديل دهن','سياره'],
+const RC_KW={cFood:['restaurant','cafe','coffee','pizza','burger','shawarma','grill','kebab','bakery','supermarket','market','hyper','grocery','groceries','food','kitchen','sweets','juice','meat','chicken','مطعم','كافيه','كوفي','مقهى','قهوه','بيتزا','برجر','برگر','شاورما','مشويات','كباب','فرن','مخبز','صمون','اسواق','سوق','سوبر','ماركت','هايبر','حلويات','عصير','مواد غذائيه','خضار','لحوم','قصاب','دجاج','rice','milk','eggs','bread','sugar','flour','pasta','tuna','cheese','yogurt','butter','pepsi','cola','chips','biscuit','chocolate','apple','banana','tomato','potato','onion','cucumber','grapes','detergent','shampoo','tissue','رز','تمن','حليب','لبن','روب','جبن','جبنه','بيض','خبز','سكر','شاي','زيت','طحين','معكرونه','تونا','افخاذ','لحم','فواكه','خضروات','تفاح','موز','برتقال','عنب','خوخ','طماطه','بطاطا','خيار','بصل','ثوم','فلفل','كزبره','مشروب','بيبسي','كوكاكولا','كولا','شيبس','شوكولاته','بسكت','بسكويت','ايس كريم','معجون','شامبو','صابون','منظف','مسحوق','مناديل','مزيل','معلبات'],
+ cTransport:['fuel','petrol','gasoline','diesel','gas station','taxi','careem','uber','parking','car wash','garage','tyre','tire','oil change','بنزين','وقود','محطه وقود','محطه','كاز','تكسي','تاكسي','كريم تاكسي','موقف','غسيل سيارات','كراج','اطارات','تبديل دهن','سياره'],
  cHousing:['electricity','electric','water','rent','generator','maintenance','hardware','furniture','plumbing','كهرباء','ماء','ايجار','مولده','امبير','صيانه','اثاث','مواد بناء','سباك'],
  cShopping:['mall','store','fashion','clothes','clothing','shoes','electronics','boutique','مول','ملابس','احذيه','البسه','الكترونيات','متجر','بوتيك','عطور'],
  cHealth:['pharmacy','clinic','hospital','lab','laboratory','medical','dental','optical','doctor','medicine','صيدليه','عياده','مستشفى','مستشفي','مختبر','طبي','اسنان','بصريات','دواء','ادويه','طبيب','دكتور'],
@@ -2179,8 +2202,8 @@ const RC_KW={cFood:['restaurant','cafe','coffee','pizza','burger','shawarma','gr
  cFamily:['kids','baby','toys','diapers','اطفال','طفل','دمى','حفاضات'],
  cGifts:['gift','flowers','florist','هدايا','هديه','ورود','زهور','تبرع'],
  cPhone:['zain','asiacell','korek','internet','recharge','top up','topup','mobile','زين','اسياسيل','كورك','رصيد','انترنت','موبايل']};
-const RC_SUB={Groceries:['supermarket','market','hyper','grocery','groceries','اسواق','سوق','سوبر','ماركت','هايبر','مواد غذائيه','خضار','لحوم','قصاب'],Restaurants:['restaurant','cafe','coffee','pizza','burger','shawarma','grill','kebab','مطعم','كافيه','كوفي','مقهى','قهوه','بيتزا','برجر','شاورما','مشويات','كباب'],Snacks:['sweets','juice','snack','nuts','حلويات','عصير','مكسرات','بوظه','ايس كريم'],
- Fuel:['fuel','petrol','gasoline','diesel','gas station','بنزين','وقود','محطه','كاز'],Taxi:['taxi','careem','uber','تكسي','تاكسي','كريم'],Maintenance:['garage','tyre','tire','oil change','car wash','service center','كراج','اطارات','تبديل دهن','غسيل','صيانه'],
+const RC_SUB={Groceries:['supermarket','market','hyper','grocery','groceries','اسواق','سوق','سوبر','ماركت','هايبر','مواد غذائيه','خضار','لحوم','قصاب','rice','milk','eggs','bread','sugar','flour','pasta','tuna','cheese','yogurt','butter','pepsi','cola','chips','biscuit','chocolate','apple','banana','tomato','potato','onion','cucumber','grapes','detergent','shampoo','tissue','رز','تمن','حليب','لبن','روب','جبن','جبنه','بيض','خبز','سكر','شاي','زيت','طحين','معكرونه','تونا','افخاذ','لحم','فواكه','خضروات','تفاح','موز','برتقال','عنب','خوخ','طماطه','بطاطا','خيار','بصل','ثوم','فلفل','كزبره','مشروب','بيبسي','كوكاكولا','كولا','شيبس','شوكولاته','بسكت','بسكويت','ايس كريم','معجون','شامبو','صابون','منظف','مسحوق','مناديل','مزيل','معلبات'],Restaurants:['restaurant','cafe','coffee','pizza','burger','shawarma','grill','kebab','مطعم','كافيه','كوفي','مقهى','قهوه','بيتزا','برجر','شاورما','مشويات','كباب'],Snacks:['sweets','juice','snack','nuts','حلويات','عصير','مكسرات','بوظه','ايس كريم'],
+ Fuel:['fuel','petrol','gasoline','diesel','gas station','بنزين','وقود','محطه','كاز'],Taxi:['taxi','careem','uber','تكسي','تاكسي','كريم تاكسي'],Maintenance:['garage','tyre','tire','oil change','car wash','service center','كراج','اطارات','تبديل دهن','غسيل سيارات','صيانه'],
  Rent:['rent','ايجار'],Electricity:['electricity','electric','generator','كهرباء','مولده','امبير'],Water:['water','ماء','مياه'],Internet:['internet','wifi','انترنت'],
  Clothes:['clothes','clothing','fashion','shoes','boutique','ملابس','البسه','احذيه','بوتيك'],Electronics:['electronics','mobile','laptop','الكترونيات','موبايل','لابتوب'],
  Pharmacy:['pharmacy','medicine','صيدليه','دواء','ادويه'],Doctor:['clinic','doctor','dental','hospital','عياده','طبيب','دكتور','اسنان','مستشفى'],Lab:['lab','laboratory','مختبر','تحليل'],
@@ -2189,10 +2212,15 @@ function guessCat(type,r){const cats=S.categories[type]||[];if(!cats.length)retu
   const mk=arNorm(r.merchant||'').replace(/[^\p{L}\p{N} ]/gu,'').trim();const all=arNorm(r.text||'');const mer=arNorm(r.merchant||'');
   const learned=k=>{const v=L[k];return v&&v.type===type&&cats.some(c=>c.id===v.catId)?{catId:v.catId,sub:v.sub}:null};
   if(mk&&learned(mk))return learned(mk);
-  const hits=(ws)=>ws.reduce((a,w)=>{w=arNorm(w);if(w.length<3)return a;const re=new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'u');return a+(re.test(all)?1:0)+(re.test(mer)?3:0)},0);
-  let best=null;
+  /* the reader may spell the same shop slightly differently each time: accept 1-2 letters of difference */
+  if(mk.length>=5){const lev=(x,y)=>{let p=[...Array(y.length+1).keys()];for(let i=1;i<=x.length;i++){const q=[i];for(let j=1;j<=y.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(x[i-1]===y[j-1]?0:1));p=q}return p[y.length]};
+    let bk=null,bd=9;for(const k of Object.keys(L)){if(Math.abs(k.length-mk.length)>2)continue;const d=lev(k,mk);if(d<bd){bd=d;bk=k}}
+    if(bk&&bd<=(mk.length>=6?2:1)&&learned(bk))return learned(bk)}
+  const hits=(ws)=>ws.reduce((a,w)=>{w=arNorm(w);if(w.length<2)return a;const re=new RegExp('(^|[^\\p{L}])(?:ال|وال|بال|و|ب)?'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:s|es|ات|ه)?(?=$|[^\\p{L}])','u');return a+(re.test(all)?1:0)+(re.test(mer)?3:0)},0);
+  const units=(all.match(/\d\s*(?:كغم|كغ|غم|غ|مل|لتر|kg|gm|g|ml|ltr|l)(?![\p{L}])/gu)||[]).length;let best=null;
   for(const c of cats){const ws=[...(RC_KW[c.key]||[]),c.name||'',nm(c)];let sc=hits(ws);let sub='',sbest=0;
     for(const sname of c.subs||[]){const h=hits([...(RC_SUB[sname]||[]),sname,subT(sname)]);if(h>sbest){sbest=h;sub=sname}}
+    if(c.key==='cFood'&&units>=3){sc+=2;if((c.subs||[]).includes('Groceries')&&sub!=='Restaurants'){sub='Groceries'}}
     sc+=sbest;if(sc>0&&(!best||sc>best.sc))best={sc,catId:c.id,sub}}
   return best}
 
