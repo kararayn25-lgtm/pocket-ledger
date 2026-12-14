@@ -377,6 +377,7 @@ main .txrow,main .li[data-acct],main h3[data-explain^="grp:"],main .card[data-lo
 .scanprog,.scanres{background:var(--surface-2);border-radius:14px;padding:10px 12px;margin:-4px 0 12px;font-size:13px}
 .scanprog .bar{margin-top:6px;height:8px}.scanprog .bar i{background:var(--accent);transition:width .3s}
 .scanres{border:1px solid color-mix(in srgb,var(--good) 40%,transparent);background:color-mix(in srgb,var(--good) 9%,var(--surface));animation:rise .35s var(--ease) both}
+.scanres small{display:block;opacity:.7;font-size:11px;margin-top:4px;word-break:break-word}
 .scanres.warn{border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 12%,var(--surface))}
 .ocrtxt{white-space:pre-wrap;font-size:11.5px;max-height:180px;overflow:auto;background:var(--surface);border-radius:10px;padding:8px;margin:6px 0 0;unicode-bidi:plaintext}
 .i.filled{animation:filled 1.4s ease}@keyframes filled{0%,40%{box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 45%,transparent);border-color:var(--good)}}
@@ -1480,7 +1481,7 @@ function txForm(t){
       const box=()=>$('scanBox');const prog=(p,msg)=>{if(box())box().innerHTML=`<div class="scanprog"><div class="row" style="justify-content:space-between"><span>🔎 ${msg}</span><b>${Math.round(p*100)}%</b></div><div class="bar"><i style="width:${Math.round(p*100)}%;animation:none"></i></div></div>`};
       prog(0,T('scanLoad'));$('tScanL').classList.add('busy');
       try{const d=await shrinkImage(f,1280);t.photos.push(await photoPut(d));drawThumbs()}catch(err){}
-      let r;try{r=await scanReceipt(f,prog)}catch(err){if(box())box().innerHTML='';if($('tScanL'))$('tScanL').classList.remove('busy');return toast('⚠️ '+(err&&err.message==='NA'?T('scanNA'):T('scanFail')))}
+      let r;try{r=await scanReceipt(f,prog)}catch(err){if(box())box().innerHTML='';if($('tScanL'))$('tScanL').classList.remove('busy');if(err&&err.message==='NA')return toast('⚠️ '+T('scanNA'));console.error('scan',err);if(box())box().innerHTML='<div class="scanres warn">⚠️ '+esc(T('scanFail'))+'<small>'+esc(String(err&&err.message||err||'').slice(0,200))+'</small></div>';return toast('⚠️ '+T('scanFail'))}
       if(!$('tScan'))return;keep();
       if(r.amount>0)t.amount=String(r.amount);
       if(r.cur&&r.cur!==t.cur&&(r.cur===MAIN()||+S.settings.rates[r.cur]>0)){t.cur=r.cur;t._curTouched=true}
@@ -1564,7 +1565,7 @@ function renderMore(){
    <label class="btn ghost" style="cursor:pointer">${T('imp')}<input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" id="imp" hidden></label>
    <div class="muted" style="width:100%">${T('dataLocal')}</div>
    <button class="btn danger sm" id="wipe">${T('wipe')}</button></div></div>
-  <div class="muted" style="text-align:center;margin:20px 0">${T("app")} · v3.5 · ${T('nTx',S.tx.length)}</div>`;
+  <div class="muted" style="text-align:center;margin:20px 0">${T("app")} · v3.6 · ${T('nTx',S.tx.length)}</div>`;
   moreView();
   $('sTheme').value=s.theme;$('sLang').value=L();
   $('sLang').onchange=e=>{s.lang=e.target.value;save();render()};
@@ -2101,10 +2102,26 @@ async function ocrWorker(){clearTimeout(OCRT);if(OCRW)return OCRW;
   if(!window.Tesseract)await loadScript(OCR_DIR+'tesseract.min.js');
   const base=new URL(OCR_DIR,location.href).href;
   try{OCRW=await Tesseract.createWorker(['eng','ara'],1,{workerPath:base+'worker.min.js',corePath:base+(simdOK()?'tesseract-core-simd-lstm.wasm.js':'tesseract-core-lstm.wasm.js'),langPath:base+'lang',gzip:!(location.protocol==='file:'&&window.AndroidBridge),workerBlobURL:location.protocol!=='file:',logger:m=>OCRP&&OCRP(m),errorHandler:()=>{}})}
-  catch(e){OCRW=null;throw new Error(location.protocol==='file:'&&!window.AndroidBridge?'NA':'fail')}
+  catch(e){OCRW=null;throw new Error(location.protocol==='file:'&&!window.AndroidBridge?'NA':String(e&&e.message||e||'fail'))}
   try{await OCRW.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'})}catch(e){}
   return OCRW}
-function ocrIdle(){clearTimeout(OCRT);OCRT=setTimeout(()=>{if(OCRW){OCRW.terminate();OCRW=null}if(OCRA){OCRA.terminate();OCRA=null}},120000)}
+function ocrIdle(){clearTimeout(OCRT);OCRT=setTimeout(()=>{if(OCRW){OCRW.terminate();OCRW=null}if(OCRA){OCRA.terminate();OCRA=null}if(OCRF){OCRF.then(f=>f.remove(),()=>{});OCRF=null}},120000)}
+/* Android app: the reader runs in a frame served by the app at a secure internal address (file:// blocks its downloads) */
+let OCRF=null,OCRFN=0;const OCRFQ={};
+function ocrFrameURL(){try{return(window.AndroidBridge&&AndroidBridge.ocrUrl&&AndroidBridge.ocrUrl())||''}catch(e){return ''}}
+function ocrFrame(){if(OCRF)return OCRF;const u=ocrFrameURL(),org=new URL(u).origin;
+  OCRF=new Promise((res,rej)=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:1px;height:1px;border:0;left:-10px;top:-10px;opacity:0;pointer-events:none';
+    const to=setTimeout(()=>{OCRF=null;f.remove();rej(new Error('reader frame did not start'))},20000);
+    const on=e=>{const m=e.data;if(!m||m.pl!=='ocr'||e.source!==f.contentWindow)return;
+      if(m.ready){clearTimeout(to);res(f)}else if(m.prog){OCRP&&OCRP(m.prog)}else if(m.id&&OCRFQ[m.id]){const q=OCRFQ[m.id];delete OCRFQ[m.id];m.error?q[1](new Error(m.error)):q[0](m.text||'')}};
+    window.addEventListener('message',on);f.src=u;document.body.appendChild(f)});
+  OCRF.catch(()=>{});OCRF.org=org;return OCRF}
+async function ocrRun(kind,c){
+  if(ocrFrameURL()){const org=new URL(ocrFrameURL()).origin,f=await ocrFrame();const img=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('image')),'image/png'));
+    return new Promise((res,rej)=>{const id=++OCRFN;OCRFQ[id]=[res,rej];setTimeout(()=>{if(OCRFQ[id]){delete OCRFQ[id];rej(new Error('timeout'))}},180000);f.contentWindow.postMessage({pl:'ocr',id,kind,img},org)})}
+  if(kind==='ara'){if(!OCRA){const base=new URL(OCR_DIR,location.href).href;OCRA=await Tesseract.createWorker('ara',1,{workerPath:base+'worker.min.js',corePath:base+(simdOK()?'tesseract-core-simd-lstm.wasm.js':'tesseract-core-lstm.wasm.js'),langPath:base+'lang',gzip:!(location.protocol==='file:'&&window.AndroidBridge),workerBlobURL:location.protocol!=='file:',errorHandler:()=>{}});await OCRA.setParameters({tessedit_pageseg_mode:'6'})}
+    return (await OCRA.recognize(c)).data.text||''}
+  return ((await (await ocrWorker()).recognize(c)).data.text)||''}
 async function rcPrep(file){const url=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=url});
   const long=Math.max(img.width,img.height);let k=Math.min(1,2400/long);if(long*k<1400)k=1400/long;
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
@@ -2116,10 +2133,10 @@ async function rcPrep(file){const url=URL.createObjectURL(file);const img=await 
 async function scanReceipt(file,prog){prog=prog||(()=>{});
   const steps={'loading tesseract core':[0,.15],'initializing tesseract':[.15,.2],'loading language traineddata':[.2,.45],'initializing api':[.45,.5],'recognizing text':[.5,1]};
   OCRP=m=>{const s=steps[m.status];if(s)prog(s[0]+(s[1]-s[0])*(m.progress||0),m.status==='recognizing text'?T('scanRead'):T('scanLoad'))};
-  const w=await ocrWorker();prog(.5,T('scanRead'));const c=await rcPrep(file);
-  const {data}=await w.recognize(c);let r=parseReceipt(data.text||'');
-  if(!(r.amount>0)||!guessCat('exp',r)){prog(.9,T('scanRead'));try{if(!OCRA){OCRA=await Tesseract.createWorker('ara',1,{workerPath:new URL(OCR_DIR,location.href).href+'worker.min.js',corePath:new URL(OCR_DIR,location.href).href+(simdOK()?'tesseract-core-simd-lstm.wasm.js':'tesseract-core-lstm.wasm.js'),langPath:new URL(OCR_DIR,location.href).href+'lang',gzip:!(location.protocol==='file:'&&window.AndroidBridge),workerBlobURL:location.protocol!=='file:',errorHandler:()=>{}});await OCRA.setParameters({tessedit_pageseg_mode:'6'})}
-    const t2=(await OCRA.recognize(c)).data.text||'';const r2=parseReceipt(t2);r={amount:r.amount>0?r.amount:r2.amount,cur:r.cur||r2.cur,date:r.date||r2.date,merchant:r2.merchant||r.merchant,text:(data.text||'')+'\n'+t2}}catch(e){}}
+  prog(.02,T('scanLoad'));const c=await rcPrep(file);if(!ocrFrameURL())await ocrWorker();
+  const data={text:await ocrRun('main',c)};let r=parseReceipt(data.text||'');
+  if(!(r.amount>0)||!guessCat('exp',r)){prog(.9,T('scanRead'));try{
+    const t2=await ocrRun('ara',c);const r2=parseReceipt(t2);r={amount:r.amount>0?r.amount:r2.amount,cur:r.cur||r2.cur,date:r.date||r2.date,merchant:r2.merchant||r.merchant,text:(data.text||'')+'\n'+t2}}catch(e){}}
   OCRP=null;ocrIdle();return r}
 /* text helpers */
 const rcDig=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,',');
