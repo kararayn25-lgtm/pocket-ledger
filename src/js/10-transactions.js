@@ -43,7 +43,8 @@ function dueBannersHTML(){
 function renderTx(){
   $('title').textContent=T('titleTx');
   if(U.search!==null)return renderSearch();
-  $('subtabs').innerHTML=['daily','calendar','weekly','monthly','notes'].map(k=>`<button class="${U.sub===k?'on':''}" data-sub="${k}">${T(k)}</button>`).join('');
+  $('subtabs').innerHTML=['today','daily','calendar','weekly','monthly','notes'].map(k=>`<button class="${U.sub===k?'on':''}" data-sub="${k}">${T(k)}</button>`).join('');
+  if(U.sub==='today'){const r=renderToday();setSummary(totals(r.d.tl),T('today'),r.d.tl,null);$('main').innerHTML=dueBannersHTML()+r.html+backupBannerHTML();bindToday(r.d);return}
   const [a,b]=curRange();const list=txIn(a,b);const tt=totals(list);
   let h=heroHTML(tt,U.sub==='monthly'?String(U.y):T('monthNet'),list,[a,b])+dueBannersHTML()+backupBannerHTML();
   if(U.sub==='daily')h+=dayGroupsHTML(list);

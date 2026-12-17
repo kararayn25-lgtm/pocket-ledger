@@ -67,7 +67,9 @@ const firstPlainAcc=()=>S.accounts.find(a=>!a.loanId)?.id;
 const plain=s=>String(s).replace(/[⁦⁩]/g,'');
 
 /* ================= Accent themes ================= */
-const ACCENTS={blue:['#257de0','#1757ac','#338ced','#1b64be'],emerald:['#0d9b74','#08715a','#14b38a','#0b8566'],violet:['#6a4ce2','#4a32b0','#8a76ec','#5b41c9'],rose:['#d63a6a','#a8244f','#e85a87','#c23b67'],amber:['#c9731a','#9a5410','#e8913a','#c06e1d'],slate:['#3d5a80','#293f5c','#6f8fb8','#4a6a94']};
+let ACCENTS={blue:['#257de0','#1757ac','#338ced','#1b64be'],emerald:['#0d9b74','#08715a','#14b38a','#0b8566'],violet:['#6a4ce2','#4a32b0','#8a76ec','#5b41c9'],rose:['#d63a6a','#a8244f','#e85a87','#c23b67'],amber:['#c9731a','#9a5410','#e8913a','#c06e1d'],slate:['#3d5a80','#293f5c','#6f8fb8','#4a6a94']};
+/* item 16: Material You — the phone's accent colours as one more choice (Android 12+) */
+try{const sc=window.AndroidBridge&&AndroidBridge.sysColors&&AndroidBridge.sysColors();const a=sc?String(sc).split(','):[];if(a.length===4&&a.every(x=>/^#[0-9a-f]{6}$/i.test(x)))ACCENTS={you:a,...ACCENTS}}catch(e){}
 (function(){let css='';for(const [k,[l1,l2,d1,d2]] of Object.entries(ACCENTS)){
   css+=`:root[data-accent="${k}"]{--accent:${l1};--accent2:${l2}}`;
   css+=`@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"]))[data-accent="${k}"]{--accent:${d1};--accent2:${d2}}}`;
@@ -84,6 +86,7 @@ function applyTheme(){
   const col=getComputedStyle(r).getPropertyValue('--accent').trim();
   document.querySelector('meta[name=theme-color]').content=col;
   if(window.AndroidBridge&&AndroidBridge.setBarColor&&col)try{AndroidBridge.setBarColor(col)}catch(e){}
+  if(window.AndroidBridge&&AndroidBridge.setNavBar)try{const sf=getComputedStyle(r).getPropertyValue('--surface').trim()||'#ffffff';const h=sf.match(/^#([0-9a-f]{6})$/i);if(h){const n=parseInt(h[1],16),lum=(((n>>16)&255)*299+((n>>8)&255)*587+(n&255)*114)/1000;AndroidBridge.setNavBar(sf,lum>140)}}catch(e){}
 }
 
 /* ================= Recurring engine ================= */

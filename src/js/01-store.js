@@ -38,7 +38,7 @@ function migrate(){
   });
   ['exp','inc'].forEach(ty=>S.categories[ty].forEach(c=>{if(!c.key){const k=enKey(c.name,DEF_CATS[ty].map(x=>x[1]).concat(['cLoanInt']));if(k)c.key=k}}));
 }
-const APPV='4.9.1';
+const APPV='5.0';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS={db:null,raw:null,where:'ls',MARK:'pocketLedger.where',chain:Promise.resolve(),
@@ -93,11 +93,18 @@ function buildReminders(){const rs=S.settings.remind||{};if(rs.on===false)return
 function nativeSync(){const ab=AB();if(!ab||!S)return;
   try{if(ab.setReminders)ab.setReminders(JSON.stringify(buildReminders()),T('nChan'),T('nPub'))}catch(e){}
   try{if(ab.setWidgetData){const [a,b]=monthRange(now.getFullYear(),now.getMonth());const tt=totals(txIn(a,b));const hide=hasPin();
-    ab.setWidgetData(JSON.stringify({title:T('app')+' · '+MS(now.getMonth()),l1:T('spentM'),v1:hide?'•••••':plain(fmt(tt.exp)),l2:T('netM'),v2:hide?'•••••':plain(fmt(tt.net)),bExp:'− '+T('expenseS'),bInc:'+ '+T('incomeS')}))}}catch(e){}
-  try{if(ab.setBioText)ab.setBioText(T('bioL'),T('cancel'))}catch(e){}}
+    ab.setWidgetData(JSON.stringify({title:T('app')+' · '+MS(now.getMonth()),l1:T('spentM'),v1:hide?'•••••':plain(fmt(tt.exp)),l2:T('netM'),v2:hide?'•••••':plain(fmt(tt.net)),bExp:'− '+T('expenseS'),bInc:'+ '+T('incomeS'),...widgetExtra(tt,hide)}))}}catch(e){}
+  try{if(ab.setBioText)ab.setBioText(T('bioL'),T('cancel'))}catch(e){}
+  try{if(!nativeSync.qn&&ab.getQuickNotif&&ab.getQuickNotif()){nativeSync.qn=1;quickNotif(true)}}catch(e){}}
+/* widget, 3rd line: today's spending, or how much of the month's budget is used */
+function widgetExtra(tt,hide){const td=todayS();const sp=S.tx.filter(t=>t.date===td&&t.type==='exp').reduce((a,t)=>a+conv(t.amount,txCur(t)),0);let bt=0;for(const k in S.budgets)bt+=+S.budgets[k]||0;
+  if(hide)return {l3:T('tdSpent'),v3:'•••••',pct:-1};
+  if(bt>0){const ids=new Set(Object.keys(S.budgets));const [a,b]=monthRange(now.getFullYear(),now.getMonth());const used=txIn(a,b).filter(t=>t.type==='exp'&&ids.has(t.catId)).reduce((x,t)=>x+conv(t.amount,txCur(t)),0);const p=Math.round(used/bt*100);
+    return {l3:T('wBud',plain(fmt(sp))),v3:p+'%',pct:p}}
+  return {l3:T('tdSpent'),v3:plain(fmt(sp)),pct:-1}}
 let pendingAction=null;
 function runAction(a){if(!a||a==='open')return;if(!S||$('lock').classList.contains('show')){pendingAction=a;return}
-  closeModal();U.tab='tx';U.search=null;U.acctView=null;U.loanView=null;render();txForm({type:a==='add_inc'?'inc':'exp'})}
+  closeModal();U.tab='tx';U.search=null;U.acctView=null;U.loanView=null;render();txForm({type:a==='add_inc'?'inc':'exp'});if(a==='add_voice')setTimeout(()=>{const m=$('tMic');if(m)m.click()},450)}
 window.onLaunchAction=a=>setTimeout(()=>runAction(a),350);
 window.onBioInvalid=()=>{bioOff();toast(T('bioInv'));drawLockAlt()};
 function remindersHTML(){const ab=AB();if(!ab||!ab.setReminders)return '';const rs=S.settings.remind||{};const on=rs.on!==false;const blocked=ab.notifAllowed&&!ab.notifAllowed();

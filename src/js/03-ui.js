@@ -1,6 +1,6 @@
 /* ================= UI state ================= */
 const now=new Date();
-const U={tab:'tx',sub:'daily',y:now.getFullYear(),m:now.getMonth(),statType:'exp',statRange:'month',selDay:null,acctView:null,loanView:null,loanSub:'schedule',loanFilter:'active',search:null,statSub:'cats',budSub:'budget',rp:{preset:'thisM',from:'',to:''},fcH:30,fcAvg:false};
+const U={tab:'tx',sub:'today',y:now.getFullYear(),m:now.getMonth(),statType:'exp',statRange:'month',selDay:null,acctView:null,loanView:null,loanSub:'schedule',loanFilter:'active',search:null,statSub:'cats',budSub:'budget',rp:{preset:'thisM',from:'',to:''},fcH:30,fcAvg:false};
 const TABS=[['tx','📒','tabTx'],['stats','📊','tabStats'],['accounts','🏦','tabAcc'],['loans','🤝','tabLoans'],['budget','🎯','tabBudget'],['more','⚙️','tabMore']];
 const $=id=>document.getElementById(id);
 const isYearly=()=>(U.tab==='stats'&&U.statSub==='cats'&&U.statRange==='year')||(U.tab==='tx'&&U.sub==='monthly');
@@ -26,7 +26,7 @@ function render(){
   ({tx:renderTx,stats:renderStats,accounts:renderAccounts,loans:renderLoans,budget:renderBudget,more:renderMore})[U.tab]();
   const mn=$('main');mn.classList.remove('anim-up','anim-f','anim-b');if(dir){void mn.offsetWidth;mn.classList.add('anim-'+dir)}
   $('subtabs').querySelectorAll('button').forEach(b=>{if(b.querySelector('.si'))return;const k=b.dataset.sub||b.dataset.ssub||b.dataset.bsub||b.dataset.lfilter||b.dataset.lsub;const ic=SUBI[k];if(ic){b.title=b.textContent.trim();b.setAttribute('aria-label',b.title);b.innerHTML=`<span class="si">${ic}</span><span class="sl">${b.innerHTML}</span>`}});
-  mn.classList.toggle('cols',U.search===null&&((U.tab==='accounts'&&!U.acctView)||(U.tab==='loans'&&!U.loanView)||(U.tab==='budget'&&U.budSub==='budget')));
+  mn.classList.toggle('cols',U.search===null&&((U.tab==='tx'&&U.sub==='today')||(U.tab==='accounts'&&!U.acctView)||(U.tab==='loans'&&!U.loanView)||(U.tab==='budget'&&U.budSub==='budget')));
   OPEN=null;if(U.selKind){selPaint();selBar()}gestHint();
   LASTNAV=nav;placePill();placeInd(prevInd);
   animateCounts();if(U._flash)setTimeout(()=>{U._flash=null},50);

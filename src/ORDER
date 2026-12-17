@@ -18,6 +18,7 @@ js/18-a11y.js
 js/20-scan.js
 js/21-insights-entry.js
 js/22-prices-smart.js
+js/23-today-onboard.js
 js/30-app-icons.js
 js/99-boot.js
 foot.html
