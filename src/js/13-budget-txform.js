@@ -9,7 +9,7 @@ function renderBudget(){
   const prevSpent={};
   if(S.settings.carryOver){let y=U.y,m=U.m-1;if(m<0){m=11;y--}const [pa,pb]=monthRange(y,m);txIn(pa,pb).filter(t=>t.type==='exp'&&!hiddenIds.has(t.accountId)).forEach(t=>prevSpent[t.catId]=(prevSpent[t.catId]||0)+conv(t.amount,txCur(t)))}
   let totB=0,totS=0;
-  const rows=S.categories.exp.map(c=>{let bud=+S.budgets[c.id]||0;if(S.settings.carryOver&&bud)bud+=Math.max(0,bud-(prevSpent[c.id]||0));const s=spent[c.id]||0;if(bud){totB+=bud;totS+=s}return {c,bud,s}});
+  const rows=S.categories.exp.map(c=>{let bud=(+S.budgets[c.id]||0)+(typeof envAdj==='function'?envAdj(c.id):0);if(S.settings.carryOver&&bud)bud+=Math.max(0,bud-(prevSpent[c.id]||0));const s=spent[c.id]||0;if(bud){totB+=bud;totS+=s}return {c,bud,s}});
   const ta=parseD(a),tb=parseD(b);const dayPct=Math.min(100,Math.max(0,(new Date()-ta)/(tb-ta+864e5)*100));
   $('summary').style.display='grid';
   $('summary').innerHTML=`<div>${T('budget')}<b>${fmt(totB)}</b></div><div>${T('spentB')}<b class="exp">${fmt(totS)}</b></div><div>${T('remaining')}<b class="${totB-totS<0?'exp':'inc'}">${fmt(totB-totS)}</b></div>`;
@@ -162,7 +162,7 @@ function txForm(t){
         const sid='sp_'+uid();ls.forEach((l,k)=>{const x=JSON.parse(JSON.stringify(o));x.id=k?uid():o.id;x.ts=o.ts+k;x.catId=l.catId;x.amount=l.amount;delete x.sub;if(l.catId===t.catId&&t.sub)x.sub=t.sub;x.splitId=sid;if(k)delete x.photos;S.tx.push(x)});
         rcLearn(t._scan,o,type);storePrices(o);save();closeModal();render();toast(T('splitSaved',ls.length));return}
       const i=S.tx.findIndex(x=>x.id===o.id);
-      if(i>=0){const old=S.tx[i];const ch=diffTx(old,o);if(ch.length){o.hist=(old.hist||[]).concat([{ts:Date.now(),ch}]).slice(-10);o.mt=Date.now()}S.tx[i]=o}else S.tx.push(o);
+      if(i>=0){const old=S.tx[i];const ch=diffTx(old,o);if(ch.length){o.hist=(old.hist||[]).concat([{ts:Date.now(),ch}]).slice(-10);o.mt=Date.now()}S.tx[i]=o}else{S.tx.push(o);if(typeof roundUp==='function')roundUp(o)}
       const rep=$('tRep')?.value;
       if(rep){const r={id:uid(),freq:rep,next:addPeriod(o.date,rep),end:'',active:true,tpl:stripTx(o)};o.recId=r.id;S.recurring.push(r);toast(T('repeating',T('f_'+rep)))}
       if(t._scan&&t._scan.merchant&&type!=='tr'){const L=S.settings.rcptLearn=S.settings.rcptLearn||{};const k=arNorm(t._scan.merchantRaw||t._scan.merchant).replace(/[^\p{L}\p{N} ]/gu,'').trim();if(k.length>=3){delete L[k];L[k]={type,catId:o.catId,sub:o.sub||'',...(o.shop?{name:o.shop}:{})};const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}}

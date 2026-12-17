@@ -16,7 +16,7 @@ function render(){
   $('searchBtn').title=T('titleSearch');$('themeBtn').title=T('theme');
   if($('tabs').dataset.lang!==L()){$('tabs').dataset.lang=L();$('tabs').innerHTML='<span class="pill"></span>'+TABS.map(([k,e,l])=>`<button data-tab="${k}" title="${T(l)}" aria-label="${T(l)}"><span class="e">${e}</span><span class="tl">${T(l)}</span></button>`).join('')}
   $('tabs').querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===U.tab;if(on&&!b.classList.contains('on')){b.classList.add('just');setTimeout(()=>b.classList.remove('just'),450)}b.classList.toggle('on',on)});
-  const showNav=['tx','stats','budget'].includes(U.tab)&&U.search===null&&!(U.tab==='stats'&&U.statSub!=='cats')&&!(U.tab==='budget'&&U.budSub!=='budget');
+  const showNav=['tx','stats','budget'].includes(U.tab)&&U.search===null&&!(U.tab==='stats'&&U.statSub!=='cats')&&!(U.tab==='budget'&&U.budSub==='goals');
   $('mnav').style.visibility=showNav?'visible':'hidden';
   $('period').textContent=isYearly()?U.y:(MS(U.m)+' '+U.y);
   $('fab').style.display=(U.tab==='tx'||(U.tab==='accounts'&&!U.acctView)||(U.tab==='loans'&&!U.loanView))?'block':'none';
