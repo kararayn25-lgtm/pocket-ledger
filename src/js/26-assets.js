@@ -1,0 +1,222 @@
+/* ================= Assets: their own sub-tab under Accounts, detailed records, net worth, prices & rates ================= */
+Object.assign(I18N.en,{acSubA:'Accounts',acSubS:'Assets',nwAll:'Total net worth',nwAcc:'Accounts',nwAss:'Assets',nwInc:'incl. assets {0}',nwAdd:'+ Add asset',nwNone:'Add gold, cash at home, a house, land, a car or an investment — each one counts in your net worth.',
+  asGold:'Gold',asSilver:'Silver',asCash:'Cash / currency',asProp:'Property',asLand:'Land',asCar:'Car',asInv:'Investment',asOther:'Other',
+  asName:'Name',asKind:'Type',asWeight:'Weight',asUnit:'Unit',asKarat:'Karat',asPieces:'Pieces',asForm:'Form',asForms:['Jewellery','Coin','Bar'],asAmt:'Amount',asCur:'Currency',
+  asCost:'Purchase cost',asBuy:'Purchase date',asVal:'Current value',asValH:'Leave empty to use the purchase cost',asArea:'Area (m²)',asLoc:'Location / where it is kept',asRef:'Number (deed, plate, serial…)',
+  asModel:'Make & model',asYear:'Year',asDep:'Yearly depreciation %',asDepH:'Used when no current value is set',asUnits:'Units / shares',asUPrice:'Price per unit',asRent:'Monthly income (rent, profit)',
+  asNotes:'Notes',asExcl:'Leave out of net worth',asSave:'Save',asDel:'Delete asset',asDelQ:'Delete this asset?',asEdit:'Edit',asUpd:'Update value',asSell:'Sold',asSellQ:'Sale amount',asSellAcc:'Put the money in',asSellNone:'Nowhere (just record)',
+  asSold:'Sold',asSoldOn:'Sold {0} for {1}',asGain:'Gain',asLoss:'Loss',asHeld:'Held {0}',asYrs:'{0} y',asMos:'{0} mo',asPerG:'{0} / g',asHist:'Value history',asNoPrice:'Set the {0} price to value this',
+  asTot:'Assets total',asCostT:'Total cost',asGL:'Gain / loss',asCount:'{0} assets',asRentY:'Income {0} / month',asDetails:'Details',asSaleInc:'Sale of {0}',
+  rtT:'Prices & exchange rates',rtUsd:'US dollar',rtEur:'Euro',rtGold:'Gold 21k',rtSilver:'Silver',rtAuto:'Auto',rtMan:'Manual',rtUpd:'Update now',rtLast:'Updated {0}',rtNever:'Not updated yet',rtFail:'Could not update — check the internet. Your last prices are kept.',rtOk:'Prices updated',
+  rtMode:'How to set it',rtAutoH:'Updates by itself (needs internet). Free sources give the global / official rate — the Baghdad exchange (البورصة) is often higher, so you can add the difference.',rtAdj:'Add / subtract %',rtVal:'Price',rtPer:'per',rtNet:'Turn on internet once, then prices update by themselves every few hours.',rtWhich:'Source: open.er-api.com (currencies), gold-api.com (gold, silver). Only the price is downloaded — nothing about you is sent.',
+  rtPerUsd:'IQD for 1 USD',rtPerEur:'IQD for 1 EUR'});
+Object.assign(I18N.ar,{acSubA:'الحسابات',acSubS:'الأصول',nwAll:'صافي الثروة الكلي',nwAcc:'الحسابات',nwAss:'الأصول',nwInc:'مع الأصول {0}',nwAdd:'+ إضافة أصل',nwNone:'أضف الذهب أو النقد في البيت أو البيت أو الأرض أو السيارة أو الاستثمار — كل أصل يُحسب ضمن ثروتك.',
+  asGold:'ذهب',asSilver:'فضة',asCash:'نقد / عملة',asProp:'عقار',asLand:'أرض',asCar:'سيارة',asInv:'استثمار',asOther:'أخرى',
+  asName:'الاسم',asKind:'النوع',asWeight:'الوزن',asUnit:'الوحدة',asKarat:'العيار',asPieces:'عدد القطع',asForm:'الشكل',asForms:['مصوغات','ليرة / عملة','سبيكة'],asAmt:'المبلغ',asCur:'العملة',
+  asCost:'سعر الشراء',asBuy:'تاريخ الشراء',asVal:'القيمة الحالية',asValH:'اتركها فارغة ليُستخدم سعر الشراء',asArea:'المساحة (م²)',asLoc:'الموقع / مكان الحفظ',asRef:'الرقم (السند، اللوحة، التسلسل…)',
+  asModel:'الشركة والموديل',asYear:'سنة الصنع',asDep:'نسبة الاستهلاك السنوي %',asDepH:'تُستخدم عند عدم إدخال قيمة حالية',asUnits:'الوحدات / الأسهم',asUPrice:'سعر الوحدة',asRent:'الدخل الشهري (إيجار، أرباح)',
+  asNotes:'ملاحظات',asExcl:'لا تحسبه ضمن الثروة',asSave:'حفظ',asDel:'حذف الأصل',asDelQ:'حذف هذا الأصل؟',asEdit:'تعديل',asUpd:'تحديث القيمة',asSell:'بيع',asSellQ:'مبلغ البيع',asSellAcc:'أضف المبلغ إلى',asSellNone:'لا شيء (تسجيل فقط)',
+  asSold:'مُباعة',asSoldOn:'بيعت في {0} بمبلغ {1}',asGain:'ربح',asLoss:'خسارة',asHeld:'منذ {0}',asYrs:'{0} سنة',asMos:'{0} شهر',asPerG:'{0} / غ',asHist:'تاريخ القيمة',asNoPrice:'ضع سعر {0} لتقييم هذا الأصل',
+  asTot:'مجموع الأصول',asCostT:'مجموع الكلفة',asGL:'الربح / الخسارة',asCount:'{0} أصول',asRentY:'دخل {0} شهرياً',asDetails:'التفاصيل',asSaleInc:'بيع {0}',
+  rtT:'الأسعار وأسعار الصرف',rtUsd:'الدولار',rtEur:'اليورو',rtGold:'ذهب عيار 21',rtSilver:'الفضة',rtAuto:'تلقائي',rtMan:'يدوي',rtUpd:'تحديث الآن',rtLast:'آخر تحديث {0}',rtNever:'لم يُحدَّث بعد',rtFail:'تعذّر التحديث — تأكد من الإنترنت. بقيت آخر أسعارك كما هي.',rtOk:'تم تحديث الأسعار',
+  rtMode:'طريقة الإدخال',rtAutoH:'يتحدث وحده (يحتاج إنترنت). المصادر المجانية تعطي السعر العالمي / الرسمي — وسعر البورصة في بغداد غالباً أعلى، فيمكنك إضافة الفرق.',rtAdj:'إضافة / طرح %',rtVal:'السعر',rtPer:'لكل',rtNet:'شغّل الإنترنت مرة، وبعدها تتحدث الأسعار وحدها كل بضع ساعات.',rtWhich:'المصدر: open.er-api.com (العملات)، gold-api.com (الذهب والفضة). يُنزَّل السعر فقط — ولا يُرسل أي شيء عنك.',
+  rtPerUsd:'دينار مقابل 1 دولار',rtPerEur:'دينار مقابل 1 يورو'});
+
+const AKIND={gold:['🪙','asGold','#d4a017'],silver:['🥈','asSilver','#94a3b8'],cash:['💵','asCash','#16a34a'],prop:['🏠','asProp','#2563eb'],land:['🌍','asLand','#65a30d'],car:['🚗','asCar','#ea580c'],inv:['📈','asInv','#7c3aed'],other:['💎','asOther','#db2777']};
+const OZ=31.1035;
+/* gold is stored as the 21k price per gram or per mithqal; silver per gram (999) */
+function goldPG(){const g=S.settings.gold;if(!g||!(+g.price>0))return 0;return conv(+g.price/(g.unit==='mq'?5:1),g.cur||MAIN())}
+function silverPG(){const g=S.settings.silver;if(!g||!(+g.price>0))return 0;return conv(+g.price/(g.unit==='mq'?5:1),g.cur||MAIN())}
+const asGrams=a=>(+a.qty||0)*(a.unit==='mq'?5:1);
+function asYears(a,to){if(!a.buy)return 0;return Math.max(0,(parseD(to||todayS())-parseD(a.buy))/(365.25*864e5))}
+function assetVal(a){if(a.sold)return 0;
+  if(a.kind==='gold')return asGrams(a)*goldPG()*(+a.karat||21)/21;
+  if(a.kind==='silver')return asGrams(a)*silverPG();
+  if(a.kind==='cash')return conv(+a.qty||0,a.cur||MAIN());
+  if(a.kind==='inv'&&+a.units>0&&+a.uprice>0)return conv(+a.units*+a.uprice,a.cur||MAIN());
+  if(+a.value>0)return conv(+a.value,a.cur||MAIN());
+  const cost=conv(+a.cost||0,a.costCur||a.cur||MAIN());
+  if(a.kind==='car'&&+a.dep>0)return cost*Math.pow(1-Math.min(90,+a.dep)/100,asYears(a));
+  return cost}
+const assetCost=a=>conv(+a.cost||0,a.costCur||a.cur||MAIN());
+const assetsLive=()=>(S.assets||[]).filter(a=>!a.sold);
+function assetsTotal(){return assetsLive().filter(a=>!a.excl).reduce((s,a)=>s+assetVal(a),0)}
+function accNet(){let n=0;S.accounts.forEach(a=>{if(!isExcl(a))n+=balance(a.id,null,MAIN())});return n}
+function nwSnap(total){const k=todayS().slice(0,7);S.nwHist=S.nwHist||{};if(Math.round(S.nwHist[k]||0)!==Math.round(total)){S.nwHist[k]=Math.round(total);const ks=Object.keys(S.nwHist).sort();while(ks.length>36)delete S.nwHist[ks.shift()]}}
+function spark(v,W,H,col){if(v.length<2)return '';const mn=Math.min(...v),mx=Math.max(...v);
+  const pts=v.map((x,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-4-(mx>mn?(x-mn)/(mx-mn):.5)*(H-8)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" class="nwsp" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col||'var(--accent)'}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+function asHeld(a){const y=asYears(a);if(!a.buy)return '';return T('asHeld',y>=1?T('asYrs',y.toFixed(y<10?1:0)):T('asMos',Math.max(0,Math.round(y*12))))}
+function asSub(a){const u=L()==='ar'?{g:'غ',mq:'مثقال'}:{g:'g',mq:'mithqal'};
+  if(a.kind==='gold')return `${+a.qty||0} ${u[a.unit||'g']} · ${a.karat||21}k${+a.pieces>1?' · ×'+a.pieces:''}`;
+  if(a.kind==='silver')return `${+a.qty||0} ${u[a.unit||'g']}`;
+  if(a.kind==='cash')return fmt(+a.qty||0,a.cur||MAIN());
+  if(a.kind==='inv'&&+a.units>0)return `${+a.units} × ${fmt(+a.uprice||0,a.cur||MAIN())}`;
+  if(a.kind==='car')return [a.model,a.year].filter(Boolean).map(esc).join(' · ');
+  if(a.kind==='prop'||a.kind==='land')return [a.area?a.area+' م²'.replace('م²',L()==='ar'?'م²':'m²'):'',esc(a.loc||'')].filter(Boolean).join(' · ');
+  return esc(a.loc||'')}
+function glHTML(v,c){if(!(c>0))return '';const d=v-c,p=d/c*100;return `<span class="asgl ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(p).toFixed(p>=10||p<=-10?0:1)}%</span>`}
+function asNeedPrice(a){return (a.kind==='gold'&&!goldPG())||(a.kind==='silver'&&!silverPG())}
+
+/* ---------- prices & rates: manual or automatic ---------- */
+const RT=[['USD','rtUsd','💵'],['EUR','rtEur','💶'],['gold','rtGold','🪙'],['silver','rtSilver','🥈']];
+const rtCfg=k=>((S.settings.rateAuto||{})[k])||{on:false,adj:0};
+const rtAnyAuto=()=>RT.some(([k])=>rtCfg(k).on);
+function rtShow(k){if(k==='gold'){const g=S.settings.gold;return g&&+g.price>0?`${fmt(+g.price,g.cur||MAIN())} / ${T(g.unit==='mq'?'gpMq':'gpG')}`:'—'}
+  if(k==='silver'){const g=S.settings.silver;return g&&+g.price>0?`${fmt(+g.price,g.cur||MAIN())} / ${T(g.unit==='mq'?'gpMq':'gpG')}`:'—'}
+  const r=+S.settings.rates[k];return r>0?fmt(r,'IQD'):'—'}
+async function rtFetchJSON(url){const c=new AbortController();const tm=setTimeout(()=>c.abort(),9000);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+let rtBusy=false;
+async function ratesUpdate(force){if(rtBusy)return false;const U0=S.settings.rateUpd||{};if(!force&&(!rtAnyAuto()||Date.now()-(U0.t||0)<6*36e5))return false;rtBusy=true;let ok=false,err='';
+  try{const fx=['USD','EUR'].filter(k=>rtCfg(k).on),mt=['gold','silver'].filter(k=>rtCfg(k).on);
+    if(fx.length||mt.length){const j=await rtFetchJSON('https://open.er-api.com/v6/latest/USD');const iq=+(j&&j.rates&&j.rates.IQD);if(!(iq>0))throw new Error('no IQD');
+      for(const k of fx){const adj=1+(+rtCfg(k).adj||0)/100;S.settings.rates[k]=k==='USD'?Math.round(iq*adj*100)/100:Math.round(iq/(+j.rates.EUR||1)*adj*100)/100}
+      if(mt.length&&!rtCfg('USD').on&&!(+S.settings.rates.USD>0))S.settings.rates.USD=Math.round(iq)}
+    for(const k of mt){const sym=k==='gold'?'XAU':'XAG';const j=await rtFetchJSON('https://api.gold-api.com/price/'+sym);const oz=+(j&&j.price);if(!(oz>0))throw new Error('no '+sym);
+      const adj=1+(+rtCfg(k).adj||0)/100;const old=S.settings[k]||{};const unit=old.unit||(k==='gold'?'mq':'g');
+      const perG=oz/OZ*(k==='gold'?21/24:1);S.settings[k]={price:Math.round(perG*(unit==='mq'?5:1)*adj*100)/100,unit,cur:'USD',d:todayS(),auto:1}}
+    ok=true}catch(e){err=String(e&&e.message||e);try{logErr('rates',err)}catch(e2){}}
+  S.settings.rateUpd={t:ok?Date.now():(U0.t||0),err:ok?'':err,try:Date.now()};rtBusy=false;save();if(U.tab==='accounts')render();return ok}
+function ratesCardHTML(){const u=S.settings.rateUpd||{};
+  return `<div class="card cpad" id="rtCard"><h3>💱 ${T('rtT')}${rtAnyAuto()?`<button class="btn sm" id="rtNow">${T('rtUpd')}</button>`:''}</h3>
+   <div class="list">${RT.map(([k,l,ic])=>`<div class="li click" data-rt="${k}"><div class="ic">${ic}</div><div class="grow"><b>${T(l)}</b><div class="muted">${k==='USD'?T('rtPerUsd'):k==='EUR'?T('rtPerEur'):''}</div></div><div style="text-align:end"><b>${rtShow(k)}</b><div><span class="rtb ${rtCfg(k).on?'on':''}">${T(rtCfg(k).on?'rtAuto':'rtMan')}${rtCfg(k).on&&+rtCfg(k).adj?` ${+rtCfg(k).adj>0?'+':''}${+rtCfg(k).adj}%`:''}</span></div></div></div>`).join('')}</div>
+   ${rtAnyAuto()?`<div class="muted" style="margin-top:6px">${u.t?T('rtLast',new Date(u.t).toLocaleString(L()==='ar'?'ar-IQ':'en-GB',{dateStyle:'medium',timeStyle:'short'})):T('rtNever')}${u.err&&u.try>(u.t||0)?` · <span class="up-bad">${T('rtFail')}</span>`:''}</div>`:''}</div>`}
+function rateForm(k){const c=Object.assign({on:false,adj:0},rtCfg(k));const metal=k==='gold'||k==='silver';const g=Object.assign({price:'',unit:k==='gold'?'mq':'g',cur:MAIN()},S.settings[k]||{});
+  const val=metal?g.price:(S.settings.rates[k]||'');const lbl=RT.find(x=>x[0]===k);
+  openModal(`<h2>${lbl[2]} ${T(lbl[1])}<button class="iconbtn" data-close>✕</button></h2>
+   <span class="muted" style="font-weight:600">${T('rtMode')}</span><div class="seg" id="rtSeg" style="margin:6px 0 10px"><button data-m="0" class="${c.on?'':'on'}">${T('rtMan')}</button><button data-m="1" class="${c.on?'on':''}">${T('rtAuto')}</button></div>
+   <div id="rtA" class="muted" style="margin-bottom:8px">${T('rtAutoH')}</div>
+   <label class="f" id="rtAdjW"><span>${T('rtAdj')}</span><input class="i" id="rtAdj" inputmode="decimal" value="${+c.adj||0}"></label>
+   <div id="rtM"><div class="grid2"><label class="f"><span>${T('rtVal')}${metal?'':' ('+T(k==='USD'?'rtPerUsd':'rtPerEur')+')'}</span><input class="i" data-money id="rtV" inputmode="decimal" value="${esc(val)}"></label>
+    ${metal?`<label class="f"><span>${T('asCur')}</span><select class="i" id="rtC">${[...new Set([MAIN(),'IQD','USD'])].map(x=>`<option ${g.cur===x?'selected':''}>${x}</option>`).join('')}</select></label>`:''}</div></div>
+   ${metal?`<label class="f"><span>${T('rtPer')}</span><select class="i" id="rtU"><option value="mq" ${g.unit==='mq'?'selected':''}>${T('gpMq')}</option><option value="g" ${g.unit==='g'?'selected':''}>${T('gpG')}</option></select></label>`:''}
+   <div class="muted" id="rtSrc" style="font-size:12px;margin-bottom:8px">${T('rtWhich')}</div>
+   <div class="row"><button class="btn" id="rtSave">${T('save')}</button></div>`);
+  let on=c.on;const sh=()=>{$('rtSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===on));['rtA','rtAdjW','rtSrc'].forEach(id=>$(id).style.display=on?'':'none');$('rtM').style.display=on?'none':''};sh();
+  $('rtSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{on=b.dataset.m==='1';sh()});
+  $('rtSave').onclick=async()=>{const ra=S.settings.rateAuto=S.settings.rateAuto||{};ra[k]={on,adj:Math.max(-50,Math.min(100,parseFloat($('rtAdj').value)||0))};
+    if(metal&&$('rtU'))g.unit=$('rtU').value;
+    if(!on){const v=calc($('rtV').value);if(!(v>0))return toast(T('invalidAmt'));
+      if(metal){const cu=$('rtC').value;if(!ensureRate(cu))return;S.settings[k]={price:v,unit:g.unit,cur:cu,d:todayS()}}else S.settings.rates[k]=v}
+    else if(metal&&S.settings[k])S.settings[k].unit=g.unit;
+    save();closeModal();render();if(on){toast('…');const ok=await ratesUpdate(true);toast(T(ok?'rtOk':'rtFail'))}}}
+
+/* ---------- the Assets sub-tab ---------- */
+function renderAssets(){const as=S.assets=S.assets||[];const live=assetsLive(),sold=as.filter(a=>a.sold);const an=accNet(),at=assetsTotal(),all=an+at;nwSnap(all);
+  const cost=live.filter(a=>!a.excl).reduce((s,a)=>s+assetCost(a),0),gl=live.filter(a=>!a.excl&&+a.cost>0).reduce((s,a)=>s+assetVal(a)-assetCost(a),0);
+  $('summary').style.display='grid';$('summary').innerHTML=`<div>${T('asTot')}<b>${fmt(at)}</b></div><div>${T('asCostT')}<b>${fmt(cost)}</b></div><div>${T('asGL')}<b class="${gl<0?'exp':'inc'}">${gl>=0?'+':''}${fmt(gl)}</b></div>`;
+  const byK={};live.forEach(a=>{(byK[a.kind]=byK[a.kind]||[]).push(a)});const kt=k=>byK[k].filter(a=>!a.excl).reduce((s,a)=>s+assetVal(a),0);
+  const hist=Object.keys(S.nwHist||{}).sort().slice(-12).map(k=>S.nwHist[k]);
+  let h=`<div class="hero"><div data-explain="nw"><div class="lbl"><span class="w">${T('nwAll')}</span></div><div class="big" data-count="${all}">${fmt(all)}</div></div>
+   <div class="two"><div><span class="lbl">${T('nwAcc')}</span><b>${fmt(an)}</b></div><div><span class="lbl">${T('nwAss')}</span><b>${fmt(at)}</b></div></div>${hist.length>1?`<div class="herosp">${spark(hist,300,40,'rgba(255,255,255,.9)')}</div>`:''}</div>`;
+  h+=`<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn" id="asNew">${T('nwAdd')}</button></div>`;
+  if(at>0){h+=`<div class="card cpad"><div class="asdist">${Object.keys(AKIND).filter(k=>byK[k]&&kt(k)>0).map(k=>`<i style="width:${(kt(k)/at*100).toFixed(2)}%;background:${AKIND[k][2]}" title="${esc(T(AKIND[k][1]))}"></i>`).join('')}</div>
+    <div class="aslegend">${Object.keys(AKIND).filter(k=>byK[k]&&kt(k)>0).map(k=>`<span><i style="background:${AKIND[k][2]}"></i>${T(AKIND[k][1])} ${(kt(k)/at*100).toFixed(0)}%</span>`).join('')}</div></div>`}
+  if(!live.length)h+=`<div class="card"><div class="empty"><span class="big">💎</span>${T('nwNone')}</div></div>`;
+  for(const k of Object.keys(AKIND)){const l=byK[k];if(!l)continue;
+    h+=`<div class="card"><h3><span>${AKIND[k][0]} ${T(AKIND[k][1])}</span><span>${fmt(kt(k))}</span></h3><div class="list">${l.sort((x,y)=>assetVal(y)-assetVal(x)).map(a=>{const v=assetVal(a);
+      return `<div class="li click" data-asset="${a.id}"><div class="ic" style="${chipBg(AKIND[k][2])}">${AKIND[k][0]}</div><div class="grow" style="min-width:0"><b>${esc(a.name||T(AKIND[k][1]))}</b><div class="muted">${asSub(a)}${+a.rent>0?' · '+T('asRentY',fmt(+a.rent,a.cur||MAIN())):''}</div></div>
+       <div style="text-align:end" class="${a.excl?'faded':''}"><b>${asNeedPrice(a)?'—':fmt(v)}</b><div>${asNeedPrice(a)?`<span class="muted">${T('asNoPrice',T(k==='gold'?'asGold':'asSilver'))}</span>`:glHTML(v,assetCost(a))}</div></div></div>`}).join('')}</div></div>`}
+  h+=ratesCardHTML();
+  if(sold.length)h+=`<div class="card"><h3>${T('asSold')}</h3><div class="list">${sold.map(a=>`<div class="li click faded" data-asset="${a.id}"><div class="ic">${(AKIND[a.kind]||AKIND.other)[0]}</div><div class="grow"><b>${esc(a.name||T((AKIND[a.kind]||AKIND.other)[1]))}</b><div class="muted">${T('asSoldOn',fdate(a.sold.d),fmt(+a.sold.amt,a.sold.cur||MAIN()))}</div></div>${+a.cost>0?glHTML(conv(+a.sold.amt,a.sold.cur||MAIN()),assetCost(a)):''}</div>`).join('')}</div></div>`;
+  $('main').innerHTML=h;
+  $('asNew').onclick=()=>assetForm();$('main').querySelectorAll('[data-asset]').forEach(r=>r.onclick=()=>assetView(r.dataset.asset));
+  $('main').querySelectorAll('[data-rt]').forEach(r=>r.onclick=()=>rateForm(r.dataset.rt));
+  if($('rtNow'))$('rtNow').onclick=async e=>{e.stopPropagation();e.target.disabled=true;const ok=await ratesUpdate(true);toast(T(ok?'rtOk':'rtFail'))}}
+
+/* ---------- one asset: details sheet ---------- */
+function assetView(id){const a=(S.assets||[]).find(x=>x.id===id);if(!a)return;const K=AKIND[a.kind]||AKIND.other;const v=assetVal(a),c=assetCost(a);
+  const rows=[];const R=(l,x)=>{if(x!==''&&x!=null&&x!==0)rows.push(`<tr><td class="muted">${l}</td><td>${x}</td></tr>`)};
+  R(T('asKind'),T(K[1]));
+  if(a.kind==='gold'||a.kind==='silver'){R(T('asWeight'),asSub(a));if(a.kind==='gold'){R(T('asForm'),a.form!=null?T('asForms')[+a.form]:'');R(T('rtVal'),goldPG()?T('asPerG',fmt(goldPG()*(+a.karat||21)/21)):'—')}else R(T('rtVal'),silverPG()?T('asPerG',fmt(silverPG())):'—')}
+  if(a.kind==='cash')R(T('asAmt'),fmt(+a.qty||0,a.cur||MAIN()));
+  if(a.kind==='inv'){R(T('asUnits'),a.units||'');R(T('asUPrice'),+a.uprice>0?fmt(+a.uprice,a.cur||MAIN()):'')}
+  if(a.kind==='car'){R(T('asModel'),esc(a.model||''));R(T('asYear'),a.year||'');R(T('asDep'),+a.dep>0?a.dep+'%':'')}
+  if(a.kind==='prop'||a.kind==='land')R(T('asArea'),a.area||'');
+  R(T('asRef'),esc(a.ref||''));R(T('asLoc'),esc(a.loc||''));R(T('asBuy'),a.buy?fdate(a.buy)+' · '+asHeld(a):'');R(T('asCost'),+a.cost>0?fmt(+a.cost,a.costCur||a.cur||MAIN()):'');
+  R(T('asRent'),+a.rent>0?fmt(+a.rent,a.cur||MAIN()):'');R(T('asNotes'),esc(a.notes||'').replace(/\n/g,'<br>'));
+  const hv=(a.hist||[]).map(x=>x.v);const d=v-c;
+  openModal(`<h2>${K[0]} ${esc(a.name||T(K[1]))}<button class="iconbtn" data-close>✕</button></h2>
+   ${a.sold?`<div class="banner">${T('asSoldOn',fdate(a.sold.d),fmt(+a.sold.amt,a.sold.cur||MAIN()))}</div>`:`<div class="muted" style="font-weight:600">${T('asVal')}</div><div style="font-size:28px;font-weight:800">${asNeedPrice(a)?'—':fmt(v)}</div>
+   ${c>0&&!asNeedPrice(a)?`<div class="${d>=0?'inc':'exp'}" style="font-weight:700">${T(d>=0?'asGain':'asLoss')} ${fmt(Math.abs(d))} ${glHTML(v,c)}</div>`:''}${a.excl?`<div class="muted">${T('asExcl')}</div>`:''}`}
+   ${hv.length>1?`<div class="muted" style="margin-top:10px">${T('asHist')}</div>${spark(hv,300,50,K[2])}`:''}
+   <h3 style="margin:14px 0 4px;font-size:15px">${T('asDetails')}</h3><table class="t astab">${rows.join('')}</table>
+   <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" id="avEdit">${T('asEdit')}</button>${!a.sold&&['prop','land','car','inv','other'].includes(a.kind)?`<button class="btn ghost" id="avUpd">${T('asUpd')}</button>`:''}${a.sold?'':`<button class="btn ghost" id="avSell">${T('asSell')}</button>`}<button class="btn ghost danger" id="avDel">${T('asDel')}</button></div>`);
+  $('avEdit').onclick=()=>{closeModal();setTimeout(()=>assetForm(a.id),220)};
+  if($('avUpd'))$('avUpd').onclick=()=>{const n=calc(prompt(T('asUpd')+' ('+(a.cur||MAIN())+')',a.kind==='inv'&&+a.units>0?a.uprice||'':a.value||''));if(!(n>0))return;if(a.kind==='inv'&&+a.units>0)a.uprice=n;else a.value=n;asHistPush(a);a.mt=Date.now();save();closeModal();render()};
+  if($('avSell'))$('avSell').onclick=()=>{closeModal();setTimeout(()=>assetSell(a.id),220)};
+  $('avDel').onclick=()=>{if(!confirm(T('asDelQ')))return;S.assets=S.assets.filter(x=>x.id!==a.id);save();closeModal();render()}}
+function asHistPush(a){const v=Math.round(assetVal(a));a.hist=(a.hist||[]).filter(x=>x.d!==todayS());a.hist.push({d:todayS(),v});if(a.hist.length>60)a.hist=a.hist.slice(-60)}
+function assetSell(id){const a=S.assets.find(x=>x.id===id);const accs=S.accounts.filter(x=>!x.loanId);
+  openModal(`<h2>${T('asSell')} · ${esc(a.name||'')}<button class="iconbtn" data-close>✕</button></h2>
+   <div class="grid2"><label class="f"><span>${T('asSellQ')}</span><input class="i" data-money id="slA" inputmode="decimal" value="${Math.round(assetVal(a))||''}"></label><label class="f"><span>${T('date')}</span><input class="i" type="date" id="slD" value="${todayS()}"></label></div>
+   <label class="f"><span>${T('asSellAcc')}</span><select class="i" id="slAcc"><option value="">${T('asSellNone')}</option>${accs.map(x=>`<option value="${x.id}">${esc(nm(x))}</option>`).join('')}</select></label>
+   <div class="row"><button class="btn" id="slSave">${T('save')}</button></div>`);
+  $('slSave').onclick=()=>{const v=calc($('slA').value);if(!(v>0))return toast(T('invalidAmt'));const d=$('slD').value||todayS(),ac=$('slAcc').value;
+    a.sold={d,amt:v,cur:MAIN()};a.mt=Date.now();
+    if(ac){const ci=(S.categories.inc||[]).find(c=>c.key==='cInvest')||(S.categories.inc||[]).find(c=>c.key==='cOther')||(S.categories.inc||[])[0];S.tx.push({id:uid(),type:'inc',date:d,amount:v,accountId:ac,catId:ci?ci.id:'',note:T('asSaleInc',a.name||T((AKIND[a.kind]||AKIND.other)[1])),desc:'',ts:Date.now(),cur:MAIN(),tags:[]})}
+    save();closeModal();render()}}
+
+/* ---------- add / edit ---------- */
+function assetForm(id){const old=(S.assets||[]).find(x=>x.id===id);
+  const a=Object.assign({kind:'gold',name:'',qty:'',unit:'g',karat:21,pieces:'',form:0,cur:MAIN(),cost:'',costCur:MAIN(),buy:'',value:'',area:'',loc:'',ref:'',model:'',year:'',dep:'',units:'',uprice:'',rent:'',notes:'',excl:false},old?JSON.parse(JSON.stringify(old)):{});
+  const curs=[...new Set([MAIN(),'IQD','USD','EUR',...Object.keys(S.settings.rates||{})])];
+  const cs=(id,v)=>`<select class="i" id="${id}">${curs.map(c=>`<option ${v===c?'selected':''}>${c}</option>`).join('')}</select>`;
+  const F=(id,l,v,o)=>`<label class="f" data-k="${o&&o.k||''}"><span>${l}</span><input class="i" id="${id}" ${o&&o.t?`type="${o.t}"`:''} ${o&&o.num?'inputmode="decimal"':''} ${o&&o.money?'data-money':''} value="${esc(v??'')}" ${o&&o.ph?`placeholder="${esc(o.ph)}"`:''}></label>`;
+  openModal(`<h2>${old?esc(a.name||T(AKIND[a.kind][1])):T('nwAdd').replace('+ ','')}<button class="iconbtn" data-close>✕</button></h2>
+   <div class="chips" id="asK">${Object.keys(AKIND).map(k=>`<span class="chip ${a.kind===k?'on':''}" data-ak="${k}">${AKIND[k][0]} ${T(AKIND[k][1])}</span>`).join('')}</div>
+   ${F('asN',T('asName'),a.name)}
+   <div class="grid2" data-for="gold silver">${F('asW',T('asWeight'),['gold','silver'].includes(a.kind)?a.qty:'',{num:1})}<label class="f"><span>${T('asUnit')}</span><select class="i" id="asU"><option value="g" ${a.unit!=='mq'?'selected':''}>${T('gpG')}</option><option value="mq" ${a.unit==='mq'?'selected':''}>${T('gpMq')}</option></select></label></div>
+   <div class="grid2" data-for="gold"><label class="f"><span>${T('asKarat')}</span><select class="i" id="asKt">${[24,22,21,18,14].map(k=>`<option ${+a.karat===k?'selected':''}>${k}</option>`).join('')}</select></label>
+    <label class="f"><span>${T('asForm')}</span><select class="i" id="asFm">${T('asForms').map((x,i)=>`<option value="${i}" ${+a.form===i?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div data-for="gold">${F('asPc',T('asPieces'),a.pieces,{num:1})}</div>
+   <div class="grid2" data-for="cash">${F('asQ',T('asAmt'),a.kind==='cash'?a.qty:'',{num:1,money:1})}<label class="f"><span>${T('asCur')}</span>${cs('asQc',a.cur)}</label></div>
+   <div class="grid2" data-for="inv">${F('asUn',T('asUnits'),a.units,{num:1})}${F('asUp',T('asUPrice'),a.uprice,{num:1,money:1})}</div>
+   <div class="grid2" data-for="car">${F('asMd',T('asModel'),a.model)}${F('asYr',T('asYear'),a.year,{num:1})}</div>
+   <div data-for="prop land">${F('asAr',T('asArea'),a.area,{num:1})}</div>
+   <div class="grid2" data-for="prop land car inv other">${F('asV',T('asVal'),a.value,{num:1,money:1,ph:T('asValH')})}<label class="f"><span>${T('asCur')}</span>${cs('asVc',a.cur)}</label></div>
+   <div data-for="car">${F('asDp',T('asDep'),a.dep,{num:1,ph:T('asDepH')})}</div>
+   <div class="grid2">${F('asC',T('asCost'),a.cost,{num:1,money:1})}<label class="f"><span>${T('asCur')}</span>${cs('asCc',a.costCur||a.cur)}</label></div>
+   ${F('asB',T('asBuy'),a.buy,{t:'date'})}
+   <div data-for="prop land inv other car">${F('asRn',T('asRent'),a.rent,{num:1,money:1})}</div>
+   ${F('asL',T('asLoc'),a.loc)}${F('asR',T('asRef'),a.ref)}
+   <label class="f"><span>${T('asNotes')}</span><textarea class="i" id="asNo" rows="2">${esc(a.notes)}</textarea></label>
+   <div class="switch" style="margin:6px 0 10px"><div>${T('asExcl')}</div><label class="tg"><input type="checkbox" id="asEx" ${a.excl?'checked':''}><span></span></label></div>
+   <div class="row"><button class="btn" id="asSave">${T('asSave')}</button></div>`);
+  let kind=a.kind;const sh=()=>{$('modal').querySelectorAll('[data-for]').forEach(el=>el.style.display=el.dataset.for.split(' ').includes(kind)?'':'none')};sh();
+  $('asK').querySelectorAll('[data-ak]').forEach(c=>c.onclick=()=>{kind=c.dataset.ak;$('asK').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));sh()});
+  $('asSave').onclick=()=>{const n=x=>{const v=calc($(x).value);return v>0?v:''};const o=Object.assign({},old||{},{id:old?old.id:uid(),kind,name:$('asN').value.trim().slice(0,50),ts:old?old.ts:Date.now(),mt:Date.now(),
+      cost:n('asC'),costCur:$('asCc').value,buy:$('asB').value||'',loc:$('asL').value.trim().slice(0,80),ref:$('asR').value.trim().slice(0,60),notes:$('asNo').value.trim().slice(0,500),excl:$('asEx').checked});
+    ['qty','unit','karat','pieces','form','units','uprice','model','year','area','value','dep','rent'].forEach(k=>delete o[k]);
+    if(kind==='gold'||kind==='silver'){o.qty=n('asW');o.unit=$('asU').value;if(!o.qty)return toast(T('invalidAmt'));if(kind==='gold'){o.karat=+$('asKt').value;o.form=+$('asFm').value;if(n('asPc'))o.pieces=n('asPc')}}
+    else if(kind==='cash'){o.qty=n('asQ');o.cur=$('asQc').value;if(!o.qty)return toast(T('invalidAmt'));if(!ensureRate(o.cur))return}
+    else{o.cur=$('asVc').value;if(n('asV'))o.value=n('asV');if(kind==='inv'){if(n('asUn'))o.units=n('asUn');if(n('asUp'))o.uprice=n('asUp')}
+      if(kind==='car'){o.model=$('asMd').value.trim().slice(0,50);o.year=$('asYr').value.trim().slice(0,4);if(n('asDp'))o.dep=n('asDp')}
+      if(kind==='prop'||kind==='land')o.area=$('asAr').value.trim().slice(0,12);if(n('asRn'))o.rent=n('asRn');
+      if(!o.value&&!o.cost&&!(o.units&&o.uprice))return toast(T('invalidAmt'));if(!ensureRate(o.cur))return}
+    if(o.cost&&!ensureRate(o.costCur))return;
+    S.assets=S.assets||[];const i=S.assets.findIndex(x=>x.id===o.id);if(i>=0)S.assets[i]=o;else S.assets.push(o);asHistPush(o);save();closeModal();render();
+    if(asNeedPrice(o))setTimeout(()=>rateForm(kind),350)}}
+
+/* ---------- wiring ---------- */
+const _renderAccounts=renderAccounts;
+renderAccounts=function(){const sub=U.accSub||'accounts';
+  const tabs=()=>{$('subtabs').innerHTML=[['accounts','acSubA'],['assets','acSubS']].map(([k,l])=>`<button class="${(U.accSub||'accounts')===k?'on':''}" data-asub="${k}">${T(l)}</button>`).join('');
+    $('subtabs').querySelectorAll('[data-asub]').forEach(b=>b.onclick=()=>{U.accSub=b.dataset.asub;haptic('light');render()})};
+  if(!U.acctView&&sub==='assets'){$('title').textContent=T('titleAcc');tabs();return renderAssets()}
+  const r=_renderAccounts.apply(this,arguments);if(U.acctView)return r;tabs();
+  /* the hero's net worth now includes your assets */
+  const at=assetsTotal();if(at>0){const an=accNet();const big=$('main').querySelector('.hero [data-explain="nw"] .big');
+    if(big){big.dataset.count=an+at;big.textContent=fmt(an+at);big.insertAdjacentHTML('afterend',`<div class="nwinc" data-asgo="1">${T('nwInc',fmt(at))} ›</div>`)}
+    const ab=$('main').querySelector('.hero [data-explain="assets"] b');if(ab){const pos=S.accounts.reduce((s,a)=>{if(isExcl(a))return s;const b=balance(a.id,null,MAIN());return b>0?s+b:s},0);ab.textContent=fmt(pos+at)}
+    const g=$('main').querySelector('[data-asgo]');if(g)g.onclick=e=>{e.stopPropagation();U.accSub='assets';render()}}
+  return r};
+/* tapping "Net worth" lists your assets too */
+const _explain=explain;
+explain=function(kind){_explain.apply(this,arguments);if(kind!=='nw'&&kind!=='assets')return;const live=assetsLive().filter(a=>!a.excl&&assetVal(a)>0);if(!live.length)return;
+  const m=$('modal');const tot=live.reduce((s,a)=>s+assetVal(a),0);const big=m.querySelector('[data-count]');
+  if(big){const v=(+big.dataset.count||0)+tot;big.dataset.count=v;big.textContent=fmt(v)}
+  m.insertAdjacentHTML('beforeend',`<div class="xgrp"><span>💎 ${T('nwAss')}</span><span>${fmt(tot)}</span></div>`+live.map(a=>`<div class="xrow" data-xasset="${a.id}"><div class="ic" style="${chipBg((AKIND[a.kind]||AKIND.other)[2])}">${(AKIND[a.kind]||AKIND.other)[0]}</div><div class="grow"><div class="row" style="justify-content:space-between"><b>${esc(a.name||T((AKIND[a.kind]||AKIND.other)[1]))}</b><b class="inc">${fmt(assetVal(a))}</b></div><div class="muted">${asSub(a)}</div></div></div>`).join(''));
+  m.querySelectorAll('[data-xasset]').forEach(r=>r.onclick=()=>{closeModal();U.tab='accounts';U.accSub='assets';render();setTimeout(()=>assetView(r.dataset.xasset),300)})};
+setTimeout(()=>{try{if(S)ratesUpdate(false)}catch(e){}},2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{if(S)ratesUpdate(false)}catch(e){}});

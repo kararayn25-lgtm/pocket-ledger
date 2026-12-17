@@ -18,11 +18,32 @@ let st=await p.evaluate(()=>{const r=askRun('كم صرفت على الطعام �
 ok(st.food===st.exp&&st.food>0&&st.cats.length===1,'ask: food last month = '+st.food+' '+JSON.stringify(st));
 ok(st.taxi>0&&st.inc==='inc'&&st.incSum>0&&st.max==='max'&&st.none,'ask: taxi / income / biggest / nothing '+JSON.stringify(st));
 await p.fill('#akQ','الطعام هذا الشهر');await p.click('#akGo');await p.waitForTimeout(200);ok(await p.evaluate(()=>/صرفت/.test($('akOut').innerText)&&$('akOut').querySelectorAll('.tx,.row,[data-id]').length>=0),'ask card on Today answers');
-/* 21 · net worth */
-await p.evaluate(()=>{U.tab='accounts';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('nwCard')),'net worth card in Accounts');
-await p.evaluate(()=>$('nwAdd').click());await p.waitForTimeout(300);await p.fill('#asN','سوار');await p.fill('#asW','10');await p.evaluate(()=>$('asSave').click());await p.waitForTimeout(800);
-ok(await p.evaluate(()=>!!$('gpP')),'gold price asked after adding gold');await p.fill('#gpP','500000');await p.evaluate(()=>$('gpSave').click());await p.waitForTimeout(400);
-st=await p.evaluate(()=>({v:assetVal(S.assets[0]),t:$('nwCard').innerText.includes('سوار')}));ok(Math.round(st.v)===1000000&&st.t,'10 g of 21k at 500,000/mithqal = 1,000,000 '+JSON.stringify(st));
+/* 21 · assets sub-tab, net worth */
+await p.evaluate(()=>{U.tab='accounts';U.accSub='assets';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('asNew')&&!!$('rtCard')&&document.querySelectorAll('[data-asub]').length===2),'Assets sub-tab with rates card');
+await p.evaluate(()=>$('asNew').click());await p.waitForTimeout(300);await p.fill('#asN','سوار');await p.fill('#asW','10');await p.fill('#asC','900000');await p.evaluate(()=>$('asSave').click());await p.waitForTimeout(800);
+ok(await p.evaluate(()=>!!$('rtV')),'gold price asked after adding gold');await p.fill('#rtV','500000');await p.evaluate(()=>$('rtSave').click());await p.waitForTimeout(400);
+st=await p.evaluate(()=>({v:assetVal(S.assets[0]),t:$('main').innerText.includes('سوار'),gl:!!document.querySelector('.asgl.up')}));ok(Math.round(st.v)===1000000&&st.t&&st.gl,'10 g 21k at 500,000/mithqal = 1,000,000, gain shown '+JSON.stringify(st));
+await p.evaluate(()=>{U.accSub='accounts';render()});await p.waitForTimeout(200);
+st=await p.evaluate(()=>{const b=document.querySelector('.hero [data-explain="nw"] .big');return {b:+b.dataset.count,an:accNet(),inc:!!document.querySelector('.nwinc')}});ok(Math.round(st.b-st.an)===1000000&&st.inc,'Accounts hero net worth includes assets '+JSON.stringify(st));
+/* car with depreciation, property manual value, sale */
+st=await p.evaluate(()=>{const y=new Date().getFullYear()-2;S.assets.push({id:'car1',kind:'car',name:'Car',cost:20000000,costCur:'IQD',cur:'IQD',buy:y+todayS().slice(4),dep:10});S.assets.push({id:'h1',kind:'prop',name:'House',cost:100000000,costCur:'IQD',cur:'IQD',value:150000000});save();
+  return {car:Math.round(assetVal(S.assets[1])/1000),h:assetVal(S.assets[2])}});ok(Math.abs(st.car-16200)<60&&st.h===150000000,'car depreciates 10%/yr, house uses current value '+JSON.stringify(st));
+await p.evaluate(()=>{U.accSub='assets';render();assetView('car1')});await p.waitForTimeout(300);ok(await p.evaluate(()=>/Car/.test($('modal').innerText)&&!!$('avSell')),'asset details sheet');
+await p.evaluate(()=>$('avSell').click());await p.waitForTimeout(400);await p.fill('#slA','17000000');await p.selectOption('#slAcc',{index:1});await p.evaluate(()=>$('slSave').click());await p.waitForTimeout(400);
+st=await p.evaluate(()=>({sold:!!S.assets.find(a=>a.id==='car1').sold,inc:S.tx.some(t=>t.type==='inc'&&t.amount===17000000),tot:assetsTotal()}));ok(st.sold&&st.inc&&st.tot===151000000,'sell: leaves net worth, income added '+JSON.stringify(st));
+/* explain "net worth" lists the assets; explain "net" no longer shows 0 */
+st=await p.evaluate(()=>{explain('nw');const t=$('modal').innerText;closeModal();setSummary(totals(S.tx),null,S.tx,null);explain('net');const rows=[...$('modal').querySelectorAll('.xrow b.inc,.xrow b.exp')].map(b=>b.textContent);closeModal();return {nw:/سوار/.test(t),rows}});
+ok(st.nw&&st.rows.length>0&&!st.rows.some(r=>/^\D*0\D*$/.test(r.replace(/[\u2066\u2069]/g,''))),'net popup has real amounts; net worth popup lists assets '+JSON.stringify(st.rows.slice(0,3)));
+/* rates: auto with a stubbed network */
+st=await p.evaluate(async()=>{window.fetch=async u=>({ok:true,json:async()=>/er-api/.test(u)?{rates:{IQD:1310,EUR:0.9}}:{price:/XAU/.test(u)?3110.35:31.1035}});
+  S.settings.rateAuto={USD:{on:true,adj:10},gold:{on:true,adj:0},silver:{on:true,adj:0}};const ok=await ratesUpdate(true);return {ok,usd:S.settings.rates.USD,g:S.settings.gold,s:S.settings.silver}});
+ok(st.ok&&st.usd===1441&&Math.round(st.g.price)===438&&st.g.unit==='mq'&&st.g.cur==='USD'&&Math.round(st.s.price)===1,'auto rates: USD +10% = 1441, gold 21k/mithqal from XAU '+JSON.stringify(st));
+st=await p.evaluate(async()=>{window.fetch=async()=>{throw new Error('offline')};const was=S.settings.rates.USD;const ok=await ratesUpdate(true);return {ok,keep:S.settings.rates.USD===was,err:!!S.settings.rateUpd.err}});ok(!st.ok&&st.keep&&st.err,'offline: keeps last prices '+JSON.stringify(st));
+/* profiles reachable from More */
+await p.evaluate(()=>{U.tab='more';U.moreSec=null;render()});await p.waitForTimeout(200);ok(await p.evaluate(()=>!!document.querySelector('[data-msec="prof"]')&&!!document.querySelector('[data-msec="bank"]')&&!!document.querySelector('[data-msec="sync"]')),'More has Profiles, Bank and Sync tiles');
+await p.evaluate(()=>{document.querySelector('[data-msec="prof"]').click()});await p.waitForTimeout(300);ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.card[data-sec="prof"]')).display!=='none'),'Profiles section opens');
+/* haptic reaches the native bridge */
+st=await p.evaluate(()=>{const n=[];window.AndroidBridge=Object.assign(window.AndroidBridge||{},{haptic:k=>n.push(k)});HAPT=0;haptic('light');return n});ok(st.join()==='light','haptic calls the native bridge '+JSON.stringify(st));await p.evaluate(()=>{delete window.AndroidBridge.haptic});
 /* 26 · envelopes + round-up */
 await p.evaluate(()=>{U.tab='budget';U.budSub='env';render()});await p.waitForTimeout(300);
 st=await p.evaluate(()=>({n:document.querySelectorAll('.env').length,nav:getComputedStyle($('mnav')||document.body).display}));ok(st.n===2,'two envelopes '+JSON.stringify(st));

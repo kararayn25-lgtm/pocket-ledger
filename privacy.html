@@ -30,7 +30,7 @@
 <p>يمكنك تشفير بياناتك على الجهاز (AES-GCM بمفتاح مشتق من رمزك) ووضع رمز قفل وبصمة. إذا نسيت الرمز مع تفعيل التشفير فلا يمكن لأحد استرجاع البيانات.</p>
 
 <h2>2. ما لا نفعله</h2>
-<ul><li>لا إنشاء حساب ولا تسجيل دخول.</li><li>لا إحصاءات استخدام، ولا أدوات تتبع، ولا إعلانات، ولا ملفات تعريف ارتباط للتتبع.</li><li>لا بيع ولا مشاركة لأي بيانات، لأننا لا نملك أي بيانات عنك أصلاً.</li><li>تطبيق أندرويد لا يطلب إذن الاتصال بالإنترنت.</li></ul>
+<ul><li>لا إنشاء حساب ولا تسجيل دخول.</li><li>لا إحصاءات استخدام، ولا أدوات تتبع، ولا إعلانات، ولا ملفات تعريف ارتباط للتتبع.</li><li>لا بيع ولا مشاركة لأي بيانات، لأننا لا نملك أي بيانات عنك أصلاً.</li><li>التطبيق يعمل بلا إنترنت. لا يتصل إلا إذا فعّلت التحديث التلقائي للأسعار.</li></ul>
 
 <h2>3. الميزات التي تتعامل مع خدمات الجهاز</h2>
 <table>
@@ -38,6 +38,7 @@
 <tr><td>قراءة الوصولات (الكاميرا)</td><td>الصورة تُقرأ على جهازك. على آيفون قد يُستعان بقارئ النصوص المدمج في iOS، وهو يعمل على الجهاز أيضاً.</td></tr>
 <tr><td>الإضافة بالصوت (الميكروفون)</td><td>يستعمل خدمة التعرّف على الكلام في هاتفك أو متصفحك. على أندرويد تكون عادةً خدمة Google، وعلى آيفون خدمة Apple، وفي متصفح Chrome تُرسل المقطع الصوتي إلى Google. تُعالَج هذه المقاطع وفق سياسة تلك الشركة، ولا يستلم واليتي إلا النص الناتج.</td></tr>
 <tr><td>رسائل المصرف (أندرويد، اختياري)</td><td>عند منحك إذن قراءة الإشعارات يحتفظ التطبيق فقط بالإشعارات التي تبدو دفعاً أو إيداعاً، على الهاتف، لتراجعها بنفسك. رموز التحقق (OTP) تُتجاهل. يمكنك سحب الإذن في أي وقت من إعدادات الهاتف.</td></tr>
+<tr><td>تحديث الأسعار (اختياري)</td><td>عند تفعيل «تلقائي» لسعر الدولار أو اليورو أو الذهب أو الفضة، يُنزّل التطبيق الأسعار من open.er-api.com و gold-api.com كل بضع ساعات. يُطلب السعر فقط، ولا يُرسل أي شيء من بياناتك؛ يرى الخادم عنوان IP كأي موقع.</td></tr>
 <tr><td>البصمة / الوجه</td><td>يتولاها نظام الهاتف؛ لا يصل التطبيق إلى بصمتك أو صورة وجهك.</td></tr>
 <tr><td>التذكيرات والودجت</td><td>تُنشأ على الهاتف. عند وجود رمز قفل تُخفى المبالغ في الودجت (•••••).</td></tr>
 <tr><td>النسخ الاحتياطي والمزامنة</td><td>ملفات تنشئها أنت وتحفظها في المكان الذي تختاره. ملف المزامنة مشفّر بكلمة مرور المزامنة. إذا اخترت مجلداً تزامنه خدمة سحابية (مثل Google Drive أو iCloud) فسيصل إليها الملف المشفّر وفق سياستها.</td></tr>
@@ -67,7 +68,7 @@
 <p>You can encrypt your data on the device (AES-GCM with a key derived from your passcode) and lock the app with a passcode and biometrics. If you forget the passcode while encryption is on, nobody can recover the data.</p>
 
 <h2>2. What we don't do</h2>
-<ul><li>No account or sign-in.</li><li>No usage analytics, trackers, ads or tracking cookies.</li><li>No selling or sharing of data — we don't have any data about you.</li><li>The Android app does not request internet access.</li></ul>
+<ul><li>No account or sign-in.</li><li>No usage analytics, trackers, ads or tracking cookies.</li><li>No selling or sharing of data — we don't have any data about you.</li><li>The app works without internet. It only goes online if you turn on automatic price updates.</li></ul>
 
 <h2>3. Features that use your device's services</h2>
 <table>
@@ -75,6 +76,7 @@
 <tr><td>Receipt reader (camera)</td><td>The photo is read on your device. On iPhone the built-in iOS text reader may help, which also runs on the device.</td></tr>
 <tr><td>Add by voice (microphone)</td><td>Uses the speech recognition service of your phone or browser — usually Google's on Android and Apple's on iPhone; in Chrome the audio is sent to Google. That company handles the audio under its own policy; Walletti only receives the resulting text.</td></tr>
 <tr><td>Bank messages (Android, optional)</td><td>If you grant notification access, the app keeps only notifications that look like a payment or deposit, on the phone, for you to review. One-time codes (OTP) are ignored. You can withdraw access at any time in the phone's settings.</td></tr>
+<tr><td>Price updates (optional)</td><td>If you set the dollar, euro, gold or silver price to “Auto”, the app downloads prices from open.er-api.com and gold-api.com every few hours. Only the price is requested; none of your data is sent. Those servers see your IP address, as any website does.</td></tr>
 <tr><td>Fingerprint / face</td><td>Handled by the phone's system; the app never gets your fingerprint or face image.</td></tr>
 <tr><td>Reminders and widget</td><td>Created on the phone. With a passcode on, the widget hides amounts (•••••).</td></tr>
 <tr><td>Backup and sync</td><td>Files you create and save where you choose. The sync file is encrypted with your sync password. If you pick a folder that a cloud service syncs (e.g. Google Drive, iCloud), that encrypted file reaches the service under its policy.</td></tr>

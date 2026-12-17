@@ -293,13 +293,14 @@ function listen(cb){const AB=window.AndroidBridge;const SR=window.SpeechRecognit
     if(code===9){say(T('vMicPerm'),1);hint.textContent='';return}
     if(code===12||code===13){say(T('vNet'),1);hint.textContent='';return}
     if(code===8){if(nat)try{AB.voiceCancel()}catch(e){}setTimeout(()=>{if(!done)start()},400);return}
-    say(T('vAgain'),1)};
+    say(T('vAgain'),1);if(!hint.textContent||hint.textContent===T('vEx'))hint.textContent='#'+code};
   window.onVoiceEv=(t,d)=>{if(done)return;
     if(t==='ready'){setS('listen');say(T('vSay'),1)}
     else if(t==='rms'){const v=Math.max(0,Math.min(10,+d||0));mb.style.setProperty('--lv',(1+v/14).toFixed(2))}
     else if(t==='partial'){txt=d;say(d)}
     else if(t==='result'){txt=d||txt;if(txt){say(txt);setTimeout(()=>finish(txt),350)}else err(7)}
     else if(t==='end'){setS('wait')}
+    else if(t==='diag'){try{logErr('voice',d)}catch(e){}hint.textContent=d}
     else if(t==='error')err(d)};
   const start=()=>{txt='';setS('wait');say(T('vWait'),1);hint.textContent=T('vEx');
     if(nat){try{AB.voiceStart(lang)}catch(e){fallback()}return}

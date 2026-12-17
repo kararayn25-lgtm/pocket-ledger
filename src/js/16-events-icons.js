@@ -151,7 +151,7 @@ window.androidBack=function(){
 
 
 /* ================= More hub ================= */
-const MSECS=[['appear','🎨','appearance','--s1'],['gest','👆','gestT','--s7'],['rec','🔁','recurring','--s3'],['tpl','⭐','templates','--s4'],['cats','🏷️','categories','--s5'],['set','⚙️','settings','--sOther'],['sec','🔐','security','--s8'],['rem','🔔','remT','--s2'],['rcpt','🧾','rcSecT','--s4'],['bk','💾','backup','--s6']];
+const MSECS=[['appear','🎨','appearance','--s1'],['prof','🗂️','prfT','--s3'],['gest','👆','gestT','--s7'],['rec','🔁','recurring','--s3'],['tpl','⭐','templates','--s4'],['cats','🏷️','categories','--s5'],['set','⚙️','settings','--sOther'],['sec','🔐','security','--s8'],['rem','🔔','remT','--s2'],['rcpt','🧾','rcSecT','--s4'],['bk','💾','backup','--s6'],['bank','🏦','bkT','--s2'],['sync','🔄','syT','--s7']];
 const stripEm=x=>String(x).replace(/^[^\p{L}\p{N}]+/u,'');
 function moreTiles(){const has=k=>k!=='rem'||!!remindersHTML();
   return `<div class="tiles" id="moreTiles">${MSECS.filter(([k])=>has(k)).map(([k,ic,l,c],i)=>`<button class="tile" data-msec="${k}" style="--c:var(${c});animation-delay:${i*35}ms"><i>${ic}</i><span>${stripEm(T(l))}</span></button>`).join('')}</div>`}

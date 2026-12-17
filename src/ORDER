@@ -21,6 +21,7 @@ js/22-prices-smart.js
 js/23-today-onboard.js
 js/24-bank-sync-profiles.js
 js/25-money.js
+js/26-assets.js
 js/30-app-icons.js
 js/99-boot.js
 foot.html

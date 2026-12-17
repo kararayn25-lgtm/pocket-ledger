@@ -29,48 +29,6 @@ Object.assign(I18N.ar,{nwT:'كل ما تملك',nwAll:'صافي الثروة ا�
   chUnit:'المبلغ',chDays:'الأيام',chCat:'الفئة',chAll:'كل المصاريف',chGoal:'ضع المال في',chNoGoal:'لا شيء (متابعة فقط)',chDone:'{0} من {1}',chSavedT:'ادّخرت اليوم',chDel:'حذف التحدي',chOk:'أنجزت التحدي 🎉',
   stT:'السلاسل',stLog:'أيام متتالية سجّلت فيها',stNs:'أيام متتالية بلا صرف',stNsM:'أيام بلا صرف هذا الشهر',stBest:'الأفضل {0}'});
 
-/* ---------- 21 · net worth with assets ---------- */
-const AKIND={gold:['🪙','asGold'],cash:['💵','asCash'],prop:['🏠','asProp'],car:['🚗','asCar'],other:['💎','asOther']};
-function goldPG(){const g=S.settings.gold;if(!g||!(+g.price>0))return 0;return conv(+g.price/(g.unit==='mq'?5:1),g.cur||MAIN())}  /* 21k per gram, main currency */
-function assetVal(a){if(a.kind==='gold')return (+a.qty||0)*goldPG()*(+a.karat||21)/21;return conv(+a.qty||0,a.cur||MAIN())}
-function assetsTotal(){return (S.assets||[]).reduce((s,a)=>s+assetVal(a),0)}
-function accNet(){let n=0;S.accounts.forEach(a=>{if(!isExcl(a))n+=balance(a.id,null,MAIN())});return n}
-function nwSnap(total){const k=todayS().slice(0,7);S.nwHist=S.nwHist||{};if(Math.round(S.nwHist[k]||0)!==Math.round(total)){S.nwHist[k]=Math.round(total);const ks=Object.keys(S.nwHist).sort();while(ks.length>36)delete S.nwHist[ks.shift()]}}
-function nwSpark(){const h=S.nwHist||{},ks=Object.keys(h).sort().slice(-12);if(ks.length<2)return '';const v=ks.map(k=>h[k]),mn=Math.min(...v),mx=Math.max(...v),W=260,H=44;
-  const pts=v.map((x,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-4-(mx>mn?(x-mn)/(mx-mn):.5)*(H-8)).toFixed(1)}`).join(' ');
-  return `<div class="muted" style="margin-top:8px">${T('nwTrend')}</div><svg viewBox="0 0 ${W} ${H}" class="nwsp" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
-function nwCardHTML(){const as=S.assets=S.assets||[];const an=accNet(),at=assetsTotal(),all=an+at;nwSnap(all);const g=S.settings.gold;const hasGold=as.some(a=>a.kind==='gold');
-  return `<div class="card nwc" id="nwCard"><h3>${T('nwT')}</h3><div class="nwtop"><div><div class="muted">${T('nwAll')}</div><div class="nwbig">${fmt(all)}</div></div><button class="btn sm" id="nwAdd">${T('nwAdd')}</button></div>
-   <div class="nwbar"><i style="width:${all>0?Math.max(0,Math.min(100,an/Math.max(1,an+Math.max(0,at))*100)):100}%"></i></div>
-   <div class="row muted" style="justify-content:space-between;margin:4px 0 8px"><span>${T('nwAcc')} ${fmt(an)}</span><span>${T('nwAss')} ${fmt(at)}</span></div>
-   ${as.length?`<div class="list">${as.map(a=>`<div class="li click" data-asset="${a.id}"><div class="ic">${(AKIND[a.kind]||AKIND.other)[0]}</div><div class="grow"><b>${esc(a.name||T((AKIND[a.kind]||AKIND.other)[1]))}</b><div class="muted">${a.kind==='gold'?`${+a.qty||0} ${L()==='ar'?'غ':'g'} · ${a.karat||21}k`:fmt(+a.qty||0,a.cur||MAIN())}</div></div><b>${a.kind==='gold'&&!goldPG()?'—':fmt(assetVal(a))}</b></div>`).join('')}</div>`:`<div class="muted" style="padding:4px 0">${T('nwNone')}</div>`}
-   ${hasGold||g?`<div class="list" style="margin-top:6px"><div class="li click" id="nwGold"><div class="ic">📈</div><div class="grow"><b>${T('gpT')}</b><div class="muted">${g&&+g.price>0?T('gpOn',fmt(+g.price,g.cur||MAIN()),T(g.unit==='mq'?'gpMq':'gpG'),fdate(g.d||todayS())):T('gpNo')}</div></div><span>›</span></div></div>`:''}
-   ${nwSpark()}</div>`}
-function assetForm(id){const old=(S.assets||[]).find(x=>x.id===id);const a=Object.assign({kind:'gold',name:'',qty:'',karat:21,cur:MAIN()},old||{});
-  const curs=usedCurs?[...usedCurs()]:[MAIN(),'USD'];if(!curs.includes(MAIN()))curs.unshift(MAIN());
-  openModal(`<h2>${(AKIND[a.kind]||AKIND.other)[0]} ${old?esc(a.name||T(AKIND[a.kind][1])):T('nwAdd').replace('+ ','')}<button class="iconbtn" data-close>✕</button></h2>
-   <div class="chips" id="asK">${Object.keys(AKIND).map(k=>`<span class="chip ${a.kind===k?'on':''}" data-ak="${k}">${AKIND[k][0]} ${T(AKIND[k][1])}</span>`).join('')}</div>
-   <label class="f"><span>${T('asName')}</span><input class="i" id="asN" value="${esc(a.name)}" maxlength="40"></label>
-   <div id="asG" class="grid2"><label class="f"><span>${T('asGrams')}</span><input class="i" id="asW" inputmode="decimal" value="${a.kind==='gold'?esc(a.qty):''}"></label><label class="f"><span>${T('asKarat')}</span><select class="i" id="asKt">${[24,22,21,18,14].map(k=>`<option ${+a.karat===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
-   <div id="asC" class="grid2"><label class="f"><span>${T('asQty')}</span><input class="i" data-money id="asQ" inputmode="decimal" value="${a.kind!=='gold'?esc(a.qty):''}"></label><label class="f"><span>${T('currency')||'Currency'}</span><select class="i" id="asCu">${curs.map(c=>`<option ${a.cur===c?'selected':''}>${c}</option>`).join('')}</select></label></div>
-   <div class="row"><button class="btn" id="asSave">${T('save')}</button>${old?`<button class="btn ghost danger" id="asDel">${T('asDel')}</button>`:''}</div>`);
-  let kind=a.kind;const sh=()=>{$('asG').style.display=kind==='gold'?'':'none';$('asC').style.display=kind==='gold'?'none':''};sh();
-  $('asK').querySelectorAll('[data-ak]').forEach(c=>c.onclick=()=>{kind=c.dataset.ak;$('asK').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));sh()});
-  $('asSave').onclick=()=>{const q=kind==='gold'?calc($('asW').value):calc($('asQ').value);if(!(q>0))return toast(T('invalidAmt'));
-    const o={id:old?old.id:uid(),kind,name:$('asN').value.trim().slice(0,40),qty:q,ts:old?old.ts:Date.now(),mt:Date.now()};if(kind==='gold')o.karat=+$('asKt').value;else o.cur=$('asCu').value;
-    S.assets=S.assets||[];const i=S.assets.findIndex(x=>x.id===o.id);if(i>=0)S.assets[i]=o;else S.assets.push(o);save();closeModal();render();if(kind==='gold'&&!goldPG())setTimeout(goldForm,350)};
-  if($('asDel'))$('asDel').onclick=()=>{if(!confirm(T('asDel')+'?'))return;S.assets=S.assets.filter(x=>x.id!==old.id);save();closeModal();render()}}
-function goldForm(){const g=Object.assign({price:'',unit:'mq',cur:MAIN()},S.settings.gold||{});const curs=[...new Set([MAIN(),'USD','IQD'])];
-  openModal(`<h2>🪙 ${T('gpT')}<button class="iconbtn" data-close>✕</button></h2><div class="muted" style="margin-bottom:8px">21k</div>
-   <div class="grid2"><label class="f"><span>${T('gpT')}</span><input class="i" data-money id="gpP" inputmode="decimal" value="${esc(g.price)}"></label><label class="f"><span>${T('currency')||'Currency'}</span><select class="i" id="gpC">${curs.map(c=>`<option ${g.cur===c?'selected':''}>${c}</option>`).join('')}</select></label></div>
-   <label class="f"><span>${T('gpUnit')}</span><select class="i" id="gpU"><option value="mq" ${g.unit==='mq'?'selected':''}>${T('gpMq')}</option><option value="g" ${g.unit==='g'?'selected':''}>${T('gpG')}</option></select></label>
-   <div class="row"><button class="btn" id="gpSave">${T('save')}</button></div>`);
-  $('gpP').focus();$('gpSave').onclick=()=>{const p=calc($('gpP').value);if(!(p>0))return toast(T('invalidAmt'));if(!ensureRate($('gpC').value))return;S.settings.gold={price:p,unit:$('gpU').value,cur:$('gpC').value,d:todayS()};save();closeModal();render()}}
-function nwBind(){const c=$('nwCard');if(!c)return;$('nwAdd').onclick=()=>assetForm();c.querySelectorAll('[data-asset]').forEach(r=>r.onclick=()=>assetForm(r.dataset.asset));if($('nwGold'))$('nwGold').onclick=goldForm}
-const _renderAccounts=renderAccounts;
-renderAccounts=function(){const r=_renderAccounts.apply(this,arguments);if(U.acctView)return r;const m=$('main'),h=m.querySelector('.hero');
-  if(h){h.insertAdjacentHTML('afterend',nwCardHTML());nwBind()}return r};
-
 /* ---------- 24 · ask the app (offline) ---------- */
 const AKSTOP=new Set(['كم','صرفت','صرف','على','في','من','الى','إلى','عن','ما','هو','هي','كان','مجموع','اجمالي','إجمالي','المصروف','مصروف','مصاريف','المصاريف','لل','و','بال','اريد','أريد','اعرف','شنو','شكد','قديش','how','much','did','i','spend','spent','on','in','the','for','what','was','my','total','of','at','is','me','show','many','times','expense','expenses','per','day','a','an','and','to','from','بكم','يوم','أيام','ايام','days','last','آخر','اخر','this','هذا','هذه','الماضي','الماضية','السابق','الحالي','month','week','year','شهر','الشهر','اسبوع','الاسبوع','أسبوع','الأسبوع','سنة','السنة','عام','العام','today','yesterday','اليوم','امس','البارحة','about','spending','بشكل','عام']);
 let AKN=null;function akNorm(s){return NK(s).split(' ').map(w=>w.length>4&&w.startsWith('ال')?w.slice(2):w.length>4&&/^(بال|لل|وال)/.test(w)?w.slice(3):w).join(' ')}
@@ -113,7 +71,7 @@ function askHTML(r){if(r.none||!r.list.length)return `<div class="akans muted">$
   let main=p.op==='avg'?T('akAvg',fmt(r.sum/r.days)):p.op==='max'?T('akMax',fmt(TV(big[0]))):p.op==='count'?T('akCnt',r.list.length):head;
   const sub=[p.op!=='sum'?head:'',T('akN',r.list.length),T('akRange',fdate(p.P.a),fdate(p.P.b>todayS()?todayS():p.P.b)),r.prev?T('akPrev',fmt(r.prev))+' '+(()=>{const d=pctCh(r.sum,r.prev);return d===null?'':`<span class="${(d>0)===(p.type==='exp')?'up-bad':'up-good'}">${d>=0?'▲':'▼'}${Math.abs(d).toFixed(0)}%</span>`})():''].filter(Boolean).join(' · ');
   return `<div class="akans"><div class="akbig">${main}</div><div class="muted">${sub}</div><div style="margin-top:8px">${big.slice(0,p.op==='max'?3:5).map(txRowHTML).join('')}</div></div>`}
-function askCardHTML(){return `<div class="card akc"><h3>💬 ${T('akT')}</h3><div class="akrow"><input class="i" id="akQ" placeholder="${esc(T('akPh'))}" enterkeyhint="search" autocomplete="off"><button class="btn sm" id="akGo" aria-label="${esc(T('akT'))}">↵</button></div>
+function askCardHTML(){return `<div class="card cpad akc"><h3>💬 ${T('akT')}</h3><div class="akrow"><input class="i" id="akQ" placeholder="${esc(T('akPh'))}" enterkeyhint="search" autocomplete="off"><button class="btn sm" id="akGo" aria-label="${esc(T('akT'))}">↵</button></div>
   <div class="chips" id="akEx" style="margin-top:8px">${T('akEx').map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><div id="akOut"></div></div>`}
 function askBind(){const q=$('akQ');if(!q)return;const go=()=>{const v=q.value.trim();if(!v)return;$('akOut').innerHTML=askHTML(askRun(v));try{iconize($('akOut'))}catch(e){}};
   $('akGo').onclick=go;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};$('akEx').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{q.value=c.textContent;go()})}
@@ -172,7 +130,7 @@ function renderEnv(){const d=envData();const toA=d.inc-d.assigned;
      <div class="envleft ${left<0?'exp':''}">${left<0?T('enOver',fmt(-left)):T('enLeft',fmt(left))}</div><div class="bar" style="margin:6px 0 3px"><i style="width:${p}%;background:${left<0?'var(--crit)':p>=80?'var(--warn)':'var(--good)'}"></i></div>
      <div class="muted">${fmt(e.s)} / ${fmt(e.b)}${e.adj?` · ${e.adj>0?T('enIn',fmt(e.adj)):T('enOut',fmt(-e.adj))}`:''}</div>${left<0?`<button class="btn sm" data-envcov="${e.c.id}" style="margin-top:6px">${T('enCover')}</button>`:''}</div>`}).join('')}</div>`
    :`<div class="card"><div class="empty"><span class="big">✉️</span>${T('enNone')}</div></div>`}
-   <div class="card"><h3>🪙 ${T('ruT')}</h3><div class="muted" style="padding:0 0 8px">${T('ruH')}</div>
+   <div class="card cpad"><h3>🪙 ${T('ruT')}</h3><div class="muted" style="padding:0 0 8px">${T('ruH')}</div>
     <div class="list"><div class="li"><div class="grow"><b>${T('ruT')}</b>${ru.on?`<div class="muted">${T('ruM',fmt(d.ru))}</div>`:''}</div><label class="tg"><input type="checkbox" id="ruOn" ${ru.on?'checked':''}><span></span></label></div></div>
     ${ru.on?`<div class="grid2"><label class="f"><span>${T('ruStep')}</span><select class="i" id="ruStep">${(MAIN()==='IQD'?[250,500,1000,5000]:[1,5,10]).map(v=>`<option value="${v}" ${+ru.step===v?'selected':''}>${fmt(v)}</option>`).join('')}</select></label>
      <label class="f"><span>${T('ruGoal')}</span>${gs.length?`<select class="i" id="ruGoal">${gs.map(g=>`<option value="${g.id}" ${ru.goalId===g.id?'selected':''}>${g.icon||'🎯'} ${esc(g.name)}</option>`).join('')}</select>`:`<span class="muted">${T('ruNoG')}</span>`}</label></div>`:''}</div>`;
@@ -209,7 +167,7 @@ function renderBills(){const B=billsData(),td=todayS();const paid=B.list.filter(
   const st=x=>x.paid?`<span class="blst paid">✓ ${T('blPaid')}</span>`:x.late?`<span class="blst late">${T('blLate')}</span>`:`<span class="blst due">${(()=>{const n=Math.round((parseD(x.d)-parseD(td))/864e5);return n===0?T('tdToday'):T('tdIn',n)})()}</span>`;
   const row=x=>`<div class="li" data-bl="${x.d}"><div class="ic">${x.icon}</div><div class="grow"><b>${esc(x.name)}</b><div class="muted">${fdate(x.d)}${x.auto?' · '+T('blAuto'):''}</div></div><div style="text-align:end"><b>${fmt(x.amt)}</b><div>${st(x)}</div></div></div>`;
   const sy=B.subs.reduce((s,x)=>s+x.yr,0);
-  $('main').innerHTML=`<div class="card"><h3>📅 ${T('blT')} · ${MN(U.m)} ${U.y}</h3><div class="blcal">${cells}</div><div class="muted" style="margin-top:8px">${T('blMonth',fmt(paid),fmt(due))}</div></div>
+  $('main').innerHTML=`<div class="card cpad"><h3>📅 ${T('blT')} · ${MN(U.m)} ${U.y}</h3><div class="blcal">${cells}</div><div class="muted" style="margin-top:8px">${T('blMonth',fmt(paid),fmt(due))}</div></div>
    <div class="card" id="blList">${B.list.length?`<div class="list">${B.list.map(row).join('')}</div>`:`<div class="empty">${T('blNone')}</div>`}</div>
    ${B.subs.length?`<div class="card"><h3>🔁 ${T('blSubs')} <span class="muted">${T('blSubsY',fmt(sy))}</span></h3><div class="list">${B.subs.sort((x,y)=>y.yr-x.yr).map(s=>{const c=cat('exp',s.t.catId);return `<div class="li"><div class="ic">${c?c.icon:'🔁'}</div><div class="grow"><b>${esc(s.t.note||nm(c)||'')}</b><div class="muted">${T('f_'+(s.per===52?'weekly':s.per===12?'monthly':s.per===4?'quarterly':'yearly'))}</div></div><b>${fmt(s.yr)}</b></div>`}).join('')}</div></div>`:''}`;
   $('main').querySelectorAll('[data-bld]').forEach(c=>c.onclick=()=>{const k=c.dataset.bld;$('main').querySelectorAll('.blc').forEach(x=>x.classList.toggle('sel',x===c));$('blList').querySelectorAll('[data-bl]').forEach(r=>r.style.display=r.dataset.bl===k?'':'none')})}
@@ -229,8 +187,8 @@ function chState(c){const td=todayS();
   for(let i=0;i<(+c.days||30);i++){const k=ymd(new Date(parseD(c.start).getTime()+i*864e5));cells.push(k>td?0:exp.has(k)?-1:1)}
   return {n:cells.filter(x=>x===1).length,of:cells.length,cells}}
 function chCardHTML(){const cs=S.challenges=S.challenges||[];const sk=streaks();
-  const st=`<div class="card"><h3>🔥 ${T('stT')}</h3><div class="stk"><div><b>${sk.log}</b><span>${T('stLog')}</span><em>${T('stBest',sk.best)}</em></div><div><b>${sk.ns}</b><span>${T('stNs')}</span></div><div><b>${sk.nsm}</b><span>${T('stNsM')}</span></div></div></div>`;
-  return st+`<div class="card" id="chCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🏆 ${T('chT')}</h3><button class="btn sm" id="chNew">${T('chAdd')}</button></div>
+  const st=`<div class="card cpad"><h3>🔥 ${T('stT')}</h3><div class="stk"><div><b>${sk.log}</b><span>${T('stLog')}</span><em>${T('stBest',sk.best)}</em></div><div><b>${sk.ns}</b><span>${T('stNs')}</span></div><div><b>${sk.nsm}</b><span>${T('stNsM')}</span></div></div></div>`;
+  return st+`<div class="card cpad" id="chCard" style="padding-top:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🏆 ${T('chT')}</h3><button class="btn sm" id="chNew">${T('chAdd')}</button></div>
    ${cs.length?cs.map(c=>{const s=chState(c),k=CHK[c.kind];const g=c.goalId&&(S.goals||[]).find(x=>x.id===c.goalId);let body='';
     if(c.kind==='w52')body=`<div class="chg w52">${Array.from({length:52},(_,i)=>`<button class="${(c.ticks||[]).includes(i+1)?'on':''} ${i+1===s.wk?'now':''}" data-chw="${c.id}:${i+1}" title="${fmt((i+1)*c.unit,c.cur)}">${i+1}</button>`).join('')}</div>`;
     else if(c.kind==='daily')body=`<button class="btn sm ${s.today?'ghost':''}" data-chd="${c.id}" ${s.today||s.n>=s.of?'disabled':''}>${s.today?'✓ ':''}${T('chSavedT')} · ${fmt(c.unit,c.cur)}</button>`;
