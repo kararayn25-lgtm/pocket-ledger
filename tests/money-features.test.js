@@ -19,7 +19,7 @@ ok(st.food===st.exp&&st.food>0&&st.cats.length===1,'ask: food last month = '+st.
 ok(st.taxi>0&&st.inc==='inc'&&st.incSum>0&&st.max==='max'&&st.none,'ask: taxi / income / biggest / nothing '+JSON.stringify(st));
 await p.fill('#akQ','الطعام هذا الشهر');await p.click('#akGo');await p.waitForTimeout(200);ok(await p.evaluate(()=>/صرفت/.test($('akOut').innerText)&&$('akOut').querySelectorAll('.tx,.row,[data-id]').length>=0),'ask card on Today answers');
 /* 21 · assets sub-tab, net worth */
-await p.evaluate(()=>{U.tab='accounts';U.accSub='assets';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('asNew')&&!!$('rtCard')&&document.querySelectorAll('[data-asub]').length===2),'Assets sub-tab with rates card');
+await p.evaluate(()=>{U.tab='accounts';U.accSub='assets';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('asNew')&&!!$('rtCard')&&document.querySelectorAll('[data-asub]').length===3),'Assets sub-tab with rates card');
 await p.evaluate(()=>$('asNew').click());await p.waitForTimeout(300);await p.fill('#asN','سوار');await p.fill('#asW','10');await p.fill('#asC','900000');await p.evaluate(()=>$('asSave').click());await p.waitForTimeout(800);
 ok(await p.evaluate(()=>!!$('rtV')),'gold price asked after adding gold');await p.fill('#rtV','500000');await p.evaluate(()=>$('rtSave').click());await p.waitForTimeout(400);
 st=await p.evaluate(()=>({v:assetVal(S.assets[0]),t:$('main').innerText.includes('سوار'),gl:!!document.querySelector('.asgl.up')}));ok(Math.round(st.v)===1000000&&st.t&&st.gl,'10 g 21k at 500,000/mithqal = 1,000,000, gain shown '+JSON.stringify(st));
