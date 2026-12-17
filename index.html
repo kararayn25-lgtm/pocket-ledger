@@ -6,6 +6,7 @@
 const NUM='U+0030-0039,U+0660-0669,U+06F0-06F9,U+002C,U+002E,U+0025,U+002B,U+2212,U+00D7';const add=(fam,k,w,ur)=>{const o={weight:String(w),display:'swap'};if(ur)o.unicodeRange=ur;const f=new FontFace(fam,buf(k),o);document.fonts.add(f);f.load().catch(()=>{})};
 [400,500,700].forEach(w=>add('PL Text','Thm-'+w,w));[400,500,600,700,800].forEach(w=>add('PL Num','Lenos-'+w,w,NUM));[600,700,800].forEach(w=>add('PL Disp','Lenos-'+w,w));
 document.documentElement.classList.add('plf')}catch(e){}})()</script><!--/@fonts-->
+
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#257de0">
 <title>Pocket Ledger</title>
@@ -728,6 +729,34 @@ function migrate(){
   });
   ['exp','inc'].forEach(ty=>S.categories[ty].forEach(c=>{if(!c.key){const k=enKey(c.name,DEF_CATS[ty].map(x=>x[1]).concat(['cLoanInt']));if(k)c.key=k}}));
 }
+const APPV='4.8';
+/* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
+   A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
+const DS={db:null,raw:null,where:'ls',MARK:'pocketLedger.where',chain:Promise.resolve(),
+  open(){if(this.db)return Promise.resolve(this.db);if(!window.indexedDB)return Promise.reject('no');return new Promise((res,rej)=>{let r;try{r=indexedDB.open('walletData',1)}catch(e){return rej(e)}
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej('blocked')})},
+  q(mode,fn){return this.open().then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv',mode);const x=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(x&&x.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)}))},
+  async load(){const ls=localStorage.getItem(KEY);
+    try{if(localStorage.getItem(this.MARK)==='idb'){const v=await this.q('readonly',st=>st.get('main'));if(typeof v==='string'){this.raw=v;this.where='idb';return v}}
+      else{const old=await this.q('readonly',st=>st.get('main'));if(typeof old==='string')await this.q('readwrite',st=>st.put(old,'orphan.'+Date.now()))}
+      /* move what localStorage had into IndexedDB, check it reads back, then free localStorage */
+      if(ls){await this.q('readwrite',st=>st.put(ls,'main'));const back=await this.q('readonly',st=>st.get('main'));if(back===ls){localStorage.setItem(this.MARK,'idb');localStorage.removeItem(KEY);this.where='idb'}}
+      else{localStorage.setItem(this.MARK,'idb');this.where='idb'}}
+    catch(e){this.where='ls';logErr('store',e)}
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+    this.raw=ls;return ls},
+  get(){return this.raw},
+  set(str){this.raw=str;if(this.where==='idb'){this.chain=this.chain.then(()=>this.q('readwrite',st=>st.put(str,'main'))).catch(e=>{logErr('save',e);try{localStorage.setItem(KEY,str);localStorage.removeItem(this.MARK);this.where='ls'}catch(e2){toast(T('storageErr'))}});return}
+    try{localStorage.setItem(KEY,str)}catch(e){toast(T('storageErr'))}},
+  async clear(){this.raw=null;localStorage.removeItem(KEY);try{await this.q('readwrite',st=>st.clear())}catch(e){}},
+  async usage(){try{const e=await navigator.storage.estimate();return e.usage||0}catch(e){return 0}}};
+/* ---------- local error log: stays on the device, you can export it from Settings ---------- */
+const ELOG='pocketLedger.errors';
+function logErr(where,e){try{const l=JSON.parse(localStorage.getItem(ELOG)||'[]');const m=String(e&&(e.stack||e.message)||e).slice(0,600);
+  if(l.length&&l[l.length-1].m===m){l[l.length-1].n=(l[l.length-1].n||1)+1;l[l.length-1].t=Date.now()}else l.push({t:Date.now(),w:String(where).slice(0,40),m,v:APPV});
+  localStorage.setItem(ELOG,JSON.stringify(l.slice(-60)))}catch(x){}}
+window.addEventListener('error',e=>logErr('error',e.error||e.message));
+window.addEventListener('unhandledrejection',e=>logErr('promise',e.reason));
 const MKEY='pocketLedger.meta';
 function loadMeta(){try{M=JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){M={}}}
 function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(M))}catch(e){}}
@@ -735,8 +764,9 @@ let saveChain=Promise.resolve();
 function save(){
   if(!S)return;try{stampCur()}catch(e){}
   M.lang=S.settings.lang;M.theme=S.settings.theme;M.accent=S.settings.accent;M.uiSize=S.settings.uiSize;M.motion=S.settings.motion;M.tabLabels=S.settings.tabLabels;saveMeta();
-  if(M.enc){if(!CK)return;const snap=JSON.stringify(S);saveChain=saveChain.then(()=>encStr(snap)).then(o=>localStorage.setItem(KEY,JSON.stringify({enc:1,iv:o.iv,ct:o.ct}))).catch(()=>toast(T('storageErr')))}
-  else{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(T('storageErr'))}}
+  if(M.enc){if(!CK)return;const snap=JSON.stringify(S);saveChain=saveChain.then(()=>encStr(snap)).then(o=>DS.set(JSON.stringify({enc:1,iv:o.iv,ct:o.ct}))).catch(e=>{logErr('enc',e);toast(T('storageErr'))})}
+  else DS.set(JSON.stringify(S));
+  pMemo=null;
   afterSave();
 }
 let afterSaveT=null;function afterSave(){clearTimeout(afterSaveT);afterSaveT=setTimeout(()=>{try{nativeSync()}catch(e){}},400)}
@@ -1074,11 +1104,22 @@ function txRowHTML(t){
 function dayGroupsHTML(list,emptyMsg){
   if(!list.length)return `<div class="card"><div class="empty"><span class="big">🧾</span>${emptyMsg||T('noTx')+'<br>'+T('tapPlus')}</div></div>`;
   const by={};for(const t of sortTx(list))(by[t.date]=by[t.date]||[]).push(t);
-  return Object.keys(by).sort().reverse().map(d=>{
-    const tt=totals(by[d]);const dt=parseD(d);
-    return `<div class="card"><div class="dayhead"><div><span class="d">${dt.getDate()}</span> <span class="muted">${WD(dt.getDay())} · ${MS(dt.getMonth())} ${dt.getFullYear()}</span></div><div><span class="inc">${tt.inc?fmt(tt.inc):''}</span> &nbsp; <span class="exp">${tt.exp?fmt(tt.exp):''}</span></div></div>${by[d].map(txRowHTML).join('')}</div>`;
-  }).join('');
+  const days=Object.keys(by).sort().reverse();
+  const dayH=d=>{const tt=totals(by[d]);const dt=parseD(d);
+    return `<div class="card"><div class="dayhead"><div><span class="d">${dt.getDate()}</span> <span class="muted">${WD(dt.getDay())} · ${MS(dt.getMonth())} ${dt.getFullYear()}</span></div><div><span class="inc">${tt.inc?fmt(tt.inc):''}</span> &nbsp; <span class="exp">${tt.exp?fmt(tt.exp):''}</span></div></div>${by[d].map(txRowHTML).join('')}</div>`};
+  /* long lists: draw the first ~80 transactions now, the rest as you scroll */
+  let i=0,c=0;while(i<days.length&&(c<80||i<3))c+=by[days[i++]].length;
+  const gen=++LAZY.gen;LAZY.rest=i<days.length?{days:days.slice(i),dayH,gen}:null;
+  if(LAZY.rest)setTimeout(lazyArm,0);
+  return days.slice(0,i).map(dayH).join('')+(LAZY.rest?'<div id="lazyMore" class="lazym"></div>':'');
 }
+const LAZY={gen:0,rest:null,io:null};
+function lazyStep(n){const r=LAZY.rest,el=$('lazyMore');if(!r||!el||r.gen!==LAZY.gen)return false;
+  const part=r.days.splice(0,n);el.insertAdjacentHTML('beforebegin',part.map(r.dayH).join(''));if(!r.days.length){LAZY.rest=null;el.remove();if(LAZY.io)LAZY.io.disconnect()}return true}
+function lazyArm(){const el=$('lazyMore');if(!el)return;if(LAZY.io)LAZY.io.disconnect();
+  if(!window.IntersectionObserver){while(lazyStep(50));return}
+  LAZY.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))lazyStep(15)},{rootMargin:'900px'});LAZY.io.observe(el)}
+function lazyFlush(){while(lazyStep(1e6));}
 function heroHTML(t,label,list,range){if(list)EXPL={list,range:range||null,acc:null};const x=k=>list?`data-explain="${k}"`:'';
   return `<div class="hero"><div ${x('net')}><div class="lbl ${list?'xp':''}" title="${esc(String(label))}"><span class="w">${label}</span></div><div class="big" data-count="${t.net}">${fmt(t.net)}</div></div><div class="two"><div ${x('inc')}><span class="lbl ${list?'xp':''}" title="${T('income')}"><span class="w">${T('income')}</span></span><b>${fmt(t.inc)}</b></div><div ${x('exp')}><span class="lbl ${list?'xp':''}" title="${T('expenses')}"><span class="w">${T('expenses')}</span></span><b>${fmt(t.exp)}</b></div></div></div>`;
 }
@@ -1851,13 +1892,15 @@ function renderMore(){
    <label class="f" style="width:100%;margin:0"><span>${T('bkRemind')}</span><select class="i" id="sBkR">${[0,3,7,14,30].map(n=>`<option value="${n}" ${(s.bkRemind??7)==n?'selected':''}>${n?T('everyN',n):T('off')}</option>`).join('')}</select></label>
    <button class="btn" id="xlsx">${T('xls')}</button><button class="btn ghost" id="csv">CSV</button><button class="btn ghost" id="bk">${T('bk')}</button><label class="btn ghost" style="cursor:pointer">${T('rs')}<input type="file" accept=".json,application/json" id="rs" hidden></label>
    <label class="btn ghost" style="cursor:pointer">${T('imp')}<input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" id="imp" hidden></label>
-   <div class="muted" style="width:100%">${T('dataLocal')}</div>
+   <div class="muted" style="width:100%">${T('dataLocal')} <span id="stUse"></span></div>
+   <button class="btn ghost sm" id="errLog">🩺 ${T('elT')}${elCount()?` <span class="badge">${elCount()}</span>`:''}</button>
    <button class="btn danger sm" id="wipe">${T('wipe')}</button></div></div>
-  <div class="muted" style="text-align:center;margin:20px 0">${T("app")} · v4.7 · ${T('nTx',S.tx.length)}</div>`;
+  <div class="muted" style="text-align:center;margin:20px 0">${T("app")} · v${APPV} · ${T('nTx',S.tx.length)}</div>`;
   moreView();
   $('sTheme').value=s.theme;$('sLang').value=L();
   $('sLang').onchange=e=>{s.lang=e.target.value;save();render()};
-  $('sTheme').onchange=e=>{s.theme=e.target.value;save();render()};if($('sIcon'))$('sIcon').onclick=icPicker;
+  $('sTheme').onchange=e=>{s.theme=e.target.value;save();render()};if($('sIcon'))$('sIcon').onclick=icPicker;if($('errLog'))$('errLog').onclick=errLogView;
+  if($('stUse'))DS.usage().then(u=>{const el=$('stUse');if(el)el.textContent='· '+(DS.where==='idb'?'IndexedDB':'localStorage')+(u?' · '+(u/1048576).toFixed(1)+' MB':'')});
   $('mg2').onclick=groupManager;
   $('sSave').onclick=()=>{$('main').querySelectorAll('[data-rate]').forEach(el=>{const v=+el.value;if(v>0)s.rates[el.dataset.rate]=v});if(!ensureRate($('sMain').value))return;Object.assign(s,{main:$('sMain').value,symbolAfter:$('sPos').value==='1',weekStart:+$('sWeek').value,monthStart:+$('sMs').value,carryOver:$('sCarry').checked});save();render();toast(T('settingsSaved'))};
   $('addRec').onclick=()=>recForm();bindSecurity();bindReminders();rpBind();accBind();
@@ -1866,7 +1909,7 @@ function renderMore(){
   $('sBkR').onchange=e=>{s.bkRemind=+e.target.value;save()};
   if($('bkFolder'))$('bkFolder').onclick=()=>{suppressLock();AndroidBridge.pickBackupFolder()};
   $('xlsx').onclick=exportXLS;$('csv').onclick=exportCSV;$('bk').onclick=backupModal;$('rs').onchange=restore;$('imp').onchange=importCSV;
-  $('wipe').onclick=async()=>{if(confirm(T('wipeQ'))&&prompt(T('typeErase'))==='ERASE'){const lang=S.settings.lang;bioOff();localStorage.removeItem(KEY);await IDB.clear();M={lang,firstUse:todayS()};CK=null;S=defaults();S.settings.lang=lang;migrate();save();render();toast(T('erased'))}};
+  $('wipe').onclick=async()=>{if(confirm(T('wipeQ'))&&prompt(T('typeErase'))==='ERASE'){const lang=S.settings.lang;bioOff();await DS.clear();await IDB.clear();M={lang,firstUse:todayS()};CK=null;S=defaults();S.settings.lang=lang;migrate();save();render();toast(T('erased'))}};
 }
 function recForm(r){
   const isNew=!r;r=r||{id:uid(),freq:'monthly',next:todayS(),end:'',active:true,tpl:{type:'exp',amount:0,accountId:firstPlainAcc(),catId:S.categories.exp[0]?.id,note:''}};
@@ -2057,6 +2100,18 @@ function impPreview(rows,fname,order){const P=impPlan(rows,order);if(P.err)retur
   $('impGo').onclick=()=>{closeModal();impApply(P)}}
 function parseCSV(s){const out=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
 
+
+/* ---- local error log (item 10): nothing leaves the phone unless you export it ---- */
+Object.assign(I18N.en,{elT:'Error log',elNone:'No errors recorded. 👍',elHint:'Errors are kept on this device only (last 60). Export and send the file if you want help with a problem.',elExp:'Export',elClr:'Clear'});
+Object.assign(I18N.ar,{elT:'سجل الأخطاء',elNone:'لا توجد أخطاء مسجلة. 👍',elHint:'الأخطاء محفوظة على جهازك فقط (آخر 60). صدّر الملف وأرسله إن أردت مساعدة في مشكلة.',elExp:'تصدير',elClr:'مسح'});
+const elList=()=>{try{return JSON.parse(localStorage.getItem(ELOG)||'[]')}catch(e){return []}};
+const elCount=()=>elList().length;
+function errLogView(){const l=elList().slice().reverse();
+  openModal(`<h2>🩺 ${T('elT')}<button class="iconbtn" data-close>✕</button></h2><div class="muted" style="margin-bottom:10px">${T('elHint')}</div>
+   <div class="list" style="max-height:50vh;overflow:auto">${l.length?l.map(e=>`<div class="li" style="display:block"><div class="muted" dir="ltr">${new Date(e.t).toLocaleString()} · ${esc(e.w)} · v${esc(e.v||'')}${e.n>1?' · ×'+e.n:''}</div><div dir="ltr" style="font-family:monospace;font-size:12px;white-space:pre-wrap;word-break:break-word">${esc(e.m)}</div></div>`).join(''):`<div class="empty">${T('elNone')}</div>`}</div>
+   ${l.length?`<div class="row" style="margin-top:12px"><button class="btn" id="elExp">${T('elExp')}</button><button class="btn ghost danger" id="elClr">${T('elClr')}</button></div>`:''}`);
+  if($('elExp'))$('elExp').onclick=()=>download('wallet-errors-'+todayS()+'.json',JSON.stringify({app:APPV,ua:navigator.userAgent,store:DS.where,errors:elList()},null,1),'application/json');
+  if($('elClr'))$('elClr').onclick=()=>{localStorage.removeItem(ELOG);closeModal();render()}}
 /* ================= Passcode ================= */
 function sha256(str){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
@@ -2088,7 +2143,7 @@ function checkLockout(){clearInterval(lockTimer);if(!lockedOut())return;const ti
 function unlockOK(){M.fails=0;M.lockUntil=0;saveMeta();$('lock').classList.remove('show');pinMode=null;if(pendingAction&&S){const a=pendingAction;pendingAction=null;setTimeout(()=>runAction(a),60)}}
 function unlockFail(){M.fails=(M.fails||0)+1;if(M.fails>=5)M.lockUntil=Date.now()+Math.min(900000,30000*Math.pow(2,M.fails-5));saveMeta();$('lockMsg').textContent=T('wrongPin');pinBuf='';$('dots').classList.add('shake');setTimeout(()=>{$('dots').classList.remove('shake');drawDots()},350);checkLockout()}
 async function checkPin(pin){
-  if(M.enc){try{const key=await deriveKey(pin,M.enc.salt,M.enc.iter);const d=JSON.parse(localStorage.getItem(KEY));const txt=await decStr(d,key);return {key,txt}}catch(e){return false}}
+  if(M.enc){try{const key=await deriveKey(pin,M.enc.salt,M.enc.iter);const d=JSON.parse(DS.get());const txt=await decStr(d,key);return {key,txt}}catch(e){return false}}
   return S&&S.settings.pinHash&&S.settings.pinHash===hash(pin)?{}:false}
 async function pinEntered(pin){
   if(pinMode==='unlock'||pinMode==='verify'){
@@ -2401,7 +2456,7 @@ function selStart(k,id){U.selKind=k;U.selIds=new Set(id?[id]:[]);document.docume
 function selEnd(){U.selKind=null;U.selIds=new Set();delete document.documentElement.dataset.sel;selPaint();$('selbar').classList.remove('show')}
 function selToggle(id){U.selIds.has(id)?U.selIds.delete(id):U.selIds.add(id);haptic('light');selPaint();selBar()}
 function selPaint(){document.querySelectorAll(SW_SEL).forEach(el=>{const [k,id]=itemOf(el);el.classList.toggle('picked',k===U.selKind&&U.selIds.has(id))})}
-function selVisible(){return [...$('main').querySelectorAll(U.selKind==='tx'?'.txrow[data-edit]':'.li[data-acct]')].map(el=>itemOf(el)[1])}
+function selVisible(){lazyFlush();return [...$('main').querySelectorAll(U.selKind==='tx'?'.txrow[data-edit]':'.li[data-acct]')].map(el=>itemOf(el)[1])}
 function selBar(){const b=$('selbar');const n=U.selIds.size;let sub='';
   if(U.selKind==='tx'){let v=0;S.tx.forEach(t=>{if(!U.selIds.has(t.id)||t.type==='tr')return;const m=conv(t.amount,txCur(t));v+=t.type==='inc'?m:-m});sub=fmt(v)}
   const B=(k,ic,l,c)=>`<button class="sb ${c||''}" data-sb="${k}" title="${esc(l)}" aria-label="${esc(l)}">${ic}</button>`;
@@ -3039,9 +3094,8 @@ function shopSugs(q){const c={};const add=(n,d,w)=>{n=String(n||'').trim();if(n.
 function shopAC(t,keep){const el=$('tShop');if(!el)return;acAttach(el,shopSugs,e=>`<span class="acn">${esc(e.n)}</span><span class="acm">${e.c>=3?T('ntTimes',Math.round(e.c/3)):''}</span>`,
   e=>{keep();t.shop=e.n;el.value=e.n;el.classList.remove('filled');void el.offsetWidth;el.classList.add('filled');haptic('light')},{head:T('shopL')})}
 /* ---- item names from your price history ---- */
-let PG_C=null;
-function itSugs(qv){const qn=NK(qv);if(qn.length<2)return [];const P=S.prices||[];const key=P.length+'|'+(P.length?P[P.length-1].id:'');if(!PG_C||PG_C.key!==key)PG_C={key,G:pGroups()};
-  return PG_C.G.map(g=>{const gn=NK(g.name);if(gn===qn)return null;const m=Math.max(acScore(qn,gn),acScore(qn,g.k));return m?{g,s:m*3+Math.log2(g.l.length+1)*.5}:null}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,5).map(x=>x.g)}
+function itSugs(qv){const qn=NK(qv);if(qn.length<2)return [];
+  return pGroups().map(g=>{const gn=NK(g.name);if(gn===qn)return null;const m=Math.max(acScore(qn,gn),acScore(qn,g.k));return m?{g,s:m*3+Math.log2(g.l.length+1)*.5}:null}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,5).map(x=>x.g)}
 const itLastP=g=>{const ps=g.l.slice(-5).map(x=>conv(x.p,x.cur)).sort((a,b)=>a-b);return ps[ps.length>>1]||0};
 
 /* ---- the items of a purchase: edit in place, qty × price = line total, live sum against the amount ---- */
@@ -3289,7 +3343,11 @@ function pRecord(it,meta){const sz=pSize(it.name);const q=+it.qty||1,tot=+it.tot
   if(byW){r.unit='kg';r.up=r.p}else if(sz&&sz.size>0){r.size=sz.size;r.unit=sz.unit;r.up=Math.round(r.p/sz.size)}
   return r}
 const pVal=r=>r.up||r.p;
-function pGroups(){const g={};for(const r of S.prices||[]){const k=pCanon(r.k);(g[k]=g[k]||[]).push(r)}
+/* built once per save: many screens ask for the same groups */
+let pMemo=null;
+function pGroups(){const P=S.prices||[];let sig=P.length+'|'+MAIN()+'|'+JSON.stringify(S.priceNames||{})+JSON.stringify(S.settings.rates||{});for(const r of P)sig+='\u0001'+r.k+r.d+r.p;
+  if(pMemo&&pMemo.S===S&&pMemo.sig===sig)return pMemo.G.slice();const G=pGroups0();pMemo={S,sig,G};return G.slice()}
+function pGroups0(){const g={};for(const r of S.prices||[]){const k=pCanon(r.k);(g[k]=g[k]||[]).push(r)}
   return Object.entries(g).map(([k,l])=>{l.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);const z=l[l.length-1],f=l[0];const bu=l.every(r=>r.up>0);const pv=r=>bu?r.up:r.p;const vs=l.map(r=>conv(pv(r),r.cur));
     const byShop={};l.forEach(r=>{const s=r.shop||'—';const v=conv(pv(r),r.cur);if(!byShop[s]||v<byShop[s].v)byShop[s]={v,d:r.d}});
     return {k,l,z,f,name:(S.priceNames||{})[k]||z.name,min:Math.min(...vs),max:Math.max(...vs),avg:vs.reduce((a,b)=>a+b,0)/vs.length,ch:l.length>1&&pv(f)>0?conv(pv(z),z.cur)/conv(pv(f),f.cur)-1:0,shops:Object.entries(byShop).sort((a,b)=>a[1].v-b[1].v),unit:bu?(z.unit||'kg'):'',pv,vs}})}
@@ -3463,15 +3521,23 @@ function priceItem(k){const g=pGroups().find(x=>x.k===k);if(!g)return;const othe
     save();haptic('success');toast(T('prSepDone'));closeModal();render();if(pGroups().some(x=>x.k===k))priceItem(k)});
   $('modal').querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{S.prices=S.prices.filter(r=>r.id!==b.dataset.pdel);save();closeModal();render();if(pGroups().some(x=>x.k===k))priceItem(k)});
   $('modal').querySelectorAll('[data-pedit]').forEach(b=>b.onclick=()=>{const r=S.prices.find(x=>x.id===b.dataset.pedit);closeModal();priceForm(g,r)})}
-function priceForm(g,r){const ed=!!r;r=r||{name:g?g.name:'',p:'',q:1,d:todayS(),shop:g&&g.z?g.z.shop:'',cur:MAIN()};const shops=[...new Set((S.prices||[]).map(x=>x.shop).filter(Boolean))];
+function priceForm(g,r){const ed=!!r;r=r||{name:g?g.name:'',p:'',q:1,d:todayS(),shop:g&&g.z?g.z.shop:'',cur:MAIN()};
   openModal(`<h2>${ed?'✏️':'＋'} ${T('prAddT')}<button class="iconbtn" data-close>✕</button></h2>
    <label class="f"><span>${T('prItem')}</span><input class="i" id="pfN" value="${esc(r.name)}" placeholder="${T('prItemPh')}"></label>
    <div class="grid2"><label class="f"><span>${T('prPrice')}</span><input class="i" data-money inputmode="decimal" id="pfP" value="${r.p||''}"></label><label class="f"><span>${T('prQty')}</span><input class="i" inputmode="decimal" id="pfQ" value="${r.q||1}"></label>
-   <label class="f"><span>${T('date')}</span><input class="i" type="date" id="pfD" value="${r.d}"></label><label class="f"><span>${T('prShop')}</span><input class="i" id="pfS" value="${esc(r.shop||'')}" list="pfSL"><datalist id="pfSL">${shops.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label></div>
+   <label class="f"><span>${T('date')}</span><input class="i" type="date" id="pfD" value="${r.d}"></label><label class="f"><span>${T('prShop')}</span><input class="i" id="pfS" value="${esc(r.shop||'')}" autocomplete="off"></label></div>
    <div class="muted" style="margin-bottom:10px">${T('prQtyHint')}</div><button class="btn" id="pfSave" style="width:100%">${T('save')}</button>`);
+  priceFormAC(g);
   $('pfSave').onclick=()=>{const name=$('pfN').value.trim(),p=calc($('pfP').value),q=+String($('pfQ').value).replace(',','.')||1;if(!name||!(p>0)){toast(T('invalidAmt'));return}
-    const rec=pRecord({name,qty:q,price:p,total:q%1?p*q:p*q},{d:$('pfD').value||todayS(),shop:$('pfS').value.trim(),cur:r.cur||MAIN(),tx:r.tx||''});if(g&&NK(name)===NK(g.name))rec.k=g.k;
+    const rec=pRecord({name,qty:q,price:p,total:q%1?p*q:p*q},{d:$('pfD').value||todayS(),shop:$('pfS').value.trim(),cur:r.cur||MAIN(),tx:r.tx||''});if(g&&NK(name)===NK(g.name))rec.k=g.k;const pg=$('pfN')._pg;if(!ed&&pg&&NK(name)===NK(pg.name))rec.k=pg.k;
     S.prices=S.prices||[];if(ed){const i=S.prices.findIndex(x=>x.id===r.id);rec.id=r.id;S.prices[i]=rec}else S.prices.push(rec);save();closeModal();render();toast(T('saved'))}}
+/* suggestions while you type: items you entered before (spelling-tolerant, Arabic forms folded) and your shops */
+function priceFormAC(g0){const nI=$('pfN'),sI=$('pfS'),pI=$('pfP');if(!nI||!sI)return;nI.setAttribute('autocomplete','off');
+  const flash=el=>{el.classList.remove('filled');void el.offsetWidth;el.classList.add('filled')};
+  acAttach(nI,itSugs,g=>`<span class="acic">🏷️</span><span class="acn">${esc(g.name)}</span><span class="acm">${g.l.length>1?T('ntTimes',g.l.length)+' · ':''}${fmt(itLastP(g))}${g.z&&g.z.shop?' · '+esc(g.z.shop):''}</span>`,
+    g=>{nI.value=g.name;nI._pg=g;flash(nI);if(!sI.value.trim()&&g.z&&g.z.shop){sI.value=g.z.shop;flash(sI)}if(pI&&!pI.value){pI.placeholder=String(rnd(itLastP(g),MAIN()))}haptic('light')},{head:'🕘 '+T('prItem')});
+  acAttach(sI,shopSugs,e=>`<span class="acic">🏪</span><span class="acn">${esc(e.n)}</span><span class="acm">${e.c>=3?T('ntTimes',Math.round(e.c/3)):''}</span>`,
+    e=>{sI.value=e.n;flash(sI);haptic('light')},{head:T('prShop')})}
 function pCmp(g,r,cur){if(g.unit&&r.up){const a=pUsual(g),b=conv(r.up,cur);if(a>0&&b>0&&Math.abs(b/a-1)<=.6)return {a,b,g}}
   const ps=g.l.slice(-5).map(x=>conv(x.p,x.cur)).sort((x,y)=>x-y);const a=ps[ps.length>>1],b=conv(r.p,cur);return {a,b,g:null}}
 /* what the scan tells you about prices, before you save */
@@ -3653,7 +3719,7 @@ function webAppSetup(){ // only when served over https (iPhone/Android "Add to H
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 async function boot(){webAppSetup();
-  loadMeta();let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  loadMeta();let d=null;try{d=JSON.parse(await DS.load())}catch(e){}
   if(d&&d.enc){S=null;applyTheme();showLock('unlock',T('enterPin'));return}
   S=(d&&d.accounts)?d:defaults();migrate();if(!M.firstUse)M.firstUse=todayS();save();
   if(hasPin())showLock('unlock',T('enterPin'));
