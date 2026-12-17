@@ -113,12 +113,12 @@ function renderAssets(){const as=S.assets=S.assets||[];const live=assetsLive(),s
   if(at>0){h+=`<div class="card cpad"><div class="asdist">${Object.keys(AKIND).filter(k=>byK[k]&&kt(k)>0).map(k=>`<i style="width:${(kt(k)/at*100).toFixed(2)}%;background:${AKIND[k][2]}" title="${esc(T(AKIND[k][1]))}"></i>`).join('')}</div>
     <div class="aslegend">${Object.keys(AKIND).filter(k=>byK[k]&&kt(k)>0).map(k=>`<span><i style="background:${AKIND[k][2]}"></i>${T(AKIND[k][1])} ${(kt(k)/at*100).toFixed(0)}%</span>`).join('')}</div></div>`}
   if(!live.length)h+=`<div class="card"><div class="empty"><span class="big">💎</span>${T('nwNone')}</div></div>`;
-  if(live.length>1)h+=asSortBar();h+=asGroupsHTML(live);
+  if(live.length>1)h+=asSortBar(live);h+=`<div id="asList">${asGroupsHTML(live)}</div>`;
   h+=ratesCardHTML();
   if(sold.length)h+=`<div class="card"><h3>${T('asSold')}</h3><div class="list">${sold.map(a=>`<div class="li click faded" data-asset="${a.id}"><div class="ic">${(AKIND[a.kind]||AKIND.other)[0]}</div><div class="grow"><b>${esc(a.name||T((AKIND[a.kind]||AKIND.other)[1]))}</b><div class="muted">${T('asSoldOn',fdate(a.sold.d),fmt(+a.sold.amt,a.sold.cur||MAIN()))}</div></div>${+a.cost>0?glHTML(conv(+a.sold.amt,a.sold.cur||MAIN()),assetCost(a)):''}</div>`).join('')}</div></div>`;
   $('main').innerHTML=h;
   $('asNew').onclick=()=>assetForm();$('main').querySelectorAll('[data-asx]').forEach(el=>el.onclick=e=>{e.stopPropagation();haptic('light');asBreak(el.dataset.asx)});$('main').querySelectorAll('[data-asset]').forEach(r=>r.onclick=()=>assetView(r.dataset.asset));
-  $('main').querySelectorAll('[data-rt]').forEach(r=>r.onclick=()=>rateForm(r.dataset.rt));asSortBind();
+  $('main').querySelectorAll('[data-rt]').forEach(r=>r.onclick=()=>rateForm(r.dataset.rt));asSortBind();asFiltBind();
   if($('rtNow'))$('rtNow').onclick=async e=>{e.stopPropagation();e.target.disabled=true;const ok=await ratesUpdate(true);toast(T(ok?'rtOk':'rtFail'))}}
 
 /* ---------- one asset: details sheet ---------- */
@@ -314,13 +314,49 @@ function asGroupOf(a,g){if(g==='kind'){const k=AKIND[a.kind]?a.kind:'other';retu
 function asRowHTML(a){const k=AKIND[a.kind]?a.kind:'other',v=assetVal(a),np=asNeedPrice(a);
   return `<div class="li click" data-asset="${a.id}"><div class="ic" style="${chipBg(AKIND[k][2])}">${AKIND[k][0]}</div><div class="grow" style="min-width:0"><b>${esc(asName(a))}</b><div class="muted">${asSub(a)}${+a.rent>0?' · '+T('asRentY',fmt(+a.rent,a.cur||MAIN())):''}${a.accId&&acc(a.accId)?' · 🏦 '+esc(nm(acc(a.accId))):''}</div></div>
    <div style="text-align:end" class="${a.excl?'faded':''}"><b>${np?'—':fmt(v)}</b><div>${np?`<span class="muted">${T('asNoPrice',T(k==='gold'?'asGold':'asSilver'))}</span>`:glHTML(v,assetCost(a))}</div></div></div>`}
-function asGroupsHTML(live){const c=asSortCfg(),G={};live.forEach(a=>{const g=asGroupOf(a,c.g);(G[g.k]=G[g.k]||Object.assign(g,{l:[]})).l.push(a)});
+function asGroupsHTML(live0){const live=live0.filter(asMatch);if(live0.length&&!live.length)return `<div class="card"><div class="empty"><span class="big">🔍</span>${T('asFNone')}<div style="margin-top:10px"><button class="btn ghost" data-asfclr>${T('asFClr')}</button></div></div></div>`;const c=asSortCfg(),G={};live.forEach(a=>{const g=asGroupOf(a,c.g);(G[g.k]=G[g.k]||Object.assign(g,{l:[]})).l.push(a)});
   const tot=g=>g.l.filter(a=>!a.excl).reduce((s,a)=>s+assetVal(a),0);
   return Object.values(G).sort((x,y)=>x.o-y.o||tot(y)-tot(x)).map(g=>`<div class="card asgrp" data-asg="${esc(String(g.k))}"><h3><span>${esc(g.t)} <small class="muted">· ${g.l.length}</small></span><span>${fmt(tot(g))}</span></h3><div class="list">${asSortList(g.l,c).map(asRowHTML).join('')}</div></div>`).join('')}
-function asSortBar(){const c=asSortCfg();const ar=c.d==='a'?'↑':'↓';
-  return `<div class="card cpad assort"><div class="assl">${T('asGrp')}</div><div class="smchips">${ASG.map(([k,t])=>`<span class="chip ${c.g===k?'on':''}" data-asgb="${k}">${T(t)}</span>`).join('')}</div>
+function asSortBar(live){const c=asSortCfg();const ar=c.d==='a'?'↑':'↓';
+  return `<div class="card cpad assort">${asFiltHTML(live)}<div class="assl">${T('asGrp')}</div><div class="smchips">${ASG.map(([k,t])=>`<span class="chip ${c.g===k?'on':''}" data-asgb="${k}">${T(t)}</span>`).join('')}</div>
    <div class="assl">${T('asSrt')}</div><div class="smchips">${ASS.map(([k,t])=>`<span class="chip ${c.s===k?'on':''}" data-assb="${k}">${T(t)}${c.s===k?' '+ar:''}</span>`).join('')}<span class="chip" id="asDir" title="${T(c.d==='a'?'asDirA':'asDirD')}">⇅ ${T(c.d==='a'?'asDirA':'asDirD')}</span></div></div>`}
 function asSortSet(p){S.settings.asSort=Object.assign(asSortCfg(),p);save();haptic('light');render()}
 function asSortBind(){const m=$('main');m.querySelectorAll('[data-asgb]').forEach(el=>el.onclick=()=>asSortSet({g:el.dataset.asgb}));
   m.querySelectorAll('[data-assb]').forEach(el=>el.onclick=()=>{const c=asSortCfg(),k=el.dataset.assb;asSortSet(c.s===k?{d:c.d==='a'?'d':'a'}:{s:k,d:k==='name'?'a':'d'})});
   if($('asDir'))$('asDir').onclick=()=>{const c=asSortCfg();asSortSet({d:c.d==='a'?'d':'a'})}}
+
+/* ---- v6.2: search & filter the assets list (kept for this session only) ---- */
+Object.assign(I18N.en,{asQ:'Search assets (name, notes, place, number…)',asFlt:'Filter',asFAll:'All',asFKind:'Type',asFAcc:'Account',asFOwn:'Owner',asFKh:'Khums',asFGl:'Gain / loss',asFClr:'Clear',asFCnt:'{0} of {1} · {2}',asFNone:'No assets match the search or filter.',asFUsed:'Used',asFGain:'Gain',asFLoss:'Loss',asFNoC:'No purchase cost',asFExcl:'Left out of net worth'});
+Object.assign(I18N.ar,{asQ:'ابحث في الأصول (الاسم، الملاحظات، المكان، الرقم…)',asFlt:'تصفية',asFAll:'الكل',asFKind:'النوع',asFAcc:'الحساب',asFOwn:'المالك',asFKh:'الخمس',asFGl:'الربح / الخسارة',asFClr:'مسح',asFCnt:'{0} من {1} · {2}',asFNone:'لا توجد أصول تطابق البحث أو التصفية.',asFUsed:'مستخدم',asFGain:'رابح',asFLoss:'خاسر',asFNoC:'بلا سعر شراء',asFExcl:'خارج الثروة'});
+function asF(){return U.asF=U.asF||{q:'',kind:'',acc:'',own:'',kh:'',gl:''}}
+function asFOn(){const f=asF();return !!(f.q.trim()||f.kind||f.acc||f.own||f.kh||f.gl)}
+const asNz=x=>{x=String(x==null?'':x);return typeof arNorm==='function'?arNorm(x):x.toLowerCase()};
+function asText(a){const k=AKIND[a.kind]?a.kind:'other',x=a.accId&&acc(a.accId);return asNz([asName(a),a.notes,a.loc,a.ref,a.model,a.year,T(AKIND[k][1]),x?nm(x):'',a.value,a.cost].join(' '))}
+function asMatch(a){const f=asF();
+  if(f.kind&&(AKIND[a.kind]?a.kind:'other')!==f.kind)return false;
+  if(f.acc&&(f.acc==='_'?!!(a.accId&&acc(a.accId)):a.accId!==f.acc))return false;
+  if(f.own&&(typeof asOwner==='function'?asOwner(a):'me')!==f.own)return false;
+  if(f.kh){if(f.kh==='excl'){if(!a.excl)return false}else if((typeof khSt==='function'?khSt(a):'used')!==f.kh)return false}
+  if(f.gl){const v=asGLv(a);if(f.gl==='g'?!(v!=null&&v>=0):f.gl==='l'?!(v!=null&&v<0):v!=null)return false}
+  const q=asNz(f.q).trim();if(q){const t=asText(a);if(!q.split(/\s+/).every(w=>t.includes(w)))return false}
+  return true}
+function asFiltHTML(live){const f=asF();const opt=(v,t,cur)=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(t)}</option>`;
+  const kinds=Object.keys(AKIND).filter(k=>live.some(a=>(AKIND[a.kind]?a.kind:'other')===k));
+  const accs=S.accounts.filter(x=>live.some(a=>a.accId===x.id));const noAcc=live.some(a=>!(a.accId&&acc(a.accId)));
+  const ps=typeof khPs==='function'?khPs():[];const owns=[...new Set(live.map(a=>typeof asOwner==='function'?asOwner(a):'me'))];
+  const sel=(id,lbl,opts,cur)=>`<label class="asfl"><span>${T(lbl)}</span><select class="i sm" id="${id}" data-asf="${id.slice(3).toLowerCase()}">${opt('',T('asFAll'),cur)}${opts}</select></label>`;
+  return `<div class="asqrow"><input class="i" id="asQ" type="search" placeholder="${esc(T('asQ'))}" value="${esc(f.q)}" autocomplete="off"></div>
+   <div class="asfgrid">${sel('asFKind','asFKind',kinds.map(k=>opt(k,AKIND[k][0]+' '+T(AKIND[k][1]),f.kind)).join(''),f.kind)}
+   ${sel('asFAcc','asFAcc',accs.map(x=>opt(x.id,nm(x),f.acc)).join('')+(noAcc?opt('_',T('asNoAcc'),f.acc):''),f.acc)}
+   ${owns.length>1?sel('asFOwn','asFOwn',owns.map(o=>{const p=ps.find(x=>x.id===o);return opt(o,o==='none'?T('khNotMine'):p?khPN(p):T('asGO'),f.own)}).join(''),f.own):''}
+   ${sel('asFKh','asFKh',['unused','mixed','khumsed','used'].map(k=>opt(k,T(khStL[k]),f.kh)).join('')+(live.some(a=>a.excl)?opt('excl',T('asFExcl'),f.kh):''),f.kh)}
+   ${sel('asFGl','asFGl',opt('g',T('asFGain'),f.gl)+opt('l',T('asFLoss'),f.gl)+opt('n',T('asFNoC'),f.gl),f.gl)}</div>
+   <div class="asfcnt" id="asFc"${asFOn()?'':' hidden'}><span id="asFcT">${asFCnt(live)}</span><button class="btn ghost sm" data-asfclr>✕ ${T('asFClr')}</button></div>`}
+function asFCnt(live){const m=live.filter(asMatch);return T('asFCnt',m.length,live.length,fmt(m.filter(a=>!a.excl).reduce((s,a)=>s+assetVal(a),0)))}
+function asListUpd(){const live=assetsLive(),l=$('asList');if(!l)return;l.innerHTML=asGroupsHTML(live);l.querySelectorAll('[data-asset]').forEach(r=>r.onclick=()=>assetView(r.dataset.asset));
+  const c=$('asFc');if(c){c.hidden=!asFOn();$('asFcT').textContent=asFCnt(live)}l.querySelectorAll('[data-asfclr]').forEach(b=>b.onclick=asFClear);
+  document.querySelectorAll('[data-asf]').forEach(s=>s.classList.toggle('on',!!s.value))}
+function asFClear(){U.asF=null;haptic('light');render()}
+function asFiltBind(){const q=$('asQ');if(q){let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{asF().q=q.value;asListUpd()},120)}}
+  document.querySelectorAll('[data-asf]').forEach(s=>s.onchange=()=>{asF()[s.dataset.asf]=s.value;haptic('light');asListUpd()});
+  document.querySelectorAll('[data-asfclr]').forEach(b=>b.onclick=asFClear);document.querySelectorAll('[data-asf]').forEach(s=>s.classList.toggle('on',!!s.value))}

@@ -33,6 +33,26 @@ ok(await p.evaluate(()=>document.querySelector('[data-asgb="owner"]').classList.
 await p.evaluate(()=>{S.settings.lang='ar';render()});await p.waitForTimeout(200);ok(await p.evaluate(()=>/الترتيب حسب/.test($('main').innerText)&&/التجميع حسب/.test($('main').innerText)),'Arabic labels');
 await p.click('[data-asset="x3"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>!!document.querySelector('.sheet,.modal,#sheet')),'tapping a row still opens the asset');
 ok(!errs.length,'no page errors '+errs.join('|'));
+/* v6.2 · search & filter */
+await p.evaluate(()=>closeModal());await p.waitForTimeout(400);
+await p.evaluate(()=>{S.settings.lang='en';S.settings.asSort={g:'none',s:'name',d:'a'};S.assets.find(a=>a.id==='x1').notes='near the river';S.assets.find(a=>a.id==='x2').ref='BGD-4471';U.tab='accounts';U.accSub='assets';render()});await p.waitForTimeout(300);
+const ids=()=>p.evaluate(()=>[...document.querySelectorAll('#asList [data-asset]')].map(r=>r.dataset.asset).join(','));
+ok(await p.evaluate(()=>!!$('asQ')&&document.querySelectorAll('[data-asf]').length>=4&&$('asFc').hidden),'search box + filters, count hidden when nothing set');
+await p.fill('#asQ','river');await p.waitForTimeout(300);ok(await ids()==='x1'&&await p.evaluate(()=>document.activeElement.id==='asQ'&&!$('asFc').hidden&&/1 of 5/.test($('asFcT').textContent)),'search notes "river" → Plot A, focus kept, "1 of 5"');
+await p.fill('#asQ','4471');await p.waitForTimeout(300);ok(await ids()==='x2','search by number (plate) → Car B');
+await p.fill('#asQ','savings');await p.waitForTimeout(300);ok(await ids()==='x2,x5','search by account name → 2');
+await p.fill('#asQ','');await p.waitForTimeout(300);
+await p.selectOption('#asFKind','land');await p.waitForTimeout(200);ok(await ids()==='x1,x5','filter type = land');
+await p.selectOption('#asFAcc','ac2');await p.waitForTimeout(200);ok(await ids()==='x5','+ account = Savings → Plot E only');
+await p.selectOption('#asFAcc','');await p.selectOption('#asFKind','');await p.selectOption('#asFGl','l');await p.waitForTimeout(200);ok(await ids()==='x2','filter loss → Car B');
+await p.selectOption('#asFGl','n');await p.waitForTimeout(200);ok(await ids()==='x4','filter no purchase cost → Shares D');
+await p.selectOption('#asFGl','');await p.selectOption('#asFKh','used');await p.waitForTimeout(200);ok(await ids()==='x2,x3','filter khums = used');
+await p.selectOption('#asFOwn','w1');await p.waitForTimeout(200);ok(await ids()==='x3','+ owner = Zainab');
+await p.selectOption('#asFKh','unused');await p.waitForTimeout(200);ok(await p.evaluate(()=>/No assets match/.test($('asList').innerText)),'no match → message');
+await p.click('#asList [data-asfclr]');await p.waitForTimeout(300);ok(await ids()==='x2,x3,x1,x5,x4'&&await p.evaluate(()=>$('asQ').value===''&&$('asFc').hidden),'clear → all back');
+await p.fill('#asQ','plot');await p.waitForTimeout(300);await p.click('[data-asgb="kind"]');await p.waitForTimeout(300);ok(await ids()==='x1,x5'&&await p.evaluate(()=>$('asQ').value==='plot'),'search kept when changing grouping');
+await p.evaluate(()=>{S.settings.lang='ar';render()});await p.waitForTimeout(200);await p.fill('#asQ','ارض');await p.waitForTimeout(300);ok(/x1/.test(await ids())&&/x5/.test(await ids()),'Arabic: type name, hamza-insensitive (ارض → أرض)');
+await p.evaluate(()=>{U.asF=null;S.settings.lang='en';render()});
 /* touch swipe on an asset row (real touch events, phone emulation) */
 {const c2=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const q=await c2.newPage();await q.goto('http://localhost:8803/');await q.evaluate(()=>localStorage.clear());await q.reload();await q.waitForTimeout(800);
  await q.evaluate(()=>{S.assets=[{id:'x1',kind:'land',name:'Plot',cost:5e6,value:8e6}];U.tab='accounts';U.accSub='assets';save();render()});await q.waitForTimeout(400);
