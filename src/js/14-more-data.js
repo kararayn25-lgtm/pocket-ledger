@@ -37,7 +37,7 @@ function renderMore(){
    <button class="btn ghost sm" id="errLog">🩺 ${T('elT')}${elCount()?` <span class="badge">${elCount()}</span>`:''}</button>
    <button class="btn danger sm" id="wipe">${T('wipe')}</button></div></div>
   ${profCardHTML()}${bankCardHTML()}${syncCardHTML()}
-  <div class="muted" style="text-align:center;margin:20px 0">${T("app")} · v${APPV} · ${T('nTx',S.tx.length)}</div>`;
+  <div class="muted" style="text-align:center;margin:20px 0">${T("app")} · v${APPV} · ${T('nTx',S.tx.length)}${/^https?:/.test(location.protocol)?`<br><a href="about.html">${L()==='ar'?'عن واليتي':'About'}</a> · <a href="privacy.html">${L()==='ar'?'سياسة الخصوصية':'Privacy policy'}</a>`:''}</div>`;
   moreView();
   $('sTheme').value=s.theme;$('sLang').value=L();
   $('sLang').onchange=e=>{s.lang=e.target.value;save();render()};
