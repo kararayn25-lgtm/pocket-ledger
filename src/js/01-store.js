@@ -38,10 +38,10 @@ function migrate(){
   });
   ['exp','inc'].forEach(ty=>S.categories[ty].forEach(c=>{if(!c.key){const k=enKey(c.name,DEF_CATS[ty].map(x=>x[1]).concat(['cLoanInt']));if(k)c.key=k}}));
 }
-const APPV='5.0';
+const APPV='5.1';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
-const DS={db:null,raw:null,where:'ls',MARK:'pocketLedger.where',chain:Promise.resolve(),
+const DS={db:null,raw:null,where:'ls',k:'main',lsk(){return this.k==='main'?KEY:KEY+':'+this.k},MARK:'pocketLedger.where',chain:Promise.resolve(),
   open(){if(this.db)return Promise.resolve(this.db);if(!window.indexedDB)return Promise.reject('no');return new Promise((res,rej)=>{let r;try{r=indexedDB.open('walletData',1)}catch(e){return rej(e)}
     r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej('blocked')})},
   q(mode,fn){return this.open().then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv',mode);const x=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(x&&x.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)}))},
@@ -55,9 +55,12 @@ const DS={db:null,raw:null,where:'ls',MARK:'pocketLedger.where',chain:Promise.re
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
     this.raw=ls;return ls},
   get(){return this.raw},
-  set(str){this.raw=str;if(this.where==='idb'){this.chain=this.chain.then(()=>this.q('readwrite',st=>st.put(str,'main'))).catch(e=>{logErr('save',e);try{localStorage.setItem(KEY,str);localStorage.removeItem(this.MARK);this.where='ls'}catch(e2){toast(T('storageErr'))}});return}
-    try{localStorage.setItem(KEY,str)}catch(e){toast(T('storageErr'))}},
-  async clear(){this.raw=null;localStorage.removeItem(KEY);try{await this.q('readwrite',st=>st.clear())}catch(e){}},
+  set(str){this.raw=str;const k=this.k;if(this.where==='idb'){this.chain=this.chain.then(()=>this.q('readwrite',st=>st.put(str,k))).catch(e=>{logErr('save',e);try{localStorage.setItem(this.lsk(),str);localStorage.removeItem(this.MARK);this.where='ls'}catch(e2){toast(T('storageErr'))}});return}
+    try{localStorage.setItem(this.lsk(),str)}catch(e){toast(T('storageErr'))}},
+  /* another profile's data (item 20) */
+  async loadK(k){await this.chain.catch(()=>{});if(this.where==='idb'){try{const v=await this.q('readonly',st=>st.get(k));return typeof v==='string'?v:null}catch(e){}}return localStorage.getItem(k==='main'?KEY:KEY+':'+k)},
+  async delK(k){if(k==='main')return;try{await this.q('readwrite',st=>st.delete(k))}catch(e){}localStorage.removeItem(KEY+':'+k)},
+  async clear(){this.raw=null;localStorage.removeItem(KEY);for(const p of (M.profiles||[]))localStorage.removeItem(KEY+':p:'+p.id);try{await this.q('readwrite',st=>st.clear())}catch(e){}},
   async usage(){try{const e=await navigator.storage.estimate();return e.usage||0}catch(e){return 0}}};
 /* ---------- local error log: stays on the device, you can export it from Settings ---------- */
 const ELOG='pocketLedger.errors';
@@ -78,7 +81,7 @@ function save(){
   pMemo=null;
   afterSave();
 }
-let afterSaveT=null;function afterSave(){clearTimeout(afterSaveT);afterSaveT=setTimeout(()=>{try{nativeSync()}catch(e){}},400)}
+let afterSaveT=null;function afterSave(){try{syncSoon()}catch(e){}clearTimeout(afterSaveT);afterSaveT=setTimeout(()=>{try{nativeSync()}catch(e){}},400)}
 const AB=()=>window.AndroidBridge||null;
 function buildReminders(){const rs=S.settings.remind||{};if(rs.on===false)return [];const before=rs.before??1;const hide=hasPin();const today=todayS();
   const end=ymd(new Date(parseD(today).getTime()+45*864e5));const out=[];
@@ -93,7 +96,7 @@ function buildReminders(){const rs=S.settings.remind||{};if(rs.on===false)return
 function nativeSync(){const ab=AB();if(!ab||!S)return;
   try{if(ab.setReminders)ab.setReminders(JSON.stringify(buildReminders()),T('nChan'),T('nPub'))}catch(e){}
   try{if(ab.setWidgetData){const [a,b]=monthRange(now.getFullYear(),now.getMonth());const tt=totals(txIn(a,b));const hide=hasPin();
-    ab.setWidgetData(JSON.stringify({title:T('app')+' · '+MS(now.getMonth()),l1:T('spentM'),v1:hide?'•••••':plain(fmt(tt.exp)),l2:T('netM'),v2:hide?'•••••':plain(fmt(tt.net)),bExp:'− '+T('expenseS'),bInc:'+ '+T('incomeS'),...widgetExtra(tt,hide)}))}}catch(e){}
+    ab.setWidgetData(JSON.stringify({title:((M.profiles||[]).length?profCur().icon+' '+profCur().name:T('app'))+' · '+MS(now.getMonth()),l1:T('spentM'),v1:hide?'•••••':plain(fmt(tt.exp)),l2:T('netM'),v2:hide?'•••••':plain(fmt(tt.net)),bExp:'− '+T('expenseS'),bInc:'+ '+T('incomeS'),...widgetExtra(tt,hide)}))}}catch(e){}
   try{if(ab.setBioText)ab.setBioText(T('bioL'),T('cancel'))}catch(e){}
   try{if(!nativeSync.qn&&ab.getQuickNotif&&ab.getQuickNotif()){nativeSync.qn=1;quickNotif(true)}}catch(e){}}
 /* widget, 3rd line: today's spending, or how much of the month's budget is used */

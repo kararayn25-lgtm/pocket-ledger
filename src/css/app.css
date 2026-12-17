@@ -574,3 +574,5 @@ button:focus:not(:focus-visible),input:focus:not(:focus-visible){outline:none}
 }
 @keyframes sidein{from{transform:translateX(30px);opacity:0}}
 .swatch[data-accent=you]{position:relative}.swatch[data-accent=you]::after{content:'A';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.prfchip{border:none;background:var(--surface-2);border-radius:12px;min-width:34px;height:34px;font-size:18px;margin-inline-end:6px;cursor:pointer;flex:none}
+.hrow{align-items:center}

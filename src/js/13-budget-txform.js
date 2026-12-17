@@ -162,7 +162,7 @@ function txForm(t){
         const sid='sp_'+uid();ls.forEach((l,k)=>{const x=JSON.parse(JSON.stringify(o));x.id=k?uid():o.id;x.ts=o.ts+k;x.catId=l.catId;x.amount=l.amount;delete x.sub;if(l.catId===t.catId&&t.sub)x.sub=t.sub;x.splitId=sid;if(k)delete x.photos;S.tx.push(x)});
         rcLearn(t._scan,o,type);storePrices(o);save();closeModal();render();toast(T('splitSaved',ls.length));return}
       const i=S.tx.findIndex(x=>x.id===o.id);
-      if(i>=0){const old=S.tx[i];const ch=diffTx(old,o);if(ch.length){o.hist=(old.hist||[]).concat([{ts:Date.now(),ch}]).slice(-10)}S.tx[i]=o}else S.tx.push(o);
+      if(i>=0){const old=S.tx[i];const ch=diffTx(old,o);if(ch.length){o.hist=(old.hist||[]).concat([{ts:Date.now(),ch}]).slice(-10);o.mt=Date.now()}S.tx[i]=o}else S.tx.push(o);
       const rep=$('tRep')?.value;
       if(rep){const r={id:uid(),freq:rep,next:addPeriod(o.date,rep),end:'',active:true,tpl:stripTx(o)};o.recId=r.id;S.recurring.push(r);toast(T('repeating',T('f_'+rep)))}
       if(t._scan&&t._scan.merchant&&type!=='tr'){const L=S.settings.rcptLearn=S.settings.rcptLearn||{};const k=arNorm(t._scan.merchantRaw||t._scan.merchant).replace(/[^\p{L}\p{N} ]/gu,'').trim();if(k.length>=3){delete L[k];L[k]={type,catId:o.catId,sub:o.sub||'',...(o.shop?{name:o.shop}:{})};const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}}

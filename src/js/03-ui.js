@@ -9,7 +9,7 @@ function shift(n){if(isYearly())U.y+=n;else{U.m+=n;if(U.m<0){U.m=11;U.y--}if(U.m
 const backArrow=()=>L()==='ar'?'›':'‹';
 
 function render(){
-  applyTheme();
+  applyTheme();try{profChip()}catch(e){}
   const rtl=L()==='ar';
   $('prev').textContent=rtl?'›':'‹';$('next').textContent=rtl?'‹':'›';
   $('langBtn').textContent=rtl?'EN':'ع';$('langBtn').title=T('language');

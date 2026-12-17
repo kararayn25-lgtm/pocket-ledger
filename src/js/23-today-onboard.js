@@ -24,7 +24,7 @@ function renderToday(){const d=todayData(),h=new Date().getHours();
   const hi=T('tdHi')[h<5?0:h<12?1:h<17?2:3];const ref=d.allow!=null?d.allow:d.usual;const pct=ref>0?Math.min(1.25,d.spent/ref):0;const over=d.allow!=null&&d.spent>d.allow;
   const ring=`<svg viewBox="0 0 120 120" class="tdring" role="img" aria-label="${Math.round(pct*100)}%"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--surface-2)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="${over?'var(--exp)':'var(--accent)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(Math.min(1,pct)*314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text)">${ref>0?Math.round(pct*100)+'%':'—'}</text></svg>`;
   const dueTxt=x=>{const n=Math.round((parseD(x.d)-parseD(d.td))/864e5);return n<0?T('tdLate',-n):n===0?T('tdToday'):T('tdIn',n)};
-  let o=`<div class="card tdhero"><div class="tdtop"><div class="grow"><div class="muted">${esc(hi)} · ${WD(new Date().getDay())} ${fdate(d.td)}</div>
+  const bq=bankPending().length;let o=bq?`<div class="banner" data-tdbank="1" style="cursor:pointer"><div style="font-size:22px">🏦</div><div class="grow"><b>${T('bkRev',bq)}</b></div><button class="btn sm">${T('bkAdd')}</button></div>`:'';o+=`<div class="card tdhero"><div class="tdtop"><div class="grow"><div class="muted">${esc(hi)} · ${WD(new Date().getDay())} ${fdate(d.td)}</div>
      <div class="tdlbl">${T('tdSpent')}</div><div class="tdbig ${over?'exp':''}" data-count="${d.spent}">${fmt(d.spent)}</div>
      ${d.allow!=null?`<div class="muted">${over?T('tdOver',fmt(d.spent-d.allow)):T('tdCan')+': <b>'+fmt(Math.max(0,d.allow-d.spent))+'</b>'}</div><div class="muted">${T('tdLeftM',fmt(Math.max(0,d.leftM)),d.daysLeft)}</div>`:d.usual>0?`<div class="muted">${T('tdUsual')}: <b>${fmt(d.usual)}</b></div>`:''}</div>${ring}</div>
    ${d.quick.length?`<div class="tdq"><div class="muted" style="width:100%">${T('tdQuick')}</div>${d.quick.map((t,i)=>`<button class="btn ghost sm" data-tdq="${i}"><span class="ci">${esc((cat('exp',t.catId)||{}).icon||'🏷️')}</span> ${esc(t.note)}</button>`).join('')}</div>`:''}</div>`;
@@ -34,6 +34,7 @@ function renderToday(){const d=todayData(),h=new Date().getHours();
   return {html:o,d}}
 function bindToday(d){const m=$('main');m.querySelectorAll('[data-tdq]').forEach(b=>b.onclick=()=>{const t=d.quick[+b.dataset.tdq];haptic('light');txForm({type:'exp',catId:t.catId,sub:t.sub||'',note:t.note,shop:t.shop||'',accountId:t.accountId,cur:txCur(t),amount:'',date:todayS()})});
   m.querySelectorAll('[data-tdloan]').forEach(b=>b.onclick=()=>{U.tab='loans';U.loanView=b.dataset.tdloan;render()});
+  const bk=m.querySelector('[data-tdbank]');if(bk)bk.onclick=bankReview;
   const sm=m.querySelector('[data-tdsm]');if(sm)sm.onclick=()=>{U.tab='stats';U.statSub='smart';render()}}
 
 /* ---------- item 11: first-run onboarding (language, currency, passcode, where things are) ---------- */
