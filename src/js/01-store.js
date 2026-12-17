@@ -38,7 +38,7 @@ function migrate(){
   });
   ['exp','inc'].forEach(ty=>S.categories[ty].forEach(c=>{if(!c.key){const k=enKey(c.name,DEF_CATS[ty].map(x=>x[1]).concat(['cLoanInt']));if(k)c.key=k}}));
 }
-const APPV='4.9';
+const APPV='4.9.1';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS={db:null,raw:null,where:'ls',MARK:'pocketLedger.where',chain:Promise.resolve(),

@@ -274,7 +274,7 @@ function parseQuick(text){let n=arNorm(text).replace(/(\d)\s*(k|الف|مليو�
   return {amount,type,cur:cur2,date,note}}
 /* voice entry: our own sheet with live text; Android uses the phone's recognizer inside the app (offline first, online if needed), the Google dialog is the last resort */
 function listen(cb){const AB=window.AndroidBridge;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const nat=!!(AB&&AB.voiceStart&&(!AB.hasVoice2||AB.hasVoice2()));const old=!!(AB&&AB.voice&&(!AB.hasVoice||AB.hasVoice()));
+  const nat=!!(AB&&AB.voiceStart&&(!AB.hasVoice2||AB.hasVoice2()));const old=false; /* the Google voice dialog is never used: in-app recognition only (user's choice) */
   if(!nat&&!SR){if(old){window.onVoice=s=>{window.onVoice=null;cb(String(s||''))};suppressLock();AB.voice(S.settings.vLang||(L()==='ar'?'ar-IQ':'en-US'));return true}return false}
   let lang=S.settings.vLang||(L()==='ar'?'ar-IQ':'en-US'),txt='',done=false,rec=null,state='wait';
   const mic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>';
@@ -292,7 +292,8 @@ function listen(cb){const AB=window.AndroidBridge;const SR=window.SpeechRecognit
     if(code===6||code===7){say(T('vAgain'),1);return}
     if(code===9){say(T('vMicPerm'),1);hint.textContent='';return}
     if(code===12||code===13){say(T('vNet'),1);hint.textContent='';return}
-    fallback()};
+    if(code===8){if(nat)try{AB.voiceCancel()}catch(e){}setTimeout(()=>{if(!done)start()},400);return}
+    say(T('vAgain'),1)};
   window.onVoiceEv=(t,d)=>{if(done)return;
     if(t==='ready'){setS('listen');say(T('vSay'),1)}
     else if(t==='rms'){const v=Math.max(0,Math.min(10,+d||0));mb.style.setProperty('--lv',(1+v/14).toFixed(2))}

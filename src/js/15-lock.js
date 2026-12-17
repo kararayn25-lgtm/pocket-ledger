@@ -55,11 +55,12 @@ async function setEncryption(on,pin){
 function keyUpgrade(pin){if(!(M.enc&&(M.enc.iter||0)<ITER&&CK))return;setTimeout(async()=>{try{await rekey(pin);save()}catch(e){logErr('rekey',e)}},1500)}
 async function rekey(pin){const salt=newSalt();const key=await deriveKey(pin,salt,ITER);await recryptPhotos(CK,key);CK=key;M.enc={salt,iter:ITER};saveMeta()}
 function bioOff(){M.bio=false;saveMeta();try{window.AndroidBridge&&AndroidBridge.bioClear&&AndroidBridge.bioClear()}catch(e){}}
-window.onBioEnrolled=ok=>{M.bio=!!ok;saveMeta();if(U.tab==='more')render();toast(ok?T('bioOn'):T('bioFail'))};
+window.onBioEnrolled=ok=>{M.bio=!!ok;saveMeta();bioLabels();if(U.tab==='more')render();
+  if(ok&&window.__faceCheck){const k=bioKindNow();if(k!=='face'&&k!=='both'){toast(T('faceNo'));window.__faceCheck=false;return}}window.__faceCheck=false;toast(ok?T('bioOn'):T('bioFail'))};
 function securityHTML(){const on=hasPin();const al=M.autoLock??0;
   return `<div class="switch"><div><b>${T('passcode')}</b><div class="muted">${on?'•'.repeat(pinLen()):T('autoNone')}</div></div><div class="row">${on?`<button class="btn ghost sm" id="pinChange">${T('changePinB')}</button><button class="btn ghost sm" id="pinRemove">${T('removePin')}</button>`:`<button class="btn sm" id="pinSetB">${T('setPin')}</button>`}</div></div>
   <div class="switch"><div><b>${T('encrypt')}</b><div class="muted">${hasSubtle()?T('encHint'):T('noCrypto')}</div></div><label class="tg"><input type="checkbox" id="encT" ${M.enc?'checked':''} ${hasSubtle()?'':'disabled'}><span></span></label></div>
-  ${bioReady()?`<div class="switch"><div><b>${T('bioL')}</b></div><label class="tg"><input type="checkbox" id="bioT" ${M.bio?'checked':''} ${on?'':'disabled'}><span></span></label></div>`:''}
+  ${bioReady()?`<div class="switch"><div><b>${T('bioL')}</b></div><label class="tg"><input type="checkbox" id="bioT" ${M.bio?'checked':''} ${on?'':'disabled'}><span></span></label></div>${faceRowHTML(on)}`:''}
   ${secAvail()?`<div class="switch"><div><b>${T('secL')}</b><div class="muted">${T(window.__IOS?'secHi':'secH')}</div></div><label class="tg"><input type="checkbox" id="secT" ${secOn()?'checked':''}><span></span></label></div>`:''}
   <div class="switch"><div><b>${T('autoLock')}</b></div><select class="i" id="alSel" style="width:auto" ${on?'':'disabled'}>${[[0,'alImm'],[1,'al1'],[5,'al5'],[15,'al15'],[-1,'alNever']].map(([v,k])=>`<option value="${v}" ${al==v?'selected':''}>${T(k)}</option>`).join('')}</select></div>`}
 function bindSecurity(){
@@ -69,6 +70,9 @@ function bindSecurity(){
   $('encT').onchange=e=>{const on=e.target.checked;e.target.checked=!on;
     if(on){const go=pin=>setEncryption(true,pin).then(()=>{render();toast(T('encOn'))});if(S.settings.pinHash)showLock('verify',T('enterCurPin'),go);else showLock('set1',T('newPin'),go)}
     else showLock('verify',T('enterCurPin'),pin=>setEncryption(false,pin).then(()=>{render();toast(T('encOff'))}))};
+  if($('faceT'))$('faceT').onchange=e=>{const want=e.target.checked;try{AndroidBridge.bioFaceWanted(want)}catch(x){}
+    if(!M.bio){render();toast(T(want?'faceOnLater':'saved'));return}
+    showLock('verify',T('enterCurPin'),pin=>{window.__faceCheck=want;try{AndroidBridge.bioEnroll(pin)}catch(err){toast(T('bioFail'))}})};
   if($('bioT'))$('bioT').onchange=e=>{const on=e.target.checked;e.target.checked=!on;if(!on){bioOff();render();return}showLock('verify',T('enterCurPin'),pin=>{try{AndroidBridge.bioEnroll(pin)}catch(err){toast(T('bioFail'))}})};
   $('alSel').onchange=e=>{M.autoLock=+e.target.value;saveMeta()};
   if($('secT'))$('secT').onchange=e=>{try{AndroidBridge.setSecure(e.target.checked)}catch(x){}toast(T(e.target.checked?'secOn':'secOff'))};
@@ -88,3 +92,17 @@ const secAvail=()=>!!(window.AndroidBridge&&AndroidBridge.setSecure);
 const secOn=()=>{try{return !!AndroidBridge.getSecure()}catch(e){return false}};
 Object.assign(I18N.en,{useN:'Use {0} digits',secL:'Hide in Recents',secH:'The app preview is blank in Recents and screenshots are blocked.',secHi:'The app is blurred in the app switcher.',secOn:'Hidden in Recents',secOff:'Visible in Recents'});
 Object.assign(I18N.ar,{useN:'استخدام {0} أرقام',secL:'الإخفاء من التطبيقات الأخيرة',secH:'تظهر معاينة التطبيق فارغة في قائمة التطبيقات الأخيرة، وتُمنع لقطات الشاشة.',secHi:'يظهر التطبيق مموّهاً في مبدّل التطبيقات.',secOn:'مخفي من التطبيقات الأخيرة',secOff:'ظاهر في التطبيقات الأخيرة'});
+
+/* face unlock on phones that don't announce their face sensor (Xiaomi and others) */
+const bioKindNow=()=>{try{return AndroidBridge.bioKind()}catch(e){return ''}};
+const bioInfo=()=>{try{return JSON.parse(AndroidBridge.bioInfo())}catch(e){return null}};
+function faceRowHTML(on){if(!(window.AndroidBridge&&AndroidBridge.bioFaceWanted&&AndroidBridge.bioInfo))return '';const i=bioInfo();if(!i||i.sdk<29)return '';
+  const k=bioKindNow(),act=k==='face'||k==='both',yn=b=>T(b?'yes':'no');
+  const st=act?T('faceAct'):i.wanted?T('faceNotOffered'):'';
+  return `<div class="switch"><div><b>${T('faceL')}</b><div class="muted">${st?esc(st)+'<br>':''}<span dir="auto">${esc(i.maker)} · Android API ${i.sdk} · ${T('faceHwL')}: ${yn(i.faceHw)} · ${T('faceAppL')}: ${yn(i.weak===0)}</span></div></div><label class="tg"><input type="checkbox" id="faceT" ${(i.wanted||act)?'checked':''} ${on?'':'disabled'}><span></span></label></div>`}
+function bioLabels(){const bk=bioKindNow();const f=bk==='face',b2=bk==='both';
+  if(f||b2){Object.assign(I18N.en,{bioL:b2?'Unlock with face or fingerprint':'Unlock with your face',fingerprint:b2?'Face / fingerprint':'Face unlock'});Object.assign(I18N.ar,{bioL:b2?'الفتح ببصمة الوجه أو الإصبع':'الفتح ببصمة الوجه',fingerprint:b2?'الوجه / البصمة':'بصمة الوجه'})}}
+Object.assign(I18N.en,{faceL:'Use face unlock',faceAct:'Face unlock is on for this app.',faceNotOffered:'The phone only offers fingerprint to apps right now.',faceHwL:'face sensor reported',faceAppL:'biometrics for apps',yes:'yes',no:'no',
+  faceNo:'This phone does not let apps use its face unlock (many Xiaomi phones keep face for the lock screen only). Fingerprint still works.',faceOnLater:'Face unlock will be used when you turn on biometric unlock.'});
+Object.assign(I18N.ar,{faceL:'استخدام بصمة الوجه',faceAct:'بصمة الوجه مفعّلة لهذا التطبيق.',faceNotOffered:'الهاتف يتيح للتطبيقات بصمة الإصبع فقط حالياً.',faceHwL:'مستشعر الوجه معلَن',faceAppL:'البصمة للتطبيقات',yes:'نعم',no:'لا',
+  faceNo:'هذا الهاتف لا يسمح للتطبيقات باستخدام بصمة الوجه (كثير من هواتف شاومي تحصرها بشاشة القفل). بصمة الإصبع ما زالت تعمل.',faceOnLater:'ستُستخدم بصمة الوجه عند تفعيل الفتح بالبصمة.'});

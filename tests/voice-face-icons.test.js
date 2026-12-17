@@ -28,8 +28,9 @@ await p.evaluate(()=>{window.__mode='perm'});await p.tap('#tMic');await p.waitFo
 await p.evaluate(()=>{window.__mode='ok'});await p.tap('#vMic');await p.waitForTimeout(1400);ok(await p.evaluate(()=>!document.getElementById('vov')),'tap mic to retry → works');
 /* no match */
 await p.evaluate(()=>{window.__mode='nomatch'});await p.tap('#tMic');await p.waitForTimeout(500);ok(/لم أسمعك/.test(await p.evaluate(()=>$('vTx').textContent)),'nothing heard → try again hint');await p.tap('#vCancel');await p.waitForTimeout(200);
-/* broken service → Google dialog fallback */
-await p.evaluate(()=>{window.__mode='broken';__log=[];$('tNote').value=''});await p.tap('#tMic');await p.waitForTimeout(700);st=await p.evaluate(()=>({log:__log.join(),note:$('tNote').value}));ok(/old:/.test(st.log)&&/غداء/.test(st.note),'recognizer broken → falls back to the Google dialog '+st.log);
+/* broken service → stays in the app (never the Google dialog) */
+await p.evaluate(()=>{window.__mode='broken';__log=[]});await p.tap('#tMic');await p.waitForTimeout(700);st=await p.evaluate(()=>({log:__log.join(),sheet:!!document.getElementById('vov'),tx:$('vTx').textContent}));ok(!/old:/.test(st.log)&&st.sheet&&/لم أسمعك/.test(st.tx),'recognizer error → in-app retry hint, no Google dialog '+st.log);
+await p.tap('#vCancel');await p.waitForTimeout(200);
 await p.evaluate(()=>closeModal());
 /* icon picker */
 await p.evaluate(()=>{U.tab='more';render()});await p.waitForTimeout(400);ok(!!(await p.$('#sIcon')),'settings has "App icon" row');

@@ -28,10 +28,11 @@ st=await p.evaluate(()=>{const d=new Date(Date.now()-3*864e5);const s=ymd(d).rep
 ok(errs.length===0,'no page errors (web) '+JSON.stringify(errs.slice(0,3)));await ctx.close();
 /* fake phone bridge: privacy switch + Apple-Vision fallback */
 const c2=await b.newContext({viewport:{width:390,height:844}});await c2.addInitScript(()=>{window.__sec=false;window.AndroidBridge={setBarColor(){},setWidgetData(){},setReminders(){},bioAvailable:()=>false,
-  setSecure:v=>{window.__sec=!!v},getSecure:()=>window.__sec,ocrNative:(id,b64)=>setTimeout(()=>window.onNativeOcr(id,'MARKET\nTotal 31,500\n2026-01-05'),50)}});
+  setSecure:v=>{window.__sec=!!v},bioAvailable:()=>true,bioKind:()=>'fp',bioInfo:()=>JSON.stringify({sdk:34,maker:'Xiaomi',faceHw:false,fp:true,weak:0,strong:0,wanted:window.__fw||false,mode:'strong'}),bioFaceWanted:v=>{window.__fw=v},getSecure:()=>window.__sec,ocrNative:(id,b64)=>setTimeout(()=>window.onNativeOcr(id,'MARKET\nTotal 31,500\n2026-01-05'),50)}});
 const q=await c2.newPage();const e2=[];q.on('pageerror',e=>e2.push(e.message));await q.goto('http://localhost:8797/');await q.evaluate(()=>localStorage.clear());await q.reload();await q.waitForTimeout(700);
 await q.evaluate(()=>{U.tab='more';render()});await q.waitForTimeout(300);
 st=await q.evaluate(()=>{const t=$('secT');if(!t)return null;t.checked=true;t.dispatchEvent(new Event('change'));return window.__sec});ok(st===true,'"Hide in Recents" switch calls the phone');
+st=await q.evaluate(()=>{const t=$('faceT');return t?{txt:t.closest('.switch').innerText.replace(/\s+/g,' '),dis:t.disabled}:null});ok(st&&/Xiaomi/.test(st.txt)&&st.dis,'face-unlock row with phone details (off until a passcode is set) '+JSON.stringify(st));
 st=await q.evaluate(async()=>{scanOne=async()=>({amount:0,date:'',merchant:'',conf:40,ms:1,view:null,t1:'',text:''});const c=document.createElement('canvas');c.width=c.height=8;const bl=await new Promise(r=>c.toBlob(r,'image/jpeg'));
   const r=await scanFiles([new File([bl],'x.jpg',{type:'image/jpeg'})],'one');return {a:r.amount,d:r.date,v:r.vision}});
 ok(st.a===31500&&st.d==='2026-01-05'&&st.v===1,'native reader fills missing total/date '+JSON.stringify(st));
