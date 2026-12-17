@@ -36,9 +36,9 @@ function renderMore(){
    <div class="muted" style="width:100%">${T('dataLocal')} <span id="stUse"></span></div>
    <button class="btn ghost sm" id="errLog">🩺 ${T('elT')}${elCount()?` <span class="badge">${elCount()}</span>`:''}</button>
    <button class="btn danger sm" id="wipe">${T('wipe')}</button></div></div>
-  ${profCardHTML()}${bankCardHTML()}${syncCardHTML()}
+  ${profCardHTML()}${bankCardHTML()}${syncCardHTML()}${typeof guideCardHTML==='function'?guideCardHTML():''}
   <div class="muted" style="text-align:center;margin:20px 0">${T("app")} · v${APPV} · ${T('nTx',S.tx.length)}${/^https?:/.test(location.protocol)?`<br><a href="about.html">${L()==='ar'?'عن واليتي':'About'}</a> · <a href="privacy.html">${L()==='ar'?'سياسة الخصوصية':'Privacy policy'}</a>`:''}</div>`;
-  moreView();
+  moreView();if(typeof guideBind==='function')guideBind();
   $('sTheme').value=s.theme;$('sLang').value=L();
   $('sLang').onchange=e=>{s.lang=e.target.value;save();render()};
   $('sTheme').onchange=e=>{s.theme=e.target.value;save();render()};if($('sQn'))$('sQn').onchange=e=>{const on=e.target.checked;try{const ab=AndroidBridge;if(on&&ab.notifAllowed&&!ab.notifAllowed())ab.askNotif();quickNotif(on)}catch(x){}toast(T(on?'qnOn':'qnOff'))};$('sIcs').onchange=e=>{s.icStyle=e.target.value;save();render()};if($('sIcon'))$('sIcon').onclick=icPicker;if($('errLog'))$('errLog').onclick=errLogView;bankBind();syncBind();profBind();

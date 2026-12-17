@@ -10,7 +10,7 @@ Object.assign(I18N.en,{acSubK:'Khums',cKhums:'Religious dues',khMe:'Me',khT:'Khu
   khPpl:'Family members',khAddP:'+ Family member',khPName:'Name',khOwner:'Owner (for khums)',khNotMine:'Not mine (held for someone)',khOwnH:'Each family member has their own khums year.',khDelP:'Delete',khDelPQ:'Delete {0}? Their accounts go back to you.',
   khRules:'Rules used (al-Sistani)',khRulesL:['Khums is 20% of what is left at the year head from the year’s earnings (salary, profit, gifts as an obligatory precaution).','No khums on usual inheritance or on mahr.','What you use as provision (home, car, customary jewellery, furniture) has no khums.','Anything bought with un-khumsed money and still unused at the year head: khums on its value, then only on the increase.','Debts for this year’s provision can be deducted — you choose each debt.','Khums not paid yet is a debt: it is kept out of next year’s surplus.','Ask your marja’s wakeel when in doubt; this page is a calculator, not a fatwa.'],
   khRem:'Khums year head',khRemIn:'Your khums year head is in {0} days',khRemD:'Your khums year head is today',khRep:'Khums statement',khRepFoot:'Calculated by Walletti on this phone. Rules: Sayyid al-Sistani. For review with your wakeel.',
-  khFirst:'First year — counted from {0}',khWin:'From {0} to {1}',nwCash:'cash {0}',khNeedP:'set a price',khNone:'—',khPerson:'Person'});
+  khFirst:'First year — counted from {0}',khWin:'From {0} to {1}',nwCash:'cash {0}',khNeedP:'set a price',khNone:'—',khPerson:'Person',khAccT:'Accounts counted in khums',khAccH:'Switch off any account that shouldn’t be counted (money held for someone, a work float…).',khAll:'All',khNoneB:'None',khOf:'belongs to {0}',khMoved:'{0} now counts for {1}',khOff:'not counted'});
 Object.assign(I18N.ar,{acSubK:'الخمس',cKhums:'حقوق شرعية',khMe:'أنا',khT:'الخمس المستحق',khEst:'تقدير حتى الآن',khImam:'سهم الإمام',khSada:'سهم السادة',khHead:'رأس السنة',khIn:'بعد {0} يوماً',khToday:'اليوم',khOver:'منذ {0} يوماً — اعتمد حساب هذه السنة',khUnconf:'غير مؤكَّد',khConf:'تأكيد التاريخ',khConfH:'قد تختلف رؤية الهلال يوماً. تأكد من التاريخ عند مكتب مرجعك وصحّحه.',
   khSetT:'اضبط سنتك الخمسية',khSetS:'اختر رأس سنتك الخمسية (اليوم الهجري الذي بدأت فيه الكسب، أو الذي حددته مع الوكيل). كل شيء يبقى في هاتفك.',khDay:'اليوم',khMonth:'الشهر',khGreg:'التاريخ الميلادي لرأس السنة القادم',khBaseQ:'المبلغ المخمّس الموجود الآن في حساباتك',khBaseH:'إذا دفعت الخمس سابقاً فالمبلغ الباقي بعد الدفع مخمّس. اتركه 0 إن لم يوجد.',khStart:'ابدأ',
   khCash:'النقد في الحسابات',khBase:'المخمّس سابقاً',khBuyK:'صُرف على أصول مخمّسة هذه السنة',khEx:'واردات معفاة هذه السنة',khSoldK:'الجزء المخمّس من أصول بيعت',khPrev:'خمس سابق لم يُدفع',khCashS:'فائض النقد',khAs:'الأصول',khAsD:'خمس الأصول',khDebt:'ديون مطروحة',khTax:'المبلغ الخاضع للخمس',khRate:'× 20%',
@@ -22,7 +22,7 @@ Object.assign(I18N.ar,{acSubK:'الخمس',cKhums:'حقوق شرعية',khMe:'أ
   khPpl:'أفراد الأسرة',khAddP:'+ فرد من الأسرة',khPName:'الاسم',khOwner:'المالك (للخمس)',khNotMine:'ليس لي (أمانة لغيري)',khOwnH:'لكل فرد من الأسرة سنة خمسية خاصة به.',khDelP:'حذف',khDelPQ:'حذف {0}؟ تعود حساباته لك.',
   khRules:'القواعد المتّبعة (السيد السيستاني)',khRulesL:['الخمس 20% مما يبقى عند رأس السنة من أرباح السنة (الراتب، الربح، والهدية على الأحوط وجوباً).','لا خمس في الإرث المعتاد ولا في المهر.','ما يُستعمل من المؤونة (بيت السكن، السيارة، الذهب المعتاد للزينة، الأثاث) لا خمس فيه.','ما اشتُري بمال غير مخمّس ولم يُستعمل حتى رأس السنة يُخمّس بقيمته، ثم الزيادة فقط.','ديون مؤونة السنة تُطرح — وأنت تختار كل دين.','الخمس الذي لم يُدفع دَين، فلا يُحسب ضمن فائض السنة التالية.','عند الشك راجع وكيل المرجع؛ هذه الصفحة حاسبة وليست فتوى.'],
   khRem:'رأس السنة الخمسية',khRemIn:'رأس سنتك الخمسية بعد {0} يوماً',khRemD:'اليوم رأس سنتك الخمسية',khRep:'كشف الخمس',khRepFoot:'حُسب بواسطة Walletti في هذا الهاتف. القواعد: السيد السيستاني. للمراجعة مع الوكيل.',
-  khFirst:'السنة الأولى — تُحسب من {0}',khWin:'من {0} إلى {1}',nwCash:'النقد {0}',khNeedP:'ضع السعر',khNone:'—',khPerson:'الشخص'});
+  khFirst:'السنة الأولى — تُحسب من {0}',khWin:'من {0} إلى {1}',nwCash:'النقد {0}',khNeedP:'ضع السعر',khNone:'—',khPerson:'الشخص',khAccT:'الحسابات المشمولة بالخمس',khAccH:'أطفئ أي حساب لا تريد حسابه (أمانة لغيرك، سلفة عمل…).',khAll:'الكل',khNoneB:'لا شيء',khOf:'تابع لـ {0}',khMoved:'صار {0} يُحسب لـ {1}',khOff:'غير مشمول'});
 SYNC_ARR.push('khP','khY');
 const HMN={ar:['محرّم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوّال','ذو القعدة','ذو الحجة'],en:['Muharram','Safar','Rabi I','Rabi II','Jumada I','Jumada II','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah']};
 const hmn=m=>(HMN[L()]||HMN.en)[m-1];
@@ -76,7 +76,7 @@ const khLeftOf=r=>Math.max(0,(+r.due||0)-khPaid(r));
 const sumV=l=>l.reduce((s,x)=>s+(+x.v||0),0);
 
 /* ---------- the calculation ---------- */
-function khCalc(p,d,a0){const pid=p.id;const accs=S.accounts.filter(a=>!a.loanId&&accOwner(a)===pid);const ids=new Set(accs.map(a=>a.id));
+function khCalc(p,d,a0){const pid=p.id;const accs=S.accounts.filter(a=>!a.loanId&&accOwner(a)===pid&&!a.khEx);const ids=new Set(accs.map(a=>a.id));
   const accL=accs.map(a=>({id:a.id,n:nm(a),v:balance(a.id,d,MAIN())})).filter(x=>Math.abs(x.v)>=0.5).sort((x,y)=>y.v-x.v);const cash=sumV(accL);
   const exC=new Set(S.settings.khEx||[]);const exT=g=>/^(مخمس|مخمّس|khumsed|khums)$/i.test(String(g).replace(/^#/,''));
   const exL=S.tx.filter(t=>t.type==='inc'&&ids.has(t.accountId)&&t.date>a0&&t.date<=d&&(exC.has(t.catId)||(t.tags||[]).some(exT))).map(t=>{const c=cat('inc',t.catId);return {id:t.id,n:t.note||(c?nm(c):''),d:t.date,v:conv(t.amount,txCur(t))}});
@@ -155,7 +155,11 @@ function renderKhums(){const ps=khPs();U.khP=U.khP&&khPer(U.khP)?U.khP:'me';cons
   if(cur)h+=`<div class="row" style="margin-bottom:10px"><button class="btn block ${cur.over||cur.n<=7?'':'ghost'}" id="khClose">${T('khClose',cur.hy)}</button></div>`;
   /* the breakdown */
   h+=`<div class="card cpad"><h3>🧮 ${T('khTax')}<span class="muted" style="font-size:12px;font-weight:600">${cur?T(khYs().some(y=>y.pid===p.id)?'khWin':'khFirst',fdate(c.a0),fdate(d)):''}</span></h3>
-   ${khLine('🏦',T('khCash'),c.cash,'',c.accL.length?khSub(c.accL):T('khNoAcc'),'data-khx="acc"','click')}
+   <div class="khgrp" style="margin-top:2px;display:flex;justify-content:space-between;align-items:center"><span>🏦 ${T('khAccT')}</span><span><button class="btn ghost sm" id="khAllOn">${T('khAll')}</button> <button class="btn ghost sm" id="khAllOff">${T('khNoneB')}</button></span></div>
+   <div class="muted" style="font-size:12px;margin:0 2px 4px">${T('khAccH')}</div>
+   ${S.accounts.filter(a=>!a.loanId).map(a=>{const own=accOwner(a),on=own===p.id&&!a.khEx;const b=balance(a.id,d,MAIN());const op=own!==p.id?(own==='none'?T('khNotMine'):T('khOf',khPN(khPer(own))||'?')):'';
+     return `<div class="switch khacc ${on?'':'off'}"><div style="min-width:0"><b>${esc(nm(a))}</b><div class="muted" style="font-size:12px">${on?'':(op||T('khOff'))}</div></div><div class="row" style="gap:10px;flex-wrap:nowrap"><b class="${on?'':'muted'}" style="white-space:nowrap">${fmt(b)}</b><label class="tg"><input type="checkbox" data-khacc="${a.id}" ${on?'checked':''}><span></span></label></div></div>`}).join('')||`<div class="muted">${T('khNoAcc')}</div>`}
+   ${khLine('🏦',T('khCash'),c.cash,'','','','tot')}
    ${khLine('✅',T('khBase'),c.baseEff,'-',c.buyL.length?T('khBuyK')+': '+khSub(c.buyL):'','data-khx="base"','click')}
    ${c.exL.length?khLine('🎁',T('khEx'),sumV(c.exL),'-',khSub(c.exL)):''}
    ${c.soldL.length?khLine('🏷️',T('khSoldK'),sumV(c.soldL),'-',khSub(c.soldL)):''}
@@ -194,7 +198,10 @@ function renderKhums(){const ps=khPs();U.khP=U.khP&&khPer(U.khP)?U.khP:'me';cons
   if($('khClose'))$('khClose').onclick=()=>khClose(p);
   $('khPdfNow').onclick=()=>khReport(p,{hy:cur?cur.hy:toH(t).y,d,calc:c,due:c.due,pays:[],est:1});
   m.querySelectorAll('[data-khx="base"]').forEach(el=>el.onclick=()=>{const v=prompt(T('khBaseQ')+' ('+MAIN()+')',p.base||0);if(v==null)return;p.base=Math.max(0,calc(v)||0);p.mt=Date.now();save();render()});
-  m.querySelectorAll('[data-khx="acc"]').forEach(el=>el.onclick=()=>{const s=m.querySelector('[data-kho]');if(s)s.scrollIntoView({behavior:'smooth',block:'center'})});
+  const accSet=(a,on)=>{if(on){if(accOwner(a)!==p.id){if(p.id==='me')delete a.khOwner;else a.khOwner=p.id;toast(T('khMoved',nm(a),khPN(p)))}delete a.khEx}else if(accOwner(a)===p.id)a.khEx=true};
+  m.querySelectorAll('[data-khacc]').forEach(el=>el.onchange=()=>{const a=acc(el.dataset.khacc);if(!a)return;accSet(a,el.checked);haptic('light');save();render()});
+  $('khAllOn').onclick=()=>{S.accounts.filter(a=>!a.loanId&&accOwner(a)===p.id).forEach(a=>delete a.khEx);save();render()};
+  $('khAllOff').onclick=()=>{S.accounts.filter(a=>!a.loanId&&accOwner(a)===p.id).forEach(a=>a.khEx=true);save();render()};
   const asOf=b=>S.assets.find(x=>x.id===b.closest('[data-khas]').dataset.khas);
   m.querySelectorAll('[data-khas] [data-u]').forEach(b=>b.onclick=e=>{e.stopPropagation();const a=asOf(b);if(!a)return;khSet(a,{use:b.dataset.u});haptic('light');save();render()});
   m.querySelectorAll('[data-khas] [data-src]').forEach(b=>b.onclick=e=>{e.stopPropagation();const a=asOf(b);if(!a)return;let part;if(b.dataset.src==='m'){const v=prompt(T('khPartQ')+' ('+MAIN()+')',a.khPart||Math.round((assetCost(a)||assetVal(a))/2));if(v==null)return;part=calc(v)||0}khSet(a,{src:b.dataset.src,part});haptic('light');save();render()});
@@ -209,8 +216,8 @@ function renderKhums(){const ps=khPs();U.khP=U.khP&&khPer(U.khP)?U.khP:'me';cons
   m.querySelectorAll('[data-kho]').forEach(s=>s.onchange=()=>{const a=acc(s.dataset.kho);if(!a)return;if(s.value==='me')delete a.khOwner;else a.khOwner=s.value;save();haptic('light');render()});
   $('khEditP').onclick=()=>khPersonForm(p);
   if($('khDelP'))$('khDelP').onclick=()=>{if(!confirm(T('khDelPQ',khPN(p))))return;S.accounts.forEach(a=>{if(a.khOwner===p.id)delete a.khOwner});(S.assets||[]).forEach(a=>{if(a.khOwner===p.id)delete a.khOwner});S.khP=khPs().filter(x=>x.id!==p.id);S.khY=khYs().filter(y=>y.pid!==p.id);U.khP='me';save();render()}}
-function khRulesHTML(){return `<details class="card cpad khrules"><summary><b>📖 ${T('khRules')}</b></summary><ul>${T('khRulesL').map(x=>`<li>${x}</li>`).join('')}</ul></details>`}
-function khBindTop(){const m=$('main');m.querySelectorAll('[data-khp]').forEach(c=>c.onclick=()=>{U.khP=c.dataset.khp;haptic('light');render()});if($('khAddP'))$('khAddP').onclick=()=>khPersonForm(null)}
+function khRulesHTML(){return `<button class="card cpad khrules gdlink" data-gdopen="khums"><span>${T('gdKhLink')}</span><span class="muted">›</span></button>`}
+function khBindTop(){const m=$('main');m.querySelectorAll('[data-gdopen]').forEach(b=>b.onclick=()=>{haptic('light');openGuide(b.dataset.gdopen)});m.querySelectorAll('[data-khp]').forEach(c=>c.onclick=()=>{U.khP=c.dataset.khp;haptic('light');render()});if($('khAddP'))$('khAddP').onclick=()=>khPersonForm(null)}
 function khPersonForm(p){const isNew=!p;openModal(`<h2>${isNew?T('khAddP').replace('+ ',''):esc(khPN(p))}<button class="iconbtn" data-close>✕</button></h2>
    <label class="f"><span>${T('khPName')}</span><input class="i" id="kpN" maxlength="30" value="${esc(p?p.name||'':'')}" placeholder="${p&&p.me?T('khMe'):''}"></label>
    ${p&&p.hm?`<div class="grid2"><label class="f"><span>${T('khDay')}</span><select class="i" id="kpHd">${Array.from({length:30},(_,i)=>`<option ${i+1===p.hd?'selected':''}>${i+1}</option>`).join('')}</select></label><label class="f"><span>${T('khMonth')}</span><select class="i" id="kpHm">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===p.hm?'selected':''}>${hmn(i+1)}</option>`).join('')}</select></label></div>`:''}

@@ -78,5 +78,25 @@ await p.evaluate(()=>assetForm('g1'));await p.waitForTimeout(300);ok(await p.eva
 await p.evaluate(()=>document.querySelector('#asKs [data-ks="used"]').click());await p.evaluate(()=>$('asSave').click());await p.waitForTimeout(300);ok(await p.evaluate(()=>S.assets.find(a=>a.id==='g1').khUse==='used'),'asset status saved from the form');
 ok(await p.evaluate(()=>SYNC_ARR.includes('khP')&&SYNC_ARR.includes('khY')),'khums data syncs');
 await p.evaluate(()=>{closeModal();S.settings.lang='en';U.accSub='khums';U.khP='me';render()});await p.waitForTimeout(300);await p.screenshot({path:D+'/khums-en.png',fullPage:true});
+/* v5.9 · every account listed with a switch */
+await p.evaluate(()=>{U.khP='me';render()});await p.waitForTimeout(300);
+st=await p.evaluate(()=>({n:document.querySelectorAll('[data-khacc]').length,all:S.accounts.filter(a=>!a.loanId).length}));ok(st.n===st.all&&st.n>=3,'khums lists every account with a switch '+JSON.stringify(st));
+const mine=await p.evaluate(()=>S.accounts.find(a=>!a.loanId&&accOwner(a)==='me').id);const c0=await p.evaluate(()=>khCalc(khPer('me'),todayS(),todayS()).cash);
+await p.evaluate(id=>{const el=document.querySelector('[data-khacc="'+id+'"]');el.click()},mine);await p.waitForTimeout(300);
+st=await p.evaluate(id=>({ex:acc(id).khEx,c:khCalc(khPer('me'),todayS(),todayS()).cash,off:document.querySelector('[data-khacc="'+id+'"]').closest('.khacc').classList.contains('off')}),mine);ok(st.ex===true&&st.off,'switching an account off leaves it out '+JSON.stringify(st)+' was '+c0);
+await p.evaluate(()=>{const el=document.querySelector('[data-khacc="wacc"]');el.click()});await p.waitForTimeout(300);
+st=await p.evaluate(()=>({o:accOwner(acc('wacc')),on:document.querySelector('[data-khacc="wacc"]').checked}));ok(st.o==='me'&&st.on,"switching on a family member's account moves it to you "+JSON.stringify(st));
+await p.evaluate(()=>$('khAllOn').click());await p.waitForTimeout(300);ok(await p.evaluate(id=>!acc(id).khEx,mine),'“All” turns your accounts back on');
+/* v6.0 · app guide in More */
+await p.evaluate(()=>{S.settings.lang='ar';U.tab='accounts';U.accSub='khums';render()});await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('[data-gdopen="khums"]').click());await p.waitForTimeout(500);
+st=await p.evaluate(()=>({tab:U.tab,sec:U.moreSec,open:$('gd_khums').open,vis:getComputedStyle(document.querySelector('.card[data-sec="guide"]')).display!=='none',sis:/آية الله العظمى السيد علي الحسيني السيستاني \(دام ظله\)/.test($('gd_khums').innerText),n:document.querySelectorAll('.gdch').length}));
+ok(st.tab==='more'&&st.sec==='guide'&&st.open&&st.vis&&st.sis&&st.n===8,'khums tab opens the guide at the khums chapter, with the full title '+JSON.stringify(st));
+await p.fill('#gdQ','المهر');await p.waitForTimeout(200);st=await p.evaluate(()=>({shown:[...document.querySelectorAll('.gdch')].filter(d=>d.style.display!=='none').map(d=>d.dataset.gd),mark:document.querySelectorAll('mark.gdh').length}));ok(st.shown.includes('khums')&&st.shown.length<8&&st.mark>0,'search filters and highlights '+JSON.stringify(st));
+await p.fill('#gdQ','zzzz');await p.waitForTimeout(150);ok(await p.evaluate(()=>$('gdEmpty').style.display===''),'nothing found message');
+await p.fill('#gdQ','');await p.evaluate(()=>{$('gdQ').dispatchEvent(new Event('input'));$('gdAll').click()});ok(await p.evaluate(()=>[...document.querySelectorAll('.gdch')].every(d=>d.open)),'open all');
+await p.evaluate(()=>document.querySelector('#gd_khums [data-gdgo]').click());await p.waitForTimeout(300);ok(await p.evaluate(()=>U.tab==='accounts'&&U.accSub==='khums'),'“Open it” jumps to the khums tab');
+await p.evaluate(()=>{U.tab='more';U.moreSec=null;render()});await p.waitForTimeout(200);ok(await p.evaluate(()=>!!document.querySelector('[data-msec="guide"]')),'Guide tile in More');
+await p.evaluate(()=>openGuide('privacy'));await p.waitForTimeout(400);await p.screenshot({path:D+'/guide-ar.png'});
 ok(p.errs.length===0,'no errors '+JSON.stringify(p.errs.slice(0,3)));
 await b.close();srv.close();console.log(F?'FAILED '+F:'ALL PASS')})().catch(e=>{console.log('Error',e);process.exit(1)});
