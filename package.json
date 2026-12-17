@@ -1,0 +1,17 @@
+{
+  "name": "walletti",
+  "private": true,
+  "description": "Walletti — offline money manager. Source in src/, built to one HTML file by build.py.",
+  "scripts": {
+    "format": "prettier --write \"src/js/*.js\" \"src/css/*.css\"",
+    "format:check": "prettier --check \"src/js/*.js\" \"src/css/*.css\"",
+    "lint": "node tools/lint.js",
+    "build": "python3 build.py",
+    "test": "bash tests/run.sh"
+  },
+  "devDependencies": {
+    "eslint": "9.17.0",
+    "prettier": "3.4.2",
+    "globals": "15.14.0"
+  }
+}

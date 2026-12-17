@@ -32,6 +32,9 @@ await p.reload();await p.waitForTimeout(800);await p.evaluate(()=>{U.tab='accoun
 ok(await p.evaluate(()=>document.querySelector('[data-asgb="owner"]').classList.contains('on')&&document.querySelector('[data-assb="cost"]').classList.contains('on')),'choice kept after reload');
 await p.evaluate(()=>{S.settings.lang='ar';render()});await p.waitForTimeout(200);ok(await p.evaluate(()=>/الترتيب حسب/.test($('main').innerText)&&/التجميع حسب/.test($('main').innerText)),'Arabic labels');
 await p.click('[data-asset="x3"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>!!document.querySelector('.sheet,.modal,#sheet')),'tapping a row still opens the asset');
+/* v6.3 · bugs found by the linter */
+ok(await p.evaluate(()=>{S.settings.lang='ar';const a=T('stOver'),b=T('stOverSp','5');S.settings.lang='en';return a==='متأخر'&&/صرفت أكثر/.test(b)&&T('stOver')==='Overdue'}),'loan "overdue" label is no longer the over-spending sentence');
+ok(await p.evaluate(()=>{const s=spark([1,3,2]);return /width="110"/.test(s)&&!/NaN/.test(s)&&!/NaN/.test(nwSpark([1,2],300,40))}),'price sparkline and net-worth sparkline each draw correctly');
 ok(!errs.length,'no page errors '+errs.join('|'));
 /* v6.2 · search & filter */
 await p.evaluate(()=>closeModal());await p.waitForTimeout(400);
@@ -42,14 +45,16 @@ await p.fill('#asQ','river');await p.waitForTimeout(300);ok(await ids()==='x1'&&
 await p.fill('#asQ','4471');await p.waitForTimeout(300);ok(await ids()==='x2','search by number (plate) → Car B');
 await p.fill('#asQ','savings');await p.waitForTimeout(300);ok(await ids()==='x2,x5','search by account name → 2');
 await p.fill('#asQ','');await p.waitForTimeout(300);
+ok(await p.evaluate(()=>$('asFP').hidden&&!!$('asFBtn')&&$('asFN').hidden),'filters hidden behind the Filter button');await p.click('#asFBtn');await p.waitForTimeout(200);ok(await p.evaluate(()=>!$('asFP').hidden),'Filter button shows the filters');
 await p.selectOption('#asFKind','land');await p.waitForTimeout(200);ok(await ids()==='x1,x5','filter type = land');
 await p.selectOption('#asFAcc','ac2');await p.waitForTimeout(200);ok(await ids()==='x5','+ account = Savings → Plot E only');
+ok(await p.evaluate(()=>$('asFN').textContent==='2'&&!$('asFN').hidden),'badge shows 2 active filters');await p.click('#asFBtn');await p.waitForTimeout(200);ok(await p.evaluate(()=>$('asFP').hidden)&&await ids()==='x5','closing the panel keeps the filters working');await p.click('#asFBtn');await p.waitForTimeout(200);
 await p.selectOption('#asFAcc','');await p.selectOption('#asFKind','');await p.selectOption('#asFGl','l');await p.waitForTimeout(200);ok(await ids()==='x2','filter loss → Car B');
 await p.selectOption('#asFGl','n');await p.waitForTimeout(200);ok(await ids()==='x4','filter no purchase cost → Shares D');
 await p.selectOption('#asFGl','');await p.selectOption('#asFKh','used');await p.waitForTimeout(200);ok(await ids()==='x2,x3','filter khums = used');
 await p.selectOption('#asFOwn','w1');await p.waitForTimeout(200);ok(await ids()==='x3','+ owner = Zainab');
 await p.selectOption('#asFKh','unused');await p.waitForTimeout(200);ok(await p.evaluate(()=>/No assets match/.test($('asList').innerText)),'no match → message');
-await p.click('#asList [data-asfclr]');await p.waitForTimeout(300);ok(await ids()==='x2,x3,x1,x5,x4'&&await p.evaluate(()=>$('asQ').value===''&&$('asFc').hidden),'clear → all back');
+await p.click('#asList [data-asfclr]');await p.waitForTimeout(300);ok(await ids()==='x2,x3,x1,x5,x4'&&await p.evaluate(()=>$('asQ').value===''&&$('asFc').hidden&&$('asFP').hidden),'clear → all back, panel closed');
 await p.fill('#asQ','plot');await p.waitForTimeout(300);await p.click('[data-asgb="kind"]');await p.waitForTimeout(300);ok(await ids()==='x1,x5'&&await p.evaluate(()=>$('asQ').value==='plot'),'search kept when changing grouping');
 await p.evaluate(()=>{S.settings.lang='ar';render()});await p.waitForTimeout(200);await p.fill('#asQ','ارض');await p.waitForTimeout(300);ok(/x1/.test(await ids())&&/x5/.test(await ids()),'Arabic: type name, hamza-insensitive (ارض → أرض)');
 await p.evaluate(()=>{U.asF=null;S.settings.lang='en';render()});
