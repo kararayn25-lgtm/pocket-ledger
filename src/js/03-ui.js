@@ -51,7 +51,12 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.
   const r=el.getBoundingClientRect(),z=parseFloat(document.documentElement.style.zoom)||1;const d=Math.max(r.width,r.height)*2.2/z;const sp=document.createElement('span');sp.className='rip';
   haptic('tick');sp.style.width=sp.style.height=d+'px';sp.style.left=((e.clientX-r.left)/z-d/2)+'px';sp.style.top=((e.clientY-r.top)/z-d/2)+'px';el.appendChild(sp);setTimeout(()=>sp.remove(),600)},{passive:true});
 /* haptics */
-let HAPT=0;function haptic(k){try{if(S&&S.settings.haptics===false)return;const n=Date.now();if(n-HAPT<70)return;HAPT=n;if(window.AndroidBridge&&AndroidBridge.haptic){AndroidBridge.haptic(k||'light');return}if(navigator.vibrate)navigator.vibrate(k==='heavy'?[14,50,14]:k==='success'?20:8)}catch(e){}}
+let HAPT=0;function haptic(k){try{if(S&&S.settings.haptics===false)return;const n=Date.now();if(n-HAPT<70)return;HAPT=n;if(window.AndroidBridge&&AndroidBridge.haptic){AndroidBridge.haptic(k||'light');return}if(navigator.vibrate){navigator.vibrate(k==='heavy'?[14,50,14]:k==='success'?20:8);return}if(IOSW)iosTick()}catch(e){}}
+/* iPhone (Safari / home-screen app): no vibrate API, but iOS 18+ gives a system haptic tick when a switch control toggles */
+const IOSW=!window.AndroidBridge&&(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+let IOSL=null;function iosTick(){if(!IOSL){IOSL=document.createElement('label');IOSL.id='iosH';IOSL.setAttribute('aria-hidden','true');IOSL.style.cssText='position:fixed;left:-50px;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none';IOSL.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(IOSL)}const ua=navigator.userActivation;if(ua&&!ua.isActive){IOSP=Date.now();return}IOSP=0;IOSL.click()}
+let IOSP=0;['pointerup','touchend'].forEach(ev=>document.addEventListener(ev,()=>{if(IOSP&&Date.now()-IOSP<700){IOSP=0;try{IOSL.click()}catch(e){}}},{capture:true,passive:true}));
+window.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#iosH'))e.stopPropagation()},true);
 /* hide the + button while scrolling down */
 let lastY=0;window.addEventListener('scroll',()=>{const y=window.scrollY;const f=$('fab');if(y>lastY+8&&y>120)f.classList.add('hide');else if(y<lastY-8||y<60)f.classList.remove('hide');lastY=y},{passive:true});
 let EXPL={list:[],range:null,acc:null};
@@ -81,10 +86,10 @@ function explain(kind){
         else if(ty==='exp'&&t.type==='exp'&&(!A||t.accountId===A)){key='c'+t.catId;o={type:'exp',id:t.catId,v:conv(t.amount,c)}}
         else if(ty==='exp'&&!A&&t.type==='tr'&&t.fee){key='fee';o={fee:1,v:conv(t.fee,c)}}
         else if(A&&t.type==='tr'&&ty==='inc'&&t.toAccountId===A){key='ti'+t.accountId;o={tr:t.accountId,dir:'in',v:conv(txToAmt(t),txToCur(t))}}
-        else if(A&&t.type==='tr'&&ty==='exp'&&t.accountId===A){key='to'+t.toAccountId;o={tr:t.toAccountId,dir:'out',v:conv(t.amount+(t.fee||0),c)}}
+        else if(A&&t.type==='tr'&&ty==='exp'&&t.accountId===A){key='to'+(t.assetId?'as':t.toAccountId);o={tr:t.assetId?'as:'+t.assetId:t.toAccountId,dir:'out',v:conv(t.amount+(t.fee||0),c)}}
         if(!key)continue;if(!m[key])m[key]=Object.assign({},o,{v:0,n:0});m[key].v+=o.v;m[key].n++}
       return Object.values(m).sort((x,y)=>y.v-x.v).map(o=>{if(o.fee)return {name:T('trFees'),icon:'💱',v:o.v,sub:T('xTx',o.n),bg:chipBg('var(--sOther)'),col:'var(--sOther)'};
-        if(o.tr){const ac=acc(o.tr);return {name:esc(T(o.dir==='in'?'xTrIn':'xTrOut',ac?nm(ac):'?')),icon:'💱',v:o.v,sub:T('xTx',o.n),bg:chipBg('var(--sOther)'),col:'var(--sOther)',attr:ac?`data-acct="${ac.id}"`:''}}
+        if(o.tr){const ac=acc(o.tr);return {name:esc(T(o.dir==='in'?'xTrIn':'xTrOut',ac?nm(ac):String(o.tr).startsWith('as:')?'💎 '+T('nwAss'):'?')),icon:'💱',v:o.v,sub:T('xTx',o.n),bg:chipBg('var(--sOther)'),col:'var(--sOther)',attr:ac?`data-acct="${ac.id}"`:''}}
         const c=cat(o.type,o.id);const col=catColor(o.type,o.id);return {name:esc(c?nm(c):T('uncat')),icon:c?.icon||'❓',v:o.v,sub:T('xTx',o.n),bg:chipBg(col),col,attr:`data-xcat="${o.type}|${o.id}"`}})};
     const k=kind==='ain'?'inc':kind==='aout'?'exp':kind;
     const sec=(ty)=>{const rows=pick(ty);const tot=rows.reduce((s,r)=>s+r.v,0);const max=Math.max(0,...rows.map(r=>r.v));return {tot,html:rows.map((r,i)=>rowH(r,max,tot,i)).join('')}};

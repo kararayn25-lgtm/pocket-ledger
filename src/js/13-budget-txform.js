@@ -34,7 +34,7 @@ function budgetForm(id){
 /* ================= Transaction form ================= */
 function txForm(t){
   const isNew=!t||!t.id;
-  t=Object.assign({type:'exp',date:U.selDay||todayS(),amount:'',accountId:firstPlainAcc(),toAccountId:S.accounts.filter(a=>!a.loanId)[1]?.id,catId:null,sub:'',note:'',desc:'',fee:0},JSON.parse(JSON.stringify(t||{})));t.tags=t.tags||[];
+  t=Object.assign({type:'exp',date:U.selDay||todayS(),amount:'',accountId:firstPlainAcc(),toAccountId:S.accounts.filter(a=>!a.loanId)[1]?.id,catId:null,sub:'',note:'',desc:'',fee:0},JSON.parse(JSON.stringify(t||{})));t.tags=t.tags||[];if(t.type==='tr'&&t.assetId)t.toAccountId='as:'+t.assetId;
   if(!t.cur)t.cur=accCur(t.accountId);if(!t.toCur)t.toCur=(t.toAmount!=null&&t.id)?accCur(t.toAccountId):defToCur(t.cur,t.toAccountId);if(t.id)t._curTouched=true;if(t.id&&t.type==='tr')t._toCurTouched=true;if(t.id||t.catId)t._catTouched=true;
   let type=t.type;
   const draw=()=>{
@@ -50,8 +50,8 @@ function txForm(t){
     <div class="grid2"><label class="f"><span>${T('date')}</span><input class="i" type="date" id="tDate" value="${t.date}"></label>
     <label class="f"><span>${T('amount')}</span><div class="row" style="flex-wrap:nowrap;gap:6px"><input data-money class="i" type="text" inputmode="decimal" id="tAmt" value="${t.amount}" placeholder="${T('amountPh')}" style="font-weight:700;font-size:17px;min-width:0"><span class="curpick"><b id="tCurL">${t.cur}</b> ▾<select id="tCur" aria-label="${T('curL')}">${curOpts(t.cur)}</select></span></div></label></div>
     ${type==='exp'?`<div class="whint" id="tHrs"></div>`:''}
-    ${type==='tr'?`<div class="grid2"><label class="f"><span>${T('from')}</span><select class="i" id="tAcc">${accOpts(t.accountId)}</select></label><label class="f"><span>${T('to')}</span><select class="i" id="tTo">${accOpts(t.toAccountId)}</select></label></div>
-      <div class="grid2"><label class="f"><span>${T('recvCur')}</span><select class="i" id="tToCur">${curOpts(t.toCur)}</select></label>
+    ${type==='tr'?`<div class="grid2"><label class="f"><span>${T('from')}</span><select class="i" id="tAcc">${accOpts(t.accountId)}</select></label><label class="f"><span>${T('to')}</span><select class="i" id="tTo">${accOpts(t.toAccountId)}${typeof asTrOpts==='function'?asTrOpts(t):''}</select></label></div>
+      <div class="grid2" id="tToCurRow" style="display:${typeof isAsTo==='function'&&isAsTo(t.toAccountId)?'none':''}"><label class="f"><span>${T('recvCur')}</span><select class="i" id="tToCur">${curOpts(t.toCur)}</select></label>
       <label class="f" id="toAmtWrap" style="display:${t.toCur!==t.cur?'block':'none'}"><span>${T('toAmt',t.toCur)}</span><input data-money class="i" type="text" inputmode="decimal" id="tToAmt" value="${t.toAmount!=null?t.toAmount:''}"></label></div>
       <label class="f"><span>${T('fee')}</span><input type="text" inputmode="decimal" data-money class="i" id="tFee" value="${t.fee||''}"></label>`
     :`<label class="f"><span>${T('account')}</span><select class="i" id="tAcc">${accOpts(t.accountId)}</select></label>
@@ -73,7 +73,7 @@ function txForm(t){
     const autoToCur=()=>{if(!$('tTo')||t._toCurTouched)return;$('tToCur').value=defToCur($('tCur').value,$('tTo').value)};
     $('tAcc').addEventListener('change',()=>{if(!t._curTouched){$('tCur').value=accCur($('tAcc').value);$('tCurL').textContent=$('tCur').value}autoToCur();syncCur()});
     $('tCur').addEventListener('change',()=>{const c=$('tCur').value;if(!ensureRate(c)){$('tCur').value=t.cur;return}t.cur=c;$('tCurL').textContent=c;t._curTouched=true;t._toEdited=false;autoToCur();syncCur()});
-    if($('tTo')){$('tTo').addEventListener('change',()=>{autoToCur();syncCur()});$('tToCur').addEventListener('change',()=>{const c=$('tToCur').value;if(!ensureRate(c)){$('tToCur').value=t.toCur;return}t.toCur=c;t._toCurTouched=true;t._toEdited=false;syncCur()});$('tAmt').addEventListener('input',syncCur);$('tToAmt').addEventListener('input',()=>t._toEdited=true)}
+    if($('tTo')){$('tTo').addEventListener('change',()=>{autoToCur();syncCur();if(typeof isAsTo==='function')$('tToCurRow').style.display=isAsTo($('tTo').value)?'none':''});$('tToCur').addEventListener('change',()=>{const c=$('tToCur').value;if(!ensureRate(c)){$('tToCur').value=t.toCur;return}t.toCur=c;t._toCurTouched=true;t._toEdited=false;syncCur()});$('tAmt').addEventListener('input',syncCur);$('tToAmt').addEventListener('input',()=>t._toEdited=true)}
     const keep=()=>{t.date=$('tDate').value;t.amount=$('tAmt').value;t.accountId=$('tAcc').value;t.cur=$('tCur').value;if($('tTo')){t.toAccountId=$('tTo').value;t.toCur=$('tToCur').value;t.toAmount=$('tToAmt').value===''?null:calc($('tToAmt').value)}if($('tFee'))t.fee=+$('tFee').value||0;t.note=$('tNote').value;if($('tShop'))t.shop=$('tShop').value;t.desc=$('tDesc').value};
     $('modal').querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{keep();type=b.dataset.ty;t.sub='';draw()});
     $('modal').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{keep();t.catId=b.dataset.cat;t.sub='';t._catTouched=true;t._sug=false;draw()});
@@ -149,7 +149,7 @@ function txForm(t){
       if(!t.date){toast(T('pickDate'));return null}
       if(type==='tr'&&t.accountId===t.toAccountId){toast(T('sameAcc'));return null}
       const o={id:t.id||uid(),type,date:t.date,amount:amt,accountId:t.accountId,note:t.note.trim(),desc:t.desc.trim(),ts:t.ts||Date.now()};
-      o.cur=t.cur;if(type==='exp'&&String(t.shop||'').trim())o.shop=String(t.shop).trim().slice(0,40);if(type==='tr'){o.toAccountId=t.toAccountId;if(t.fee)o.fee=t.fee;const c1=t.cur,c2=t.toCur;if(c1!==c2){o.toCur=c2;o.toAmount=t.toAmount>0?t.toAmount:rnd(conv(amt,c1,c2),c2)}}else{o.catId=t.catId;if(t.sub)o.sub=t.sub}
+      o.cur=t.cur;if(type==='exp'&&String(t.shop||'').trim())o.shop=String(t.shop).trim().slice(0,40);if(type==='tr'&&typeof isAsTo==='function'&&isAsTo(t.toAccountId)){if(t.fee)o.fee=t.fee;if(t.toAccountId.startsWith('as:'))o.assetId=t.toAccountId.slice(3)}else if(type==='tr'){o.toAccountId=t.toAccountId;if(t.fee)o.fee=t.fee;const c1=t.cur,c2=t.toCur;if(c1!==c2){o.toCur=c2;o.toAmount=t.toAmount>0?t.toAmount:rnd(conv(amt,c1,c2),c2)}}else{o.catId=t.catId;if(t.sub)o.sub=t.sub}
       ['recId','loanId','role','payId','splitId','rcpt'].forEach(k=>{if(t[k])o[k]=t[k]});if(t._scan&&t._scan.no&&type!=='tr')o.rcpt=t._scan.no;if(t.photos&&t.photos.length)o.photos=t.photos.slice();if(t.tags.length)o.tags=t.tags.slice();if(t.hist)o.hist=t.hist;warrOut(t,o);
       if(type!=='tr'){const its=t.its?t.its.filter(i=>!i.off&&String(i.name||'').trim()&&+i.total>0).map(i=>({n:String(i.name).trim().slice(0,60),q:+i.qty||1,t:rd2(+i.total),...(i.chk?{c:1}:{})})):t.items;if(its&&its.length)o.items=its}return o};
     const storePrices=o=>{if(type!=='exp')return;const shop=(o.shop||(t._scan&&t._scan.merchant)||'').slice(0,30);
@@ -161,8 +161,9 @@ function txForm(t){
         if(ls.length<2||Math.abs(sum-o.amount)>0.005){toast(T('splitBad'));return}
         const sid='sp_'+uid();ls.forEach((l,k)=>{const x=JSON.parse(JSON.stringify(o));x.id=k?uid():o.id;x.ts=o.ts+k;x.catId=l.catId;x.amount=l.amount;delete x.sub;if(l.catId===t.catId&&t.sub)x.sub=t.sub;x.splitId=sid;if(k)delete x.photos;S.tx.push(x)});
         rcLearn(t._scan,o,type);storePrices(o);save();closeModal();render();toast(T('splitSaved',ls.length));return}
+      if(type==='tr'&&typeof ASTR!=='undefined'&&t.toAccountId===ASTR){closeModal();setTimeout(()=>assetForm(null,{tx:o,amount:o.amount,cur:o.cur,date:o.date,accountId:o.accountId,note:o.note}),220);return}
       const i=S.tx.findIndex(x=>x.id===o.id);
-      if(i>=0){const old=S.tx[i];const ch=diffTx(old,o);if(ch.length){o.hist=(old.hist||[]).concat([{ts:Date.now(),ch}]).slice(-10);o.mt=Date.now()}S.tx[i]=o}else{S.tx.push(o);if(typeof roundUp==='function')roundUp(o)}
+      if(i>=0){const old=S.tx[i];const ch=diffTx(old,o);if(ch.length){o.hist=(old.hist||[]).concat([{ts:Date.now(),ch}]).slice(-10);o.mt=Date.now()}S.tx[i]=o;if(o.assetId&&typeof asFundSync==='function')asFundSync(o)}else{S.tx.push(o);if(typeof roundUp==='function')roundUp(o)}
       const rep=$('tRep')?.value;
       if(rep){const r={id:uid(),freq:rep,next:addPeriod(o.date,rep),end:'',active:true,tpl:stripTx(o)};o.recId=r.id;S.recurring.push(r);toast(T('repeating',T('f_'+rep)))}
       if(t._scan&&t._scan.merchant&&type!=='tr'){const L=S.settings.rcptLearn=S.settings.rcptLearn||{};const k=arNorm(t._scan.merchantRaw||t._scan.merchant).replace(/[^\p{L}\p{N} ]/gu,'').trim();if(k.length>=3){delete L[k];L[k]={type,catId:o.catId,sub:o.sub||'',...(o.shop?{name:o.shop}:{})};const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}}
@@ -187,7 +188,7 @@ function defToCur(c,toId){if(!toId||!acc(toId))return c;const m=balances(toId);r
 function allTags(){const m={};for(const t of S.tx)for(const g of (t.tags||[]))m[g]=(m[g]||0)+1;return Object.keys(m).sort((a,b)=>m[b]-m[a])}
 function diffTx(a,b){const ch=[];const D=(k,f)=>{const x=f(a),y=f(b);if(String(x)!==String(y))ch.push([k,x,y])};
   D('type',x=>x.type==='inc'?T('incomeS'):x.type==='exp'?T('expenseS'):T('transfer'));D('amount',x=>plain(fmt(x.amount,txCur(x))));D('date',x=>x.date);D('account',x=>nm(acc(x.accountId))||'');
-  D('to',x=>x.type==='tr'?nm(acc(x.toAccountId))||'':'');D('category',x=>{const c=x.type!=='tr'&&cat(x.type,x.catId);return c?nm(c)+(x.sub?' · '+subT(x.sub):''):''});D('note',x=>x.note||'');D('shop',x=>x.shop||'');D('tags',x=>(x.tags||[]).join(', '));return ch.filter(c=>c[1]!==''||c[2]!=='')}
+  D('to',x=>x.type==='tr'?trToName(x)||'':'');D('category',x=>{const c=x.type!=='tr'&&cat(x.type,x.catId);return c?nm(c)+(x.sub?' · '+subT(x.sub):''):''});D('note',x=>x.note||'');D('shop',x=>x.shop||'');D('tags',x=>(x.tags||[]).join(', '));return ch.filter(c=>c[1]!==''||c[2]!=='')}
 function stripTx(o){const c=JSON.parse(JSON.stringify(o));['id','date','recId','ts','photo','photos','loanId','role','payId','hist','splitId'].forEach(k=>delete c[k]);return c}
 function calc(s){s=String(s).replace(/,/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').trim();
   if(!s||!/^[\d+\-*/.() ]+$/.test(s))return NaN;try{const v=Function('"use strict";return ('+s+')')();return isFinite(v)?Math.round(v*100)/100:NaN}catch(e){return NaN}}

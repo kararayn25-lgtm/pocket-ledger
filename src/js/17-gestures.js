@@ -1,15 +1,17 @@
 /* ================= Gestures: swipe, hold menu, multi-select ================= */
-const GDEF={swipe:true,lp:true,tap:'open',full:true,confirm:false,tx:{L:['del','dup'],R:['edit','sel']},acc:{L:['excl','edit'],R:['addtx','sel']},grp:{L:['edit','order'],R:['addacc','explain']},loan:{L:['pay','edit'],R:['open','close']}};
-function GS(){const g=(S&&S.settings.gest)||{};const o=Object.assign({},GDEF,g);['tx','acc','grp','loan'].forEach(k=>o[k]=Object.assign({},GDEF[k],g[k]||{}));return o}
+const GDEF={swipe:true,lp:true,tap:'open',full:true,confirm:false,tx:{L:['del','dup'],R:['edit','sel']},acc:{L:['excl','edit'],R:['addtx','sel']},grp:{L:['edit','order'],R:['addacc','explain']},loan:{L:['pay','edit'],R:['open','close']},ast:{L:['del','sell'],R:['edit','upd']}};
+function GS(){const g=(S&&S.settings.gest)||{};const o=Object.assign({},GDEF,g);['tx','acc','grp','loan','ast'].forEach(k=>o[k]=Object.assign({},GDEF[k],g[k]||{}));return o}
 const GACT={
  tx:{edit:['✏️','edit','var(--s1)'],dup:['📄','duplicate','var(--s7)'],del:['🗑️','del','var(--crit)'],sel:['☑️','gSel','#64748b'],tpl:['⭐','gTpl','var(--s4)'],acct:['🏦','account','var(--s3)']},
  acc:{open:['📂','gOpen','var(--s3)'],edit:['✏️','edit','var(--s1)'],excl:['👁️','gExcl','var(--s2)'],addtx:['➕','gAddTx','var(--good)'],tr:['💱','transferBtn','var(--s7)'],del:['🗑️','del','var(--crit)'],sel:['☑️','gSel','#64748b']},
  grp:{edit:['✏️','edit','var(--s1)'],addacc:['➕','addAcc','var(--good)'],explain:['🔍','gWhy','var(--s3)'],order:['↕️','qaOrder','var(--s7)'],del:['🗑️','del','var(--crit)']},
- loan:{open:['📂','gOpen','var(--s3)'],pay:['💳','gPay','var(--good)'],edit:['✏️','edit','var(--s1)'],close:['✅','closeLoan','var(--s7)'],del:['🗑️','del','var(--crit)']}};
-const SW_SEL='main .txrow[data-edit],main .li[data-acct],main h3[data-explain^="grp:"],main .card[data-loan]';
-function itemOf(el){if(el.matches('.txrow'))return['tx',el.dataset.edit];if(el.matches('.li'))return['acc',el.dataset.acct];if(el.matches('h3'))return['grp',el.dataset.explain.slice(4)];return['loan',el.dataset.loan]}
+ loan:{open:['📂','gOpen','var(--s3)'],pay:['💳','gPay','var(--good)'],edit:['✏️','edit','var(--s1)'],close:['✅','closeLoan','var(--s7)'],del:['🗑️','del','var(--crit)']},
+ ast:{open:['📂','gOpen','var(--s3)'],edit:['✏️','edit','var(--s1)'],upd:['🔄','asUpd','var(--s7)'],sell:['🏷️','asSell','var(--good)'],del:['🗑️','del','var(--crit)']}};
+const SW_SEL='main .txrow[data-edit],main .li[data-acct],main h3[data-explain^="grp:"],main .card[data-loan],main .li[data-asset]';
+function itemOf(el){if(el.dataset.asset)return['ast',el.dataset.asset];if(el.matches('.txrow'))return['tx',el.dataset.edit];if(el.matches('.li'))return['acc',el.dataset.acct];if(el.matches('h3'))return['grp',el.dataset.explain.slice(4)];return['loan',el.dataset.loan]}
 function actLabel(k,a,id){if(k==='acc'&&a==='excl'){const x=acc(id);return T(x&&x.hidden?'gIncl':'gExcl')}if(k==='loan'&&a==='close'){const x=loanById(id);return T(x&&x.closed?'reopen':'closeLoan')}return stripEm(T(GACT[k][a][1]))}
 function doAct(k,id,a){haptic('light');const G=GS();
+  if(k==='ast')return assetAct(id,a);
   if(k==='tx'){const t=S.tx.find(x=>x.id===id);if(!t)return;
     if(a==='edit')return txForm(JSON.parse(JSON.stringify(t)));
     if(a==='dup')return undoable(()=>{const c=stripTx(t);c.id=uid();c.date=todayS();c.ts=Date.now();c.tags=c.tags||[];S.tx.push(c);U._flash=c.id},T('gDupd'));
@@ -41,6 +43,7 @@ function itemMenu(k,id){let head='';
   if(k==='tx'){const t=S.tx.find(x=>x.id===id);if(!t)return;head=`<div class="card mprev">${txRowHTML(t)}</div>`}
   else if(k==='acc'){const x=acc(id);if(!x)return;const b=balance(id,null,MAIN());const g=S.groups.find(y=>y.id===x.groupId);head=`<div class="card mprev"><div class="txrow"><div class="ic">${x.loanId?'🤝':g?g.icon:'🏦'}</div><div class="mid"><div class="t1">${esc(nm(x))}</div><div class="t2">${g?esc(nm(g)):''}</div></div><div class="amt ${b<0?'exp':'inc'}">${fmt(b)}</div></div></div>`}
   else if(k==='grp'){const g=S.groups.find(y=>y.id===id);if(!g)return;head=`<div class="card mprev"><div class="txrow"><div class="ic">${g.icon}</div><div class="mid"><div class="t1">${esc(nm(g))}</div><div class="t2">${S.accounts.filter(a=>a.groupId===id).length} · ${T('titleAcc')}</div></div></div></div>`}
+  else if(k==='ast'){const x=(S.assets||[]).find(y=>y.id===id);if(!x)return;head=`<div class="card mprev"><div class="txrow"><div class="ic">${(AKIND[x.kind]||AKIND.other)[0]}</div><div class="mid"><div class="t1">${esc(x.name||T((AKIND[x.kind]||AKIND.other)[1]))}</div><div class="t2">${asSub(x)}</div></div><div class="amt inc">${fmt(assetVal(x))}</div></div></div>`}
   else {const Ln=loanById(id);if(!Ln)return;head=`<div class="card mprev"><div class="txrow"><div class="ic">🤝</div><div class="mid"><div class="t1">${esc(Ln.name||'')}</div></div></div></div>`}
   const acts=Object.keys(GACT[k]);
   openModal(`<h2><span></span><button class="iconbtn" data-close>✕</button></h2>${head}<div class="mgrid">${acts.map((a,i)=>`<button class="mact" data-mact="${a}" style="--c:${GACT[k][a][2]};animation-delay:${i*30}ms"><i>${GACT[k][a][0]}</i><span>${esc(actLabel(k,a,id))}</span></button>`).join('')}</div>`);
@@ -139,7 +142,7 @@ function gestHTML(){const G=GS();const sw=(id,lbl,on)=>`<div class="switch"><div
   return `<div class="card" data-sec="gest"><h3>${T('gestT')}</h3><div style="padding:6px 14px 12px">
   ${sw('swipe',T('gSwipe'),G.swipe)}${sw('lp',T('gLp'),G.lp)}${sw('full',T('gFull'),G.full)}${sw('confirm',T('gConfirm'),G.confirm)}
   <div class="switch"><div><b>${T('gTap')}</b></div><div class="seg" style="margin:0"><button data-gtap="open" class="${G.tap==='open'?'on':''}">${T('gTapOpen')}</button><button data-gtap="menu" class="${G.tap==='menu'?'on':''}">${T('gTapMenu')}</button></div></div>
-  ${[['tx','📒','gKtx'],['acc','🏦','gKacc'],['grp','🗂️','gKgrp'],['loan','🤝','gKloan']].map(([k,ic,l])=>`<div class="gkind"><div class="gkh">${ic} ${T(l)}</div><div class="gline"><span>${T('gLeft')}</span>${sel(k,'L',0)}${sel(k,'L',1)}</div><div class="gline"><span>${T('gRight')}</span>${sel(k,'R',0)}${sel(k,'R',1)}</div></div>`).join('')}
+  ${[['tx','📒','gKtx'],['acc','🏦','gKacc'],['grp','🗂️','gKgrp'],['loan','🤝','gKloan'],['ast','💎','nwAss']].map(([k,ic,l])=>`<div class="gkind"><div class="gkh">${ic} ${T(l)}</div><div class="gline"><span>${T('gLeft')}</span>${sel(k,'L',0)}${sel(k,'L',1)}</div><div class="gline"><span>${T('gRight')}</span>${sel(k,'R',0)}${sel(k,'R',1)}</div></div>`).join('')}
   <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="gReset">${T('gReset')}</button></div></div></div>`}
 function bindGest(){const m=$('main');const g=()=>{S.settings.gest=S.settings.gest||{};return S.settings.gest};
   m.querySelectorAll('[data-gt]').forEach(el=>el.onchange=()=>{g()[el.dataset.gt]=el.checked;save();haptic('light')});

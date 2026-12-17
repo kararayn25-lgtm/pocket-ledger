@@ -2,7 +2,7 @@
 function txRowHTML(t){
   let ic='💱',t1=T('transfer'),t2='',cls='trc',neg=false,bg='';
   const tc=txCur(t);let extraAmt='';
-  if(t.type==='tr'){t2=`${esc(nm(acc(t.accountId)))} → ${esc(nm(acc(t.toAccountId)))}`;bg=chipBg('var(--sOther)');const c2=txToCur(t);if(c2!==tc)extraAmt=`<div class="muted">→ ${fmt(txToAmt(t),c2)}</div>`}
+  if(t.type==='tr'){t2=`${esc(nm(acc(t.accountId)))} → ${esc(trToName(t))}`;bg=chipBg('var(--sOther)');const c2=txToCur(t);if(c2!==tc)extraAmt=`<div class="muted">→ ${fmt(txToAmt(t),c2)}</div>`}
   else{const c=cat(t.type,t.catId);ic=c?.icon||'❓';t1=esc(c?nm(c):T('uncat'))+(t.sub?` · ${esc(subT(t.sub))}`:'');t2=esc(nm(acc(t.accountId))||'?');cls=t.type==='inc'?'inc':'exp';neg=t.type==='exp';bg=chipBg(catColor(t.type,t.catId))}
   const Ln=t.loanId&&loanById(t.loanId);
   if(Ln){ic='🤝';const br=Ln.kind==='borrowed';

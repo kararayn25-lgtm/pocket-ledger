@@ -9,7 +9,7 @@ Object.assign(I18N.en,{acSubA:'Accounts',acSubS:'Assets',nwAll:'Total net worth'
   asTot:'Assets total',asCostT:'Total cost',asGL:'Gain / loss',asCount:'{0} assets',asRentY:'Income {0} / month',asDetails:'Details',asSaleInc:'Sale of {0}',
   rtT:'Prices & exchange rates',rtUsd:'US dollar',rtEur:'Euro',rtGold:'Gold 21k',rtSilver:'Silver',rtAuto:'Auto',rtMan:'Manual',rtUpd:'Update now',rtLast:'Updated {0}',rtNever:'Not updated yet',rtFail:'Could not update — check the internet. Your last prices are kept.',rtOk:'Prices updated',
   rtMode:'How to set it',rtAutoH:'Updates by itself (needs internet). Free sources give the global / official rate — the Baghdad exchange (البورصة) is often higher, so you can add the difference.',rtAdj:'Add / subtract %',rtVal:'Price',rtPer:'per',rtNet:'Turn on internet once, then prices update by themselves every few hours.',rtWhich:'Source: open.er-api.com (currencies), gold-api.com (gold, silver). Only the price is downloaded — nothing about you is sent.',
-  rtPerUsd:'IQD for 1 USD',rtPerEur:'IQD for 1 EUR'});
+  rtPerUsd:'IQD for 1 USD',rtPerEur:'IQD for 1 EUR',asOwn:'Belongs to (account)',asOwnNone:'— Not linked',asOwnT:'Assets of this account',asBuyTr:'💎 Buy a new asset…',asTrG:'Assets',asFund:'Paid {0} from {1}',asFundT:'Bought: {0}',asDelGone:'(deleted asset)'});
 Object.assign(I18N.ar,{acSubA:'الحسابات',acSubS:'الأصول',nwAll:'صافي الثروة الكلي',nwAcc:'الحسابات',nwAss:'الأصول',nwInc:'مع الأصول {0}',nwAdd:'+ إضافة أصل',nwNone:'أضف الذهب أو النقد في البيت أو البيت أو الأرض أو السيارة أو الاستثمار — كل أصل يُحسب ضمن ثروتك.',
   asGold:'ذهب',asSilver:'فضة',asCash:'نقد / عملة',asProp:'عقار',asLand:'أرض',asCar:'سيارة',asInv:'استثمار',asOther:'أخرى',
   asName:'الاسم',asKind:'النوع',asWeight:'الوزن',asUnit:'الوحدة',asKarat:'العيار',asPieces:'عدد القطع',asForm:'الشكل',asForms:['مصوغات','ليرة / عملة','سبيكة'],asAmt:'المبلغ',asCur:'العملة',
@@ -20,7 +20,7 @@ Object.assign(I18N.ar,{acSubA:'الحسابات',acSubS:'الأصول',nwAll:'ص
   asTot:'مجموع الأصول',asCostT:'مجموع الكلفة',asGL:'الربح / الخسارة',asCount:'{0} أصول',asRentY:'دخل {0} شهرياً',asDetails:'التفاصيل',asSaleInc:'بيع {0}',
   rtT:'الأسعار وأسعار الصرف',rtUsd:'الدولار',rtEur:'اليورو',rtGold:'ذهب عيار 21',rtSilver:'الفضة',rtAuto:'تلقائي',rtMan:'يدوي',rtUpd:'تحديث الآن',rtLast:'آخر تحديث {0}',rtNever:'لم يُحدَّث بعد',rtFail:'تعذّر التحديث — تأكد من الإنترنت. بقيت آخر أسعارك كما هي.',rtOk:'تم تحديث الأسعار',
   rtMode:'طريقة الإدخال',rtAutoH:'يتحدث وحده (يحتاج إنترنت). المصادر المجانية تعطي السعر العالمي / الرسمي — وسعر البورصة في بغداد غالباً أعلى، فيمكنك إضافة الفرق.',rtAdj:'إضافة / طرح %',rtVal:'السعر',rtPer:'لكل',rtNet:'شغّل الإنترنت مرة، وبعدها تتحدث الأسعار وحدها كل بضع ساعات.',rtWhich:'المصدر: open.er-api.com (العملات)، gold-api.com (الذهب والفضة). يُنزَّل السعر فقط — ولا يُرسل أي شيء عنك.',
-  rtPerUsd:'دينار مقابل 1 دولار',rtPerEur:'دينار مقابل 1 يورو'});
+  rtPerUsd:'دينار مقابل 1 دولار',rtPerEur:'دينار مقابل 1 يورو',asOwn:'تابع لـ (الحساب)',asOwnNone:'— غير مرتبط',asOwnT:'أصول هذا الحساب',asBuyTr:'💎 شراء أصل جديد…',asTrG:'الأصول',asFund:'دُفع {0} من {1}',asFundT:'شراء: {0}',asDelGone:'(أصل محذوف)'});
 
 const AKIND={gold:['🪙','asGold','#d4a017'],silver:['🥈','asSilver','#94a3b8'],cash:['💵','asCash','#16a34a'],prop:['🏠','asProp','#2563eb'],land:['🌍','asLand','#65a30d'],car:['🚗','asCar','#ea580c'],inv:['📈','asInv','#7c3aed'],other:['💎','asOther','#db2777']};
 const OZ=31.1035;
@@ -115,7 +115,7 @@ function renderAssets(){const as=S.assets=S.assets||[];const live=assetsLive(),s
   if(!live.length)h+=`<div class="card"><div class="empty"><span class="big">💎</span>${T('nwNone')}</div></div>`;
   for(const k of Object.keys(AKIND)){const l=byK[k];if(!l)continue;
     h+=`<div class="card"><h3><span>${AKIND[k][0]} ${T(AKIND[k][1])}</span><span>${fmt(kt(k))}</span></h3><div class="list">${l.sort((x,y)=>assetVal(y)-assetVal(x)).map(a=>{const v=assetVal(a);
-      return `<div class="li click" data-asset="${a.id}"><div class="ic" style="${chipBg(AKIND[k][2])}">${AKIND[k][0]}</div><div class="grow" style="min-width:0"><b>${esc(a.name||T(AKIND[k][1]))}</b><div class="muted">${asSub(a)}${+a.rent>0?' · '+T('asRentY',fmt(+a.rent,a.cur||MAIN())):''}</div></div>
+      return `<div class="li click" data-asset="${a.id}"><div class="ic" style="${chipBg(AKIND[k][2])}">${AKIND[k][0]}</div><div class="grow" style="min-width:0"><b>${esc(a.name||T(AKIND[k][1]))}</b><div class="muted">${asSub(a)}${+a.rent>0?' · '+T('asRentY',fmt(+a.rent,a.cur||MAIN())):''}${a.accId&&acc(a.accId)?' · 🏦 '+esc(nm(acc(a.accId))):''}</div></div>
        <div style="text-align:end" class="${a.excl?'faded':''}"><b>${asNeedPrice(a)?'—':fmt(v)}</b><div>${asNeedPrice(a)?`<span class="muted">${T('asNoPrice',T(k==='gold'?'asGold':'asSilver'))}</span>`:glHTML(v,assetCost(a))}</div></div></div>`}).join('')}</div></div>`}
   h+=ratesCardHTML();
   if(sold.length)h+=`<div class="card"><h3>${T('asSold')}</h3><div class="list">${sold.map(a=>`<div class="li click faded" data-asset="${a.id}"><div class="ic">${(AKIND[a.kind]||AKIND.other)[0]}</div><div class="grow"><b>${esc(a.name||T((AKIND[a.kind]||AKIND.other)[1]))}</b><div class="muted">${T('asSoldOn',fdate(a.sold.d),fmt(+a.sold.amt,a.sold.cur||MAIN()))}</div></div>${+a.cost>0?glHTML(conv(+a.sold.amt,a.sold.cur||MAIN()),assetCost(a)):''}</div>`).join('')}</div></div>`;
@@ -133,7 +133,7 @@ function assetView(id){const a=(S.assets||[]).find(x=>x.id===id);if(!a)return;co
   if(a.kind==='inv'){R(T('asUnits'),a.units||'');R(T('asUPrice'),+a.uprice>0?fmt(+a.uprice,a.cur||MAIN()):'')}
   if(a.kind==='car'){R(T('asModel'),esc(a.model||''));R(T('asYear'),a.year||'');R(T('asDep'),+a.dep>0?a.dep+'%':'')}
   if(a.kind==='prop'||a.kind==='land')R(T('asArea'),a.area||'');
-  R(T('asRef'),esc(a.ref||''));R(T('asLoc'),esc(a.loc||''));R(T('asBuy'),a.buy?fdate(a.buy)+' · '+asHeld(a):'');R(T('asCost'),+a.cost>0?fmt(+a.cost,a.costCur||a.cur||MAIN()):'');
+  R(T('asOwn'),a.accId&&acc(a.accId)?esc(nm(acc(a.accId))):'');const ft=a.fundTx&&S.tx.find(x=>x.id===a.fundTx);if(ft)R(T('transfer'),T('asFund',fmt(ft.amount,txCur(ft)),esc(nm(acc(ft.accountId)))));R(T('asRef'),esc(a.ref||''));R(T('asLoc'),esc(a.loc||''));R(T('asBuy'),a.buy?fdate(a.buy)+' · '+asHeld(a):'');R(T('asCost'),+a.cost>0?fmt(+a.cost,a.costCur||a.cur||MAIN()):'');
   R(T('asRent'),+a.rent>0?fmt(+a.rent,a.cur||MAIN()):'');R(T('asNotes'),esc(a.notes||'').replace(/\n/g,'<br>'));
   const hv=(a.hist||[]).map(x=>x.v);const d=v-c;
   openModal(`<h2>${K[0]} ${esc(a.name||T(K[1]))}<button class="iconbtn" data-close>✕</button></h2>
@@ -143,9 +143,17 @@ function assetView(id){const a=(S.assets||[]).find(x=>x.id===id);if(!a)return;co
    <h3 style="margin:14px 0 4px;font-size:15px">${T('asDetails')}</h3><table class="t astab">${rows.join('')}</table>
    <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" id="avEdit">${T('asEdit')}</button>${!a.sold&&['prop','land','car','inv','other'].includes(a.kind)?`<button class="btn ghost" id="avUpd">${T('asUpd')}</button>`:''}${a.sold?'':`<button class="btn ghost" id="avSell">${T('asSell')}</button>`}<button class="btn ghost danger" id="avDel">${T('asDel')}</button></div>`);
   $('avEdit').onclick=()=>{closeModal();setTimeout(()=>assetForm(a.id),220)};
-  if($('avUpd'))$('avUpd').onclick=()=>{const n=calc(prompt(T('asUpd')+' ('+(a.cur||MAIN())+')',a.kind==='inv'&&+a.units>0?a.uprice||'':a.value||''));if(!(n>0))return;if(a.kind==='inv'&&+a.units>0)a.uprice=n;else a.value=n;asHistPush(a);a.mt=Date.now();save();closeModal();render()};
+  if($('avUpd'))$('avUpd').onclick=()=>{closeModal();assetAct(a.id,'upd')};
   if($('avSell'))$('avSell').onclick=()=>{closeModal();setTimeout(()=>assetSell(a.id),220)};
-  $('avDel').onclick=()=>{if(!confirm(T('asDelQ')))return;S.assets=S.assets.filter(x=>x.id!==a.id);save();closeModal();render()}}
+  $('avDel').onclick=()=>{closeModal();assetAct(a.id,'del',1)}}
+/* the actions behind swipe, hold-menu and the details sheet */
+function assetAct(id,act,asked){const a=(S.assets||[]).find(x=>x.id===id);if(!a)return;
+  if(act==='open')return assetView(id);
+  if(act==='edit')return assetForm(id);
+  if(act==='sell'){if(a.sold)return assetView(id);return assetSell(id)}
+  if(act==='upd'){if(a.sold)return assetView(id);if(['gold','silver'].includes(a.kind))return rateForm(a.kind);if(a.kind==='cash')return assetForm(id);
+    const n=calc(prompt(T('asUpd')+' ('+(a.cur||MAIN())+')',a.kind==='inv'&&+a.units>0?a.uprice||'':a.value||''));if(!(n>0))return;if(a.kind==='inv'&&+a.units>0)a.uprice=n;else a.value=n;asHistPush(a);a.mt=Date.now();save();render();return}
+  if(act==='del'){if((asked||GS().confirm)&&!confirm(T('asDelQ')))return;return undoable(()=>{S.assets=S.assets.filter(x=>x.id!==id)})}}
 function asHistPush(a){const v=Math.round(assetVal(a));a.hist=(a.hist||[]).filter(x=>x.d!==todayS());a.hist.push({d:todayS(),v});if(a.hist.length>60)a.hist=a.hist.slice(-60)}
 function assetSell(id){const a=S.assets.find(x=>x.id===id);const accs=S.accounts.filter(x=>!x.loanId);
   openModal(`<h2>${T('asSell')} · ${esc(a.name||'')}<button class="iconbtn" data-close>✕</button></h2>
@@ -158,8 +166,8 @@ function assetSell(id){const a=S.assets.find(x=>x.id===id);const accs=S.accounts
     save();closeModal();render()}}
 
 /* ---------- add / edit ---------- */
-function assetForm(id){const old=(S.assets||[]).find(x=>x.id===id);
-  const a=Object.assign({kind:'gold',name:'',qty:'',unit:'g',karat:21,pieces:'',form:0,cur:MAIN(),cost:'',costCur:MAIN(),buy:'',value:'',area:'',loc:'',ref:'',model:'',year:'',dep:'',units:'',uprice:'',rent:'',notes:'',excl:false},old?JSON.parse(JSON.stringify(old)):{});
+function assetForm(id,fund){const old=(S.assets||[]).find(x=>x.id===id);
+  const a=Object.assign({kind:'gold',name:'',qty:'',unit:'g',karat:21,pieces:'',form:0,cur:MAIN(),cost:'',costCur:MAIN(),buy:'',value:'',area:'',loc:'',ref:'',model:'',year:'',dep:'',units:'',uprice:'',rent:'',notes:'',excl:false,accId:''},old?JSON.parse(JSON.stringify(old)):{},fund?{name:fund.note||'',cost:fund.amount,costCur:fund.cur,cur:fund.cur,buy:fund.date,accId:fund.accountId}:{});
   const curs=[...new Set([MAIN(),'IQD','USD','EUR',...Object.keys(S.settings.rates||{})])];
   const cs=(id,v)=>`<select class="i" id="${id}">${curs.map(c=>`<option ${v===c?'selected':''}>${c}</option>`).join('')}</select>`;
   const F=(id,l,v,o)=>`<label class="f" data-k="${o&&o.k||''}"><span>${l}</span><input class="i" id="${id}" ${o&&o.t?`type="${o.t}"`:''} ${o&&o.num?'inputmode="decimal"':''} ${o&&o.money?'data-money':''} value="${esc(v??'')}" ${o&&o.ph?`placeholder="${esc(o.ph)}"`:''}></label>`;
@@ -178,6 +186,8 @@ function assetForm(id){const old=(S.assets||[]).find(x=>x.id===id);
    <div data-for="car">${F('asDp',T('asDep'),a.dep,{num:1,ph:T('asDepH')})}</div>
    <div class="grid2">${F('asC',T('asCost'),a.cost,{num:1,money:1})}<label class="f"><span>${T('asCur')}</span>${cs('asCc',a.costCur||a.cur)}</label></div>
    ${F('asB',T('asBuy'),a.buy,{t:'date'})}
+   <label class="f"><span>${T('asOwn')}</span><select class="i" id="asOw"><option value="">${T('asOwnNone')}</option>${S.accounts.filter(x=>!x.loanId).map(x=>`<option value="${x.id}" ${a.accId===x.id?'selected':''}>${esc(nm(x))}</option>`).join('')}</select></label>
+   ${fund?`<div class="banner">💸 ${T('asFund',fmt(fund.amount,fund.cur),esc(nm(acc(fund.accountId))))}</div>`:''}
    <div data-for="prop land inv other car">${F('asRn',T('asRent'),a.rent,{num:1,money:1})}</div>
    ${F('asL',T('asLoc'),a.loc)}${F('asR',T('asRef'),a.ref)}
    <label class="f"><span>${T('asNotes')}</span><textarea class="i" id="asNo" rows="2">${esc(a.notes)}</textarea></label>
@@ -186,7 +196,7 @@ function assetForm(id){const old=(S.assets||[]).find(x=>x.id===id);
   let kind=a.kind;const sh=()=>{$('modal').querySelectorAll('[data-for]').forEach(el=>el.style.display=el.dataset.for.split(' ').includes(kind)?'':'none')};sh();
   $('asK').querySelectorAll('[data-ak]').forEach(c=>c.onclick=()=>{kind=c.dataset.ak;$('asK').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));sh()});
   $('asSave').onclick=()=>{const n=x=>{const v=calc($(x).value);return v>0?v:''};const o=Object.assign({},old||{},{id:old?old.id:uid(),kind,name:$('asN').value.trim().slice(0,50),ts:old?old.ts:Date.now(),mt:Date.now(),
-      cost:n('asC'),costCur:$('asCc').value,buy:$('asB').value||'',loc:$('asL').value.trim().slice(0,80),ref:$('asR').value.trim().slice(0,60),notes:$('asNo').value.trim().slice(0,500),excl:$('asEx').checked});
+      cost:n('asC'),costCur:$('asCc').value,buy:$('asB').value||'',loc:$('asL').value.trim().slice(0,80),ref:$('asR').value.trim().slice(0,60),notes:$('asNo').value.trim().slice(0,500),excl:$('asEx').checked,accId:$('asOw').value||''});if(!o.accId)delete o.accId;
     ['qty','unit','karat','pieces','form','units','uprice','model','year','area','value','dep','rent'].forEach(k=>delete o[k]);
     if(kind==='gold'||kind==='silver'){o.qty=n('asW');o.unit=$('asU').value;if(!o.qty)return toast(T('invalidAmt'));if(kind==='gold'){o.karat=+$('asKt').value;o.form=+$('asFm').value;if(n('asPc'))o.pieces=n('asPc')}}
     else if(kind==='cash'){o.qty=n('asQ');o.cur=$('asQc').value;if(!o.qty)return toast(T('invalidAmt'));if(!ensureRate(o.cur))return}
@@ -195,7 +205,9 @@ function assetForm(id){const old=(S.assets||[]).find(x=>x.id===id);
       if(kind==='prop'||kind==='land')o.area=$('asAr').value.trim().slice(0,12);if(n('asRn'))o.rent=n('asRn');
       if(!o.value&&!o.cost&&!(o.units&&o.uprice))return toast(T('invalidAmt'));if(!ensureRate(o.cur))return}
     if(o.cost&&!ensureRate(o.costCur))return;
-    S.assets=S.assets||[];const i=S.assets.findIndex(x=>x.id===o.id);if(i>=0)S.assets[i]=o;else S.assets.push(o);asHistPush(o);save();closeModal();render();
+    S.assets=S.assets||[];const i=S.assets.findIndex(x=>x.id===o.id);if(i>=0)S.assets[i]=o;else S.assets.push(o);asHistPush(o);
+    if(fund){const tx=fund.tx;tx.assetId=o.id;delete tx.toAccountId;if(!tx.note)tx.note=T('asFundT',o.name||T(AKIND[kind][1]));o.fundTx=tx.id;const j=S.tx.findIndex(x=>x.id===tx.id);if(j>=0)S.tx[j]=tx;else S.tx.push(tx);U._flash=tx.id;haptic('success')}
+    save();closeModal();render();
     if(asNeedPrice(o))setTimeout(()=>rateForm(kind),350)}}
 
 /* ---------- wiring ---------- */
@@ -220,3 +232,19 @@ explain=function(kind){_explain.apply(this,arguments);if(kind!=='nw'&&kind!=='as
   m.querySelectorAll('[data-xasset]').forEach(r=>r.onclick=()=>{closeModal();U.tab='accounts';U.accSub='assets';render();setTimeout(()=>assetView(r.dataset.xasset),300)})};
 setTimeout(()=>{try{if(S)ratesUpdate(false)}catch(e){}},2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{if(S)ratesUpdate(false)}catch(e){}});
+/* ---------- transfer → buy an asset ---------- */
+const ASTR='__asset';
+const isAsTo=v=>v===ASTR||String(v||'').startsWith('as:');
+const asName=a=>a?(a.name||T((AKIND[a.kind]||AKIND.other)[1])):T('asDelGone');
+function asTrOpts(t){const a=t.assetId?(S.assets||[]).find(x=>x.id===t.assetId):null;
+  return `<optgroup label="💎 ${esc(T('asTrG'))}">${t.assetId?`<option value="as:${t.assetId}" ${t.toAccountId==='as:'+t.assetId?'selected':''}>💎 ${esc(asName(a))}</option>`:''}<option value="${ASTR}" ${t.toAccountId===ASTR?'selected':''}>${T('asBuyTr')}</option></optgroup>`}
+function trToName(t){if(t.assetId)return '💎 '+asName((S.assets||[]).find(x=>x.id===t.assetId));return nm(acc(t.toAccountId))}
+/* editing the money transfer keeps the asset's purchase cost in step */
+function asFundSync(o){const a=(S.assets||[]).find(x=>x.id===o.assetId);if(!a||a.fundTx!==o.id)return;a.cost=o.amount;a.costCur=o.cur;a.buy=o.date;if(!a.accId)a.accId=o.accountId;a.mt=Date.now()}
+/* an account's own page lists the assets that belong to it */
+function acctAssetsHTML(id){const l=assetsLive().filter(a=>a.accId===id);if(!l.length)return '';const tot=l.filter(a=>!a.excl).reduce((s,a)=>s+assetVal(a),0);
+  return `<div class="card" id="acAs"><h3><span>💎 ${T('asOwnT')}</span><span>${fmt(tot)}</span></h3><div class="list">${l.map(a=>{const K=AKIND[a.kind]||AKIND.other;return `<div class="li click" data-asset="${a.id}"><div class="ic" style="${chipBg(K[2])}">${K[0]}</div><div class="grow" style="min-width:0"><b>${esc(asName(a))}</b><div class="muted">${asSub(a)}</div></div><div style="text-align:end"><b>${asNeedPrice(a)?'—':fmt(assetVal(a))}</b><div>${glHTML(assetVal(a),assetCost(a))}</div></div></div>`}).join('')}</div></div>`}
+const _renderAccounts2=renderAccounts;
+renderAccounts=function(){const r=_renderAccounts2.apply(this,arguments);
+  if(U.acctView&&U.tab==='accounts'&&!$('acAs')){const h=acctAssetsHTML(U.acctView);if(h){const hero=$('main').querySelector('.hero');hero?hero.insertAdjacentHTML('afterend',h):$('main').insertAdjacentHTML('beforeend',h);$('acAs').querySelectorAll('[data-asset]').forEach(el=>el.onclick=()=>assetView(el.dataset.asset))}}
+  return r};

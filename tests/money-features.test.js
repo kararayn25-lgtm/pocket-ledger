@@ -69,6 +69,36 @@ ok(st.on&&st.h>=5&&st.svg>=28,'monthly report built for print '+JSON.stringify(s
 await p.pdf({path:D+'/monthly.pdf'}).catch(()=>{});ok(fs.existsSync(D+'/monthly.pdf')&&fs.statSync(D+'/monthly.pdf').size>20000,'PDF renders');
 await p.evaluate(()=>document.body.classList.remove('printrc'));
 await p.evaluate(()=>{U.tab='stats';U.statSub='report';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('mrPrint')),'report tab has the monthly PDF button');
+/* v5.5 · swipe an asset, owner account, transfer → buy an asset */
+await p.evaluate(()=>{closeModal();U.tab='accounts';U.accSub='assets';U.acctView=null;render()});await p.waitForTimeout(400);
+let bx=await p.evaluate(()=>{const r=document.querySelector('main .li[data-asset="h1"]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
+await p.mouse.move(bx.x,bx.y);await p.mouse.down();for(let i=1;i<=10;i++)await p.mouse.move(bx.x+i*12,bx.y);await p.mouse.up();await p.waitForTimeout(400);
+st=await p.evaluate(()=>[...document.querySelectorAll('.swact')].map(b=>b.dataset.swa));ok(st.includes('edit')&&st.includes('upd'),'swipe on an asset shows its actions '+JSON.stringify(st));
+await p.evaluate(()=>document.querySelector('.swact[data-swa="edit"]').click());await p.waitForTimeout(400);ok(await p.evaluate(()=>!!$('asOw')&&$('asN').value==='House'),'swipe › edit opens the asset with an owner field');
+const acc1=await p.evaluate(()=>S.accounts.filter(x=>!x.loanId)[1].id);await p.selectOption('#asOw',acc1);await p.evaluate(()=>$('asSave').click());await p.waitForTimeout(400);
+st=await p.evaluate(()=>({o:S.assets.find(a=>a.id==='h1').accId,row:/🏦/.test(document.querySelector('main .li[data-asset="h1"]').innerText)}));ok(st.o===acc1&&st.row,'asset belongs to an account '+JSON.stringify(st));
+await p.evaluate(id=>{U.acctView=id;render()},acc1);await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('acAs')&&/House/.test($('acAs').innerText)),"account page lists the assets it owns");
+await p.evaluate(()=>{U.acctView=null;render()});
+bx=await p.evaluate(()=>{const r=document.querySelector('main .li[data-asset="h1"]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
+await p.mouse.move(bx.x,bx.y);await p.mouse.down();for(let i=1;i<=10;i++)await p.mouse.move(bx.x-i*12,bx.y);await p.mouse.up();await p.waitForTimeout(400);
+st=await p.evaluate(()=>[...document.querySelectorAll('.swact')].map(b=>b.dataset.swa));ok(st.includes('del')&&st.includes('sell'),'swipe the other way: delete / sell '+JSON.stringify(st));
+await p.evaluate(()=>document.querySelector('.swact[data-swa="del"]').click());await p.waitForTimeout(400);ok(await p.evaluate(()=>!S.assets.find(a=>a.id==='h1')),'swipe › delete removes it (with undo)');
+await p.evaluate(()=>$('undoBtn')&&$('undoBtn').click());await p.waitForTimeout(400);ok(await p.evaluate(()=>!!S.assets.find(a=>a.id==='h1')),'undo brings it back');
+const from=await p.evaluate(()=>S.accounts[0].id);const b0=await p.evaluate(id=>balance(id),from);
+await p.evaluate(id=>txForm({type:'tr',accountId:id}),from);await p.waitForTimeout(400);
+ok(await p.evaluate(()=>!!document.querySelector('#tTo option[value="__asset"]')),'transfer “to” lists Buy a new asset');
+await p.fill('#tAmt','2000000');await p.fill('#tNote','ليرة ذهب');await p.selectOption('#tTo','__asset');await p.waitForTimeout(100);
+ok(await p.evaluate(()=>$('tToCurRow').style.display==='none'),'currency row hides for an asset');
+await p.evaluate(()=>$('tSave').click());await p.waitForTimeout(600);
+st=await p.evaluate(()=>({c:$('asC')&&$('asC').value,n:$('asN')&&$('asN').value,o:$('asOw')&&$('asOw').value}));ok(st.c==='2000000'&&st.n==='ليرة ذهب'&&st.o===from,'asset form opens prefilled from the transfer '+JSON.stringify(st));
+await p.fill('#asW','2.5');await p.evaluate(()=>$('asSave').click());await p.waitForTimeout(600);
+st=await p.evaluate(f=>{const a=S.assets.find(x=>x.name==='ليرة ذهب');const t=S.tx.find(x=>x.assetId===(a&&a.id));return {a:!!a,t:!!t,to:t&&t.toAccountId,type:t&&t.type,fund:a&&a.fundTx===t.id,acc:a&&a.accId===f,row:t&&trToName(t)}},from);
+const b1=await p.evaluate(id=>balance(id),from);
+ok(st.a&&st.t&&!st.to&&st.type==='tr'&&st.fund&&st.acc&&/💎/.test(st.row)&&Math.round(b0-b1)===2000000,'transfer bought the asset: money left the account '+JSON.stringify(st)+' Δ'+(b0-b1));
+await p.evaluate(()=>{const t=S.tx.find(x=>x.assetId);txForm(t)});await p.waitForTimeout(400);ok(await p.evaluate(()=>$('tTo').value.startsWith('as:')),'editing keeps the asset as the destination');
+await p.fill('#tAmt','2100000');await p.evaluate(()=>$('tSave').click());await p.waitForTimeout(400);ok(await p.evaluate(()=>S.assets.find(x=>x.name==='ليرة ذهب').cost===2100000),'editing the transfer updates the purchase cost');
+await p.evaluate(()=>{U.tab='tx';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>/💎/.test($('main').innerText)),'transactions list shows → 💎 asset');
+st=await p.evaluate(()=>{iosTick();return !!$('iosH')&&!!$('iosH').querySelector('input[switch]')});ok(st,'iPhone haptic switch is set up');
 /* sync keeps the new lists */
 ok(await p.evaluate(()=>SYNC_ARR.includes('assets')&&SYNC_ARR.includes('challenges')),'assets and challenges sync');
 ok(p.errs.length===0,'no errors '+JSON.stringify(p.errs.slice(0,3)));
