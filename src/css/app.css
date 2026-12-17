@@ -423,7 +423,7 @@ main[class*=anim-] .list>:nth-child(2){animation-delay:.04s}main[class*=anim-] .
 .tile:active{transform:scale(.93)}.tile:active i{transform:rotate(-10deg) scale(1.08)}
 .secback{display:inline-flex;vertical-align:middle;margin-inline-end:2px}
 /* gestures */
-main .txrow,main .li[data-acct],main h3[data-explain^="grp:"],main .card[data-loan]{touch-action:pan-y}
+main .txrow,main .li[data-acct],main h3[data-explain^="grp:"],main .card[data-loan],main .li[data-asset]{touch-action:pan-y}
 .pressing{transform:scale(.975);transition:transform .45s ease}
 .swwrap{position:relative;overflow:hidden}
 .swiping{background:var(--surface);position:relative;z-index:1;will-change:transform;border-top-color:transparent}
@@ -641,3 +641,4 @@ button:focus:not(:focus-visible),input:focus:not(:focus-visible){outline:none}
 .gdtab{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.gdtab th,.gdtab td{border:1px solid var(--border);padding:6px;text-align:start}.gdtab th{background:var(--surface-2)}
 mark.gdh{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
 .gdlink{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-weight:700;color:var(--text);cursor:pointer;text-align:start;border:1px solid var(--border)}
+.assort{padding:10px 12px 4px}.assort .assl{font-size:12px;font-weight:600;color:var(--muted);margin:2px 2px 5px}.assort .smchips{margin-bottom:8px}.assort .chip{white-space:nowrap;flex:none}.asgrp h3 small{font-weight:500}

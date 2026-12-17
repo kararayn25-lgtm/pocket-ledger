@@ -1,0 +1,43 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const D=process.argv[2],root=D+'/root';let F=0;const ok=(c,m)=>{if(!c)F++;console.log((c?'PASS ':'FAIL ')+m)};
+const srv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html':'text/javascript'});r.end(d)})}).listen(8803);
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8803/');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(800);
+/* made-up demo assets */
+await p.evaluate(()=>{S.settings.lang='en';const a1=S.accounts[0].id;S.accounts.push({id:'ac2',name:'Savings',type:'bank',cur:MAIN(),open:0});
+  S.assets=[{id:'x1',kind:'land',name:'Plot A',cost:50e6,value:80e6,buy:'2020-01-01',accId:a1,khUse:'unused',khSrc:'n'},
+   {id:'x2',kind:'car',name:'Car B',cost:30e6,value:20e6,buy:'2023-05-01',accId:'ac2',khUse:'used'},
+   {id:'x3',kind:'prop',name:'House C',cost:100e6,value:110e6,buy:'2018-03-01',khUse:'used'},
+   {id:'x4',kind:'inv',name:'Shares D',value:5e6,buy:'2024-02-01',accId:a1,khUse:'unused',khSrc:'k'},
+   {id:'x5',kind:'land',name:'Plot E',cost:10e6,value:40e6,buy:'2022-07-01',accId:'ac2',khUse:'unused',khSrc:'k'}];
+  U.tab='accounts';U.accSub='assets';save();render()});
+await p.waitForTimeout(300);
+const names=()=>p.evaluate(()=>[...document.querySelectorAll('.asgrp')].map(g=>[g.querySelector('h3 span').innerText.trim(),[...g.querySelectorAll('[data-asset]')].map(r=>r.dataset.asset).join(',')]));
+ok(await p.evaluate(()=>!!document.querySelector('.assort')&&document.querySelectorAll('[data-asgb]').length===6&&document.querySelectorAll('[data-assb]').length===6),'sort bar: 6 groupings, 6 sorts');
+let g=await names();ok(g.length===4&&g.find(x=>x[1]==='x1,x5'),'default: by type, land sorted by value high→low '+JSON.stringify(g));
+await p.click('[data-assb="gl"]');await p.waitForTimeout(200);g=await names();ok(g.find(x=>x[1]==='x1,x5'),'gain/loss: tie on +30M → by name '+JSON.stringify(g));
+await p.click('[data-asgb="none"]');await p.waitForTimeout(200);g=await names();ok(g.length===1&&g[0][1]==='x1,x5,x3,x2,x4','no grouping, by gain/loss ↓, no-cost last '+JSON.stringify(g));
+await p.click('[data-assb="gl"]');await p.waitForTimeout(200);g=await names();ok(g[0][1]==='x2,x3,x1,x5,x4','tap again → low→high, no-cost still last '+JSON.stringify(g));
+await p.click('[data-assb="glp"]');await p.waitForTimeout(200);g=await names();ok(g[0][1]==='x5,x1,x3,x2,x4','gain %: 300%, 60%, 10%, −33% '+JSON.stringify(g));
+await p.click('[data-assb="name"]');await p.waitForTimeout(200);g=await names();ok(g[0][1]==='x2,x3,x1,x5,x4','name A→Z '+JSON.stringify(g));
+await p.click('[data-assb="date"]');await p.waitForTimeout(200);g=await names();ok(g[0][1]==='x4,x2,x5,x1,x3','date newest first '+JSON.stringify(g));
+await p.click('[data-assb="cost"]');await p.waitForTimeout(200);g=await names();ok(g[0][1]==='x3,x1,x2,x5,x4','cost high→low '+JSON.stringify(g));
+await p.click('[data-asgb="acc"]');await p.waitForTimeout(200);g=await names();ok(g.length===3&&/Not linked/.test(g[2][0])&&g[1][1]==='x2,x5'&&/Savings/.test(g[1][0]),'by account, unlinked last '+JSON.stringify(g));
+await p.click('[data-asgb="gl"]');await p.waitForTimeout(200);g=await names();ok(g.length===3&&/Gain/.test(g[0][0])&&/Loss/.test(g[1][0])&&g[1][1]==='x2'&&g[2][1]==='x4','by gain / loss / no cost '+JSON.stringify(g));
+await p.click('[data-asgb="khst"]');await p.waitForTimeout(200);g=await names();ok(g.length>=3&&g.some(x=>x[1].split(',').sort().join()==='x2,x3'),'by khums status: used together '+JSON.stringify(g));
+await p.evaluate(()=>{S.khP=[{id:'me',me:1,name:'',heads:{}},{id:'w1',name:'Zainab'}];S.assets.find(a=>a.id==='x3').khOwner='w1';render()});
+await p.click('[data-asgb="owner"]');await p.waitForTimeout(200);g=await names();ok(g.length===2&&g.some(x=>/Zainab/.test(x[0])&&x[1]==='x3'),'by owner (family member) '+JSON.stringify(g));
+await p.click('#asDir');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>S.settings.asSort.g==='owner'&&S.settings.asSort.s==='cost'&&S.settings.asSort.d==='a'),'choice saved');
+await p.reload();await p.waitForTimeout(800);await p.evaluate(()=>{U.tab='accounts';U.accSub='assets';render()});await p.waitForTimeout(300);
+ok(await p.evaluate(()=>document.querySelector('[data-asgb="owner"]').classList.contains('on')&&document.querySelector('[data-assb="cost"]').classList.contains('on')),'choice kept after reload');
+await p.evaluate(()=>{S.settings.lang='ar';render()});await p.waitForTimeout(200);ok(await p.evaluate(()=>/الترتيب حسب/.test($('main').innerText)&&/التجميع حسب/.test($('main').innerText)),'Arabic labels');
+await p.click('[data-asset="x3"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>!!document.querySelector('.sheet,.modal,#sheet')),'tapping a row still opens the asset');
+ok(!errs.length,'no page errors '+errs.join('|'));
+/* touch swipe on an asset row (real touch events, phone emulation) */
+{const c2=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const q=await c2.newPage();await q.goto('http://localhost:8803/');await q.evaluate(()=>localStorage.clear());await q.reload();await q.waitForTimeout(800);
+ await q.evaluate(()=>{S.assets=[{id:'x1',kind:'land',name:'Plot',cost:5e6,value:8e6}];U.tab='accounts';U.accSub='assets';save();render()});await q.waitForTimeout(400);
+ const r=await q.evaluate(()=>{const e=document.querySelector('main .li[data-asset]');e.scrollIntoView({block:'center'});const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2,ta:getComputedStyle(e).touchAction}});
+ const s=await c2.newCDPSession(q);const T=(type,x)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:r.y}]});
+ await T('touchStart',r.x);for(let i=1;i<=12;i++){await T('touchMove',r.x-i*12);await q.waitForTimeout(16)}await T('touchEnd');await q.waitForTimeout(400);
+ ok(r.ta==='pan-y'&&await q.evaluate(()=>!!document.querySelector('.swact')),'finger swipe on an asset opens its actions ('+r.ta+')');await c2.close()}
+await b.close();srv.close();console.log(F?'FAILED '+F:'ALL PASS')})().catch(e=>{console.log('Error',e);process.exit(1)});
