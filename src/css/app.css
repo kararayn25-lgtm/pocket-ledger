@@ -281,10 +281,10 @@ table.sched td,table.sched th{padding:8px 7px;white-space:nowrap}table.sched th{
 .curbrk{font-size:10.5px;color:var(--text-2);margin-top:2px;line-height:1.35;font-weight:500}
 .mv{border:1px solid var(--border);background:var(--surface-2);border-radius:8px;width:32px;height:30px;cursor:pointer;font-size:13px;color:var(--text)}
 .mv:disabled{opacity:.3}
-[data-explain]{cursor:pointer;transition:transform .15s var(--ease),background .2s;-webkit-tap-highlight-color:transparent}
-[data-explain]:active{transform:scale(.97)}
+[data-explain],[data-asx]{cursor:pointer;transition:transform .15s var(--ease),background .2s;-webkit-tap-highlight-color:transparent}
+[data-explain]:active,[data-asx]:active{transform:scale(.97)}
 .hero [data-explain].lblx::after,.hero .lbl.xp::after{content:" ›";opacity:.7}
-.summary>div[data-explain]{border-radius:10px}.summary>div[data-explain]:active{background:var(--surface-2)}
+.summary>div[data-explain],.summary>div[data-asx]{border-radius:10px}.summary>div[data-explain]:active,.summary>div[data-asx]:active{background:var(--surface-2)}
 .faded{opacity:.42}
 .hero::before,.hero::after{pointer-events:none}.hero>div{position:relative;z-index:1}
 .xrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--border);cursor:pointer;animation:rise .35s var(--ease) both}

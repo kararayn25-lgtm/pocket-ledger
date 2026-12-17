@@ -99,6 +99,14 @@ await p.evaluate(()=>{const t=S.tx.find(x=>x.assetId);txForm(t)});await p.waitFo
 await p.fill('#tAmt','2100000');await p.evaluate(()=>$('tSave').click());await p.waitForTimeout(400);ok(await p.evaluate(()=>S.assets.find(x=>x.name==='ليرة ذهب').cost===2100000),'editing the transfer updates the purchase cost');
 await p.evaluate(()=>{U.tab='tx';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>/💎/.test($('main').innerText)),'transactions list shows → 💎 asset');
 st=await p.evaluate(()=>{iosTick();return !!$('iosH')&&!!$('iosH').querySelector('input[switch]')});ok(st,'iPhone haptic switch is set up');
+/* v5.6 · tap the asset totals for the exact breakdown */
+await p.evaluate(()=>{closeModal();U.tab='accounts';U.accSub='assets';U.acctView=null;render()});await p.waitForTimeout(300);
+for(const k of ['tot','cost','gl']){await p.evaluate(k=>document.querySelector('#summary [data-asx="'+k+'"]').click(),k);await p.waitForTimeout(350);
+  st=await p.evaluate(k=>{const m=$('modal');const big=m.querySelector('h2+div').textContent;const sum=document.querySelector('#summary [data-asx="'+k+'"] b').textContent;return {big,sum,rows:m.querySelectorAll('[data-xasset]').length,txt:m.innerText.slice(0,160)}},k);
+  ok(st.big===st.sum&&st.rows>=2,'breakdown '+k+' matches the summary '+JSON.stringify(st));await p.evaluate(()=>closeModal());await p.waitForTimeout(250)}
+st=await p.evaluate(()=>{asBreak('tot');const t=$('modal').innerText;closeModal();return t});ok(/×/.test(st)&&/%/.test(st),'value breakdown shows how gold is valued and shares');
+await p.evaluate(()=>{document.querySelector('.hero [data-asx="tot"]').click()});await p.waitForTimeout(300);ok(await p.evaluate(()=>/💎/.test($('modal').innerText)),'hero Assets box opens the breakdown');
+await p.evaluate(()=>{const r=$('modal').querySelector('[data-xasset]');r.click()});await p.waitForTimeout(500);ok(await p.evaluate(()=>!!$('avEdit')),'tapping an asset in the breakdown opens it');await p.evaluate(()=>closeModal());
 /* sync keeps the new lists */
 ok(await p.evaluate(()=>SYNC_ARR.includes('assets')&&SYNC_ARR.includes('challenges')),'assets and challenges sync');
 ok(p.errs.length===0,'no errors '+JSON.stringify(p.errs.slice(0,3)));

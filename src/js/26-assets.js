@@ -9,7 +9,7 @@ Object.assign(I18N.en,{acSubA:'Accounts',acSubS:'Assets',nwAll:'Total net worth'
   asTot:'Assets total',asCostT:'Total cost',asGL:'Gain / loss',asCount:'{0} assets',asRentY:'Income {0} / month',asDetails:'Details',asSaleInc:'Sale of {0}',
   rtT:'Prices & exchange rates',rtUsd:'US dollar',rtEur:'Euro',rtGold:'Gold 21k',rtSilver:'Silver',rtAuto:'Auto',rtMan:'Manual',rtUpd:'Update now',rtLast:'Updated {0}',rtNever:'Not updated yet',rtFail:'Could not update — check the internet. Your last prices are kept.',rtOk:'Prices updated',
   rtMode:'How to set it',rtAutoH:'Updates by itself (needs internet). Free sources give the global / official rate — the Baghdad exchange (البورصة) is often higher, so you can add the difference.',rtAdj:'Add / subtract %',rtVal:'Price',rtPer:'per',rtNet:'Turn on internet once, then prices update by themselves every few hours.',rtWhich:'Source: open.er-api.com (currencies), gold-api.com (gold, silver). Only the price is downloaded — nothing about you is sent.',
-  rtPerUsd:'IQD for 1 USD',rtPerEur:'IQD for 1 EUR',asOwn:'Belongs to (account)',asOwnNone:'— Not linked',asOwnT:'Assets of this account',asBuyTr:'💎 Buy a new asset…',asTrG:'Assets',asFund:'Paid {0} from {1}',asFundT:'Bought: {0}',asDelGone:'(deleted asset)'});
+  rtPerUsd:'IQD for 1 USD',rtPerEur:'IQD for 1 EUR',asOwn:'Belongs to (account)',asOwnNone:'— Not linked',asOwnT:'Assets of this account',asBuyTr:'💎 Buy a new asset…',asTrG:'Assets',asFund:'Paid {0} from {1}',asFundT:'Bought: {0}',asDelGone:'(deleted asset)',axTot:'How your assets add up',axCost:'What you paid',axGL:'Gain / loss, asset by asset',axShare:'{0} of the total',axNoCost:'No purchase cost entered — not counted in gain / loss',axExcl:'Left out of net worth',axHow:'How it’s valued',axEnt:'current value you entered',axSame:'= purchase cost (no current value entered)',axDep:'cost × (1 − {0}%) ^ {1} years',axRet:'{0} a year on average',axBest:'Best',axWorst:'Weakest',axTap:'Tap an asset for its details',axGains:'Gains',axLosses:'Losses',axNet:'Net',axMix:'By type'});
 Object.assign(I18N.ar,{acSubA:'الحسابات',acSubS:'الأصول',nwAll:'صافي الثروة الكلي',nwAcc:'الحسابات',nwAss:'الأصول',nwInc:'مع الأصول {0}',nwAdd:'+ إضافة أصل',nwNone:'أضف الذهب أو النقد في البيت أو البيت أو الأرض أو السيارة أو الاستثمار — كل أصل يُحسب ضمن ثروتك.',
   asGold:'ذهب',asSilver:'فضة',asCash:'نقد / عملة',asProp:'عقار',asLand:'أرض',asCar:'سيارة',asInv:'استثمار',asOther:'أخرى',
   asName:'الاسم',asKind:'النوع',asWeight:'الوزن',asUnit:'الوحدة',asKarat:'العيار',asPieces:'عدد القطع',asForm:'الشكل',asForms:['مصوغات','ليرة / عملة','سبيكة'],asAmt:'المبلغ',asCur:'العملة',
@@ -20,7 +20,7 @@ Object.assign(I18N.ar,{acSubA:'الحسابات',acSubS:'الأصول',nwAll:'ص
   asTot:'مجموع الأصول',asCostT:'مجموع الكلفة',asGL:'الربح / الخسارة',asCount:'{0} أصول',asRentY:'دخل {0} شهرياً',asDetails:'التفاصيل',asSaleInc:'بيع {0}',
   rtT:'الأسعار وأسعار الصرف',rtUsd:'الدولار',rtEur:'اليورو',rtGold:'ذهب عيار 21',rtSilver:'الفضة',rtAuto:'تلقائي',rtMan:'يدوي',rtUpd:'تحديث الآن',rtLast:'آخر تحديث {0}',rtNever:'لم يُحدَّث بعد',rtFail:'تعذّر التحديث — تأكد من الإنترنت. بقيت آخر أسعارك كما هي.',rtOk:'تم تحديث الأسعار',
   rtMode:'طريقة الإدخال',rtAutoH:'يتحدث وحده (يحتاج إنترنت). المصادر المجانية تعطي السعر العالمي / الرسمي — وسعر البورصة في بغداد غالباً أعلى، فيمكنك إضافة الفرق.',rtAdj:'إضافة / طرح %',rtVal:'السعر',rtPer:'لكل',rtNet:'شغّل الإنترنت مرة، وبعدها تتحدث الأسعار وحدها كل بضع ساعات.',rtWhich:'المصدر: open.er-api.com (العملات)، gold-api.com (الذهب والفضة). يُنزَّل السعر فقط — ولا يُرسل أي شيء عنك.',
-  rtPerUsd:'دينار مقابل 1 دولار',rtPerEur:'دينار مقابل 1 يورو',asOwn:'تابع لـ (الحساب)',asOwnNone:'— غير مرتبط',asOwnT:'أصول هذا الحساب',asBuyTr:'💎 شراء أصل جديد…',asTrG:'الأصول',asFund:'دُفع {0} من {1}',asFundT:'شراء: {0}',asDelGone:'(أصل محذوف)'});
+  rtPerUsd:'دينار مقابل 1 دولار',rtPerEur:'دينار مقابل 1 يورو',asOwn:'تابع لـ (الحساب)',asOwnNone:'— غير مرتبط',asOwnT:'أصول هذا الحساب',asBuyTr:'💎 شراء أصل جديد…',asTrG:'الأصول',asFund:'دُفع {0} من {1}',asFundT:'شراء: {0}',asDelGone:'(أصل محذوف)',axTot:'كيف يتكوّن مجموع أصولك',axCost:'ما دفعته',axGL:'الربح / الخسارة لكل أصل',axShare:'{0} من المجموع',axNoCost:'بلا سعر شراء — لا يدخل في حساب الربح / الخسارة',axExcl:'غير محسوب ضمن الثروة',axHow:'طريقة التقييم',axEnt:'القيمة الحالية التي أدخلتها',axSame:'= سعر الشراء (لا توجد قيمة حالية)',axDep:'الكلفة × (1 − {0}%) ^ {1} سنة',axRet:'{0} سنوياً بالمتوسط',axBest:'الأفضل',axWorst:'الأضعف',axTap:'اضغط على أي أصل لتفاصيله',axGains:'الأرباح',axLosses:'الخسائر',axNet:'الصافي',axMix:'حسب النوع'});
 
 const AKIND={gold:['🪙','asGold','#d4a017'],silver:['🥈','asSilver','#94a3b8'],cash:['💵','asCash','#16a34a'],prop:['🏠','asProp','#2563eb'],land:['🌍','asLand','#65a30d'],car:['🚗','asCar','#ea580c'],inv:['📈','asInv','#7c3aed'],other:['💎','asOther','#db2777']};
 const OZ=31.1035;
@@ -103,12 +103,12 @@ function rateForm(k){const c=Object.assign({on:false,adj:0},rtCfg(k));const meta
 
 /* ---------- the Assets sub-tab ---------- */
 function renderAssets(){const as=S.assets=S.assets||[];const live=assetsLive(),sold=as.filter(a=>a.sold);const an=accNet(),at=assetsTotal(),all=an+at;nwSnap(all);
-  const cost=live.filter(a=>!a.excl).reduce((s,a)=>s+assetCost(a),0),gl=live.filter(a=>!a.excl&&+a.cost>0).reduce((s,a)=>s+assetVal(a)-assetCost(a),0);
-  $('summary').style.display='grid';$('summary').innerHTML=`<div>${T('asTot')}<b>${fmt(at)}</b></div><div>${T('asCostT')}<b>${fmt(cost)}</b></div><div>${T('asGL')}<b class="${gl<0?'exp':'inc'}">${gl>=0?'+':''}${fmt(gl)}</b></div>`;
+  const cost=live.filter(a=>!a.excl).reduce((s,a)=>s+assetCost(a),0),gl=live.filter(a=>!a.excl&&+a.cost>0&&!asNeedPrice(a)).reduce((s,a)=>s+assetVal(a)-assetCost(a),0);
+  $('summary').style.display='grid';$('summary').innerHTML=`<div data-asx="tot">${T('asTot')}<b>${fmt(at)}</b></div><div data-asx="cost">${T('asCostT')}<b>${fmt(cost)}</b></div><div data-asx="gl">${T('asGL')}<b class="${gl<0?'exp':'inc'}">${gl>=0?'+':''}${fmt(gl)}</b></div>`;$('summary').querySelectorAll('[data-asx]').forEach(el=>el.onclick=()=>{haptic('light');asBreak(el.dataset.asx)});
   const byK={};live.forEach(a=>{(byK[a.kind]=byK[a.kind]||[]).push(a)});const kt=k=>byK[k].filter(a=>!a.excl).reduce((s,a)=>s+assetVal(a),0);
   const hist=Object.keys(S.nwHist||{}).sort().slice(-12).map(k=>S.nwHist[k]);
   let h=`<div class="hero"><div data-explain="nw"><div class="lbl"><span class="w">${T('nwAll')}</span></div><div class="big" data-count="${all}">${fmt(all)}</div></div>
-   <div class="two"><div><span class="lbl">${T('nwAcc')}</span><b>${fmt(an)}</b></div><div><span class="lbl">${T('nwAss')}</span><b>${fmt(at)}</b></div></div>${hist.length>1?`<div class="herosp">${spark(hist,300,40,'rgba(255,255,255,.9)')}</div>`:''}</div>`;
+   <div class="two"><div><span class="lbl">${T('nwAcc')}</span><b>${fmt(an)}</b></div><div data-asx="tot"><span class="lbl xp">${T('nwAss')}</span><b>${fmt(at)}</b></div></div>${hist.length>1?`<div class="herosp">${spark(hist,300,40,'rgba(255,255,255,.9)')}</div>`:''}</div>`;
   h+=`<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn" id="asNew">${T('nwAdd')}</button></div>`;
   if(at>0){h+=`<div class="card cpad"><div class="asdist">${Object.keys(AKIND).filter(k=>byK[k]&&kt(k)>0).map(k=>`<i style="width:${(kt(k)/at*100).toFixed(2)}%;background:${AKIND[k][2]}" title="${esc(T(AKIND[k][1]))}"></i>`).join('')}</div>
     <div class="aslegend">${Object.keys(AKIND).filter(k=>byK[k]&&kt(k)>0).map(k=>`<span><i style="background:${AKIND[k][2]}"></i>${T(AKIND[k][1])} ${(kt(k)/at*100).toFixed(0)}%</span>`).join('')}</div></div>`}
@@ -120,7 +120,7 @@ function renderAssets(){const as=S.assets=S.assets||[];const live=assetsLive(),s
   h+=ratesCardHTML();
   if(sold.length)h+=`<div class="card"><h3>${T('asSold')}</h3><div class="list">${sold.map(a=>`<div class="li click faded" data-asset="${a.id}"><div class="ic">${(AKIND[a.kind]||AKIND.other)[0]}</div><div class="grow"><b>${esc(a.name||T((AKIND[a.kind]||AKIND.other)[1]))}</b><div class="muted">${T('asSoldOn',fdate(a.sold.d),fmt(+a.sold.amt,a.sold.cur||MAIN()))}</div></div>${+a.cost>0?glHTML(conv(+a.sold.amt,a.sold.cur||MAIN()),assetCost(a)):''}</div>`).join('')}</div></div>`;
   $('main').innerHTML=h;
-  $('asNew').onclick=()=>assetForm();$('main').querySelectorAll('[data-asset]').forEach(r=>r.onclick=()=>assetView(r.dataset.asset));
+  $('asNew').onclick=()=>assetForm();$('main').querySelectorAll('[data-asx]').forEach(el=>el.onclick=e=>{e.stopPropagation();haptic('light');asBreak(el.dataset.asx)});$('main').querySelectorAll('[data-asset]').forEach(r=>r.onclick=()=>assetView(r.dataset.asset));
   $('main').querySelectorAll('[data-rt]').forEach(r=>r.onclick=()=>rateForm(r.dataset.rt));
   if($('rtNow'))$('rtNow').onclick=async e=>{e.stopPropagation();e.target.disabled=true;const ok=await ratesUpdate(true);toast(T(ok?'rtOk':'rtFail'))}}
 
@@ -248,3 +248,39 @@ const _renderAccounts2=renderAccounts;
 renderAccounts=function(){const r=_renderAccounts2.apply(this,arguments);
   if(U.acctView&&U.tab==='accounts'&&!$('acAs')){const h=acctAssetsHTML(U.acctView);if(h){const hero=$('main').querySelector('.hero');hero?hero.insertAdjacentHTML('afterend',h):$('main').insertAdjacentHTML('beforeend',h);$('acAs').querySelectorAll('[data-asset]').forEach(el=>el.onclick=()=>assetView(el.dataset.asset))}}
   return r};
+
+/* ---------- tap Assets total / Total cost / Gain-loss: the exact breakdown ---------- */
+function asHow(a){const u=L()==='ar'?{g:'غ',mq:'مثقال'}:{g:'g',mq:'mithqal'};const g=asGrams(a);const n=x=>(+x).toLocaleString(L()==='ar'?'ar-IQ':'en-US',{maximumFractionDigits:3});
+  if(asNeedPrice(a))return T('asNoPrice',T(a.kind==='gold'?'asGold':'asSilver'));
+  if(a.kind==='gold'){const pg=goldPG()*(+a.karat||21)/21;return `${a.unit==='mq'?`${n(a.qty)} ${u.mq} = `:''}${n(g)} ${u.g} × ${fmt(pg)} / ${u.g} (${a.karat||21}k)`}
+  if(a.kind==='silver')return `${a.unit==='mq'?`${n(a.qty)} ${u.mq} = `:''}${n(g)} ${u.g} × ${fmt(silverPG())} / ${u.g}`;
+  if(a.kind==='cash'){const c=a.cur||MAIN();return c===MAIN()?fmt(+a.qty||0,c):`${fmt(+a.qty||0,c)} × ${n(conv(1,c))}`}
+  if(a.kind==='inv'&&+a.units>0&&+a.uprice>0)return `${n(a.units)} × ${fmt(+a.uprice,a.cur||MAIN())}`;
+  if(+a.value>0)return T('axEnt')+(a.cur&&a.cur!==MAIN()?` · ${fmt(+a.value,a.cur)}`:'');
+  if(a.kind==='car'&&+a.dep>0)return T('axDep',+a.dep,asYears(a).toFixed(1));
+  return T('axSame')}
+function asBreak(kind){const live=assetsLive();const inc=live.filter(a=>!a.excl),exc=live.filter(a=>a.excl);const at=inc.reduce((s,a)=>s+assetVal(a),0);
+  const pc=x=>(x*100).toFixed(Math.abs(x)>=.1?0:1)+'%';const K=a=>AKIND[a.kind]||AKIND.other;
+  const row=(a,right,sub,bar,col)=>`<div class="xrow" data-xasset="${a.id}"><div class="ic" style="${chipBg(K(a)[2])}">${K(a)[0]}</div><div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(asName(a))}</b><b class="${col||''}" style="white-space:nowrap">${right}</b></div><div class="muted" style="font-size:12px">${sub}</div>${bar!=null?`<div class="bar"><i style="width:${Math.max(1,Math.min(100,bar*100)).toFixed(1)}%;background:${K(a)[2]};animation:none"></i></div>`:''}</div></div>`;
+  let title,big,body='';
+  if(kind==='tot'){title='💎 '+T('axTot');big=fmt(at);
+    const byK={};inc.forEach(a=>{(byK[a.kind]=byK[a.kind]||[]).push(a)});
+    const ks=Object.keys(AKIND).filter(k=>byK[k]);
+    if(ks.length>1&&at>0)body+=`<div class="asdist" style="margin:10px 0 4px">${ks.map(k=>{const v=byK[k].reduce((s,a)=>s+assetVal(a),0);return `<i style="width:${(v/at*100).toFixed(2)}%;background:${AKIND[k][2]}"></i>`}).join('')}</div>`;
+    for(const k of ks){const l=byK[k].sort((x,y)=>assetVal(y)-assetVal(x));const v=l.reduce((s,a)=>s+assetVal(a),0);
+      body+=`<div class="xgrp"><span>${AKIND[k][0]} ${T(AKIND[k][1])} · ${at>0?pc(v/at):''}</span><span>${fmt(v)}</span></div>`+l.map(a=>{const x=assetVal(a);return row(a,asNeedPrice(a)?'—':fmt(x),`${asHow(a)}${at>0&&x>0?' · '+T('axShare',pc(x/at)):''}`,at>0?x/at:0)}).join('')}}
+  else if(kind==='cost'){const l=inc.slice().sort((x,y)=>assetCost(y)-assetCost(x));const withC=l.filter(a=>+a.cost>0),noC=l.filter(a=>!(+a.cost>0));const ct=withC.reduce((s,a)=>s+assetCost(a),0);title='🧾 '+T('axCost');big=fmt(ct);
+    body+=withC.map(a=>{const c=assetCost(a);const cc=a.costCur||a.cur||MAIN();const ft=a.fundTx&&S.tx.find(x=>x.id===a.fundTx);
+      return row(a,fmt(c),[a.buy?`📅 ${fdate(a.buy)} · ${asHeld(a)}`:'',cc!==MAIN()?`${fmt(+a.cost,cc)} × ${(conv(1,cc)).toLocaleString()}`:'',ft?'🏦 '+esc(nm(acc(ft.accountId))):a.accId&&acc(a.accId)?'🏦 '+esc(nm(acc(a.accId))):'',ct>0?T('axShare',pc(c/ct)):''].filter(Boolean).join(' · '),ct>0?c/ct:0)}).join('');
+    if(noC.length)body+=`<div class="xgrp"><span>${T('axNoCost')}</span><span>${noC.length}</span></div>`+noC.map(a=>row(a,'—',asHow(a))).join('')}
+  else{const l=inc.filter(a=>+a.cost>0&&!asNeedPrice(a)).map(a=>{const v=assetVal(a),c=assetCost(a);const y=asYears(a);const d=v-c;const r=c>0?d/c:0;const ann=y>=1&&c>0&&v>0?Math.pow(v/c,1/y)-1:null;return {a,v,c,d,r,ann,y}}).sort((x,y)=>y.d-x.d);
+    const gT=l.filter(x=>x.d>0).reduce((s,x)=>s+x.d,0),lT=l.filter(x=>x.d<0).reduce((s,x)=>s+x.d,0),net=gT+lT,ct=l.reduce((s,x)=>s+x.c,0);title='📈 '+T('axGL');big=(net>=0?'+':'')+fmt(net);
+    body+=`<div class="grid2" style="margin:10px 0 2px"><div class="card cpad" style="margin:0"><div class="muted">${T('axGains')}</div><b class="inc">+${fmt(gT)}</b></div><div class="card cpad" style="margin:0"><div class="muted">${T('axLosses')}</div><b class="exp">${fmt(lT)}</b></div></div>`;
+    if(ct>0)body+=`<div class="muted" style="margin:6px 2px">${T('axNet')}: ${net>=0?'+':''}${(net/ct*100).toFixed(1)}% · ${T('asCostT')} ${fmt(ct)}</div>`;
+    const mx=Math.max(1,...l.map(x=>Math.abs(x.d)));
+    body+=l.map((x,i)=>row(x.a,`${x.d>=0?'+':''}${fmt(x.d)}`,`${fmt(x.c)} → ${fmt(x.v)} · ${x.d>=0?'▲':'▼'} ${Math.abs(x.r*100).toFixed(1)}%${x.a.buy?' · '+asHeld(x.a):''}${x.ann!=null?' · '+T('axRet',(x.ann*100).toFixed(1)+'%'):''}${l.length>1&&i===0&&x.d>0?' · 🏆 '+T('axBest'):''}`,Math.abs(x.d)/mx,x.d>=0?'inc':'exp')).join('');
+    const noC=inc.filter(a=>!(+a.cost>0)||asNeedPrice(a));if(noC.length)body+=`<div class="xgrp"><span>${T('axNoCost')}</span><span>${noC.length}</span></div>`+noC.map(a=>row(a,asNeedPrice(a)?'—':fmt(assetVal(a)),asHow(a))).join('')}
+  if(exc.length)body+=`<div class="xgrp"><span>🙈 ${T('axExcl')}</span><span>${fmt(exc.reduce((s,a)=>s+assetVal(a),0))}</span></div>`+exc.map(a=>row(a,fmt(assetVal(a)),asHow(a))).join('');
+  if(!live.length)body=`<div class="empty"><span class="big">💎</span>${T('nwNone')}</div>`;
+  openModal(`<h2>${title}<button class="iconbtn" data-close>✕</button></h2><div style="font-size:28px;font-weight:800" class="${kind==='gl'?(big.startsWith('+')?'inc':'exp'):''}">${big}</div>${live.length?`<div class="muted" style="font-size:12px">${T('axTap')}</div>`:''}<div id="axList">${body}</div>`);
+  $('modal').querySelectorAll('[data-xasset]').forEach(r=>r.onclick=()=>{closeModal();setTimeout(()=>assetView(r.dataset.xasset),220)})}
