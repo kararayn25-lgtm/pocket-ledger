@@ -35,6 +35,12 @@ await p.click('[data-asset="x3"]');await p.waitForTimeout(300);ok(await p.evalua
 /* v6.3 · bugs found by the linter */
 ok(await p.evaluate(()=>{S.settings.lang='ar';const a=T('stOver'),b=T('stOverSp','5');S.settings.lang='en';return a==='متأخر'&&/صرفت أكثر/.test(b)&&T('stOver')==='Overdue'}),'loan "overdue" label is no longer the over-spending sentence');
 ok(await p.evaluate(()=>{const s=spark([1,3,2]);return /width="110"/.test(s)&&!/NaN/.test(s)&&!/NaN/.test(nwSpark([1,2],300,40))}),'price sparkline and net-worth sparkline each draw correctly');
+/* v6.4 · extension points: a broken hook is reported but the screen still draws */
+{const r=await p.evaluate(()=>{hook('accounts:after',()=>{throw new Error('test-hook')});U.tab='accounts';U.accSub='accounts';U.acctView=null;render();const ok1=!!$('main').querySelector('.hero');HOOKS['accounts:after'].pop();
+  const subs=[...document.querySelectorAll('[data-asub]')].map(b=>b.dataset.asub).join();U.tab='budget';U.budSub='budget';render();const bs=[...document.querySelectorAll('[data-bsub]')].map(b=>b.dataset.bsub).join();return {ok1,subs,bs,sb:SUBS.budget.join()}});
+ await p.waitForTimeout(100);const he=errs.findIndex(e=>/test-hook/.test(e));if(he>=0)errs.splice(he,1);
+ ok(r.ok1&&he>=0,'a failing hook is reported, the Accounts screen still draws');
+ ok(r.subs==='accounts,assets,khums'&&r.bs==='budget,env,bills,goals'&&r.sb===r.bs,'sub-tabs come from the registry, in order '+JSON.stringify(r));}
 ok(!errs.length,'no page errors '+errs.join('|'));
 /* v6.2 · search & filter */
 await p.evaluate(()=>closeModal());await p.waitForTimeout(400);

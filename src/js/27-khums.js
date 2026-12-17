@@ -720,7 +720,7 @@ function khBindSetup(p) {
     const g = $('ksG').value;
     if (g) {
       const h = toH(g);
-      $('ksH').textContent = '≈ ' + hStr(h) + ' · ' + T('khIn', dDays(t, g));
+      $('ksH').textContent = '≈ ' + hStr(h) + ' · ' + (dDays(t, g) === 0 ? T('tdToday') : T('khIn', dDays(t, g)));
     }
   };
   upd();
@@ -1156,58 +1156,33 @@ function khReport(p, r) {
 }
 
 /* ---------- reminders: a month, a week and the day itself ---------- */
-const _buildReminders = buildReminders;
-buildReminders = function () {
-  const out = _buildReminders.apply(this, arguments);
-  const rs = S.settings.remind || {};
-  if (rs.on === false) return out;
-  const t = todayS();
-  const end = ymd(new Date(parseD(t).getTime() + 45 * 864e5));
-  try {
-    for (const p of khPs()) {
-      const cur = khCur(p);
-      if (!cur || cur.over) continue;
-      const who = p.me ? '' : ' · ' + khPN(p);
-      for (const k of [30, 7, 0]) {
-        const d = jdS(sJd(cur.d) - k);
-        if (d < t || d > end) continue;
-        out.push({
-          id: 'K' + p.id + '_' + cur.hy + '_' + k,
-          date: d,
-          title: '🕌 ' + T('khRem'),
-          text: (k ? T('khRemIn', k) : T('khRemD')) + who
-        });
-      }
+addSubView('accounts', {id: 'khums', label: 'acSubK', render: accTitled(() => renderKhums())});
+hook('reminders', (out, t, end) => {
+  for (const p of khPs()) {
+    const cur = khCur(p);
+    if (!cur || cur.over) continue;
+    const who = p.me ? '' : ' · ' + khPN(p);
+    for (const k of [30, 7, 0]) {
+      const d = jdS(sJd(cur.d) - k);
+      if (d < t || d > end) continue;
+      out.push({
+        id: 'K' + p.id + '_' + cur.hy + '_' + k,
+        date: d,
+        title: '🕌 ' + T('khRem'),
+        text: (k ? T('khRemIn', k) : T('khRemD')) + who
+      });
     }
-  } catch (e) {}
-  return out.sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 64);
-};
+  }
+});
 
 /* ---------- owner on accounts and assets ---------- */
-const _acctForm = acctForm;
-acctForm = function (a) {
-  const r = _acctForm.apply(this, arguments);
-  const x = a || {};
-  const h = $('aHidden');
-  if (h && !$('aKhO')) {
-    h.closest('label').insertAdjacentHTML('beforebegin', khOwnerSel(x));
-    const sv = $('aSave'),
-      old = sv.onclick;
-    sv.onclick = () => {
-      const v = $('aKhO').value;
-      const n0 = S.accounts.length;
-      old && old();
-      const t = a && a.id && acc(a.id) ? acc(a.id) : S.accounts.length > n0 ? S.accounts[S.accounts.length - 1] : null;
-      if (t) {
-        if (v === 'me') delete t.khOwner;
-        else t.khOwner = v;
-        save();
-        if (U.tab === 'accounts') render();
-      }
-    };
-  }
-  return r;
-};
+hook('acctForm:fields', a => khOwnerSel(a));
+hook('acctForm:save', a => {
+  const v = $('aKhO') && $('aKhO').value;
+  if (!v) return;
+  if (v === 'me') delete a.khOwner;
+  else a.khOwner = v;
+});
 
 /* set the two answers; a new "bought with" answer starts the asset's khums history again */
 function khSet(a, o) {

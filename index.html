@@ -23,16 +23,17 @@ document.documentElement.classList.add('plf')}catch(e){}})()</script><!--/@fonts
   --surface-2: #eef1f6;
   --border: #e1e6ee;
   --text: #191919;
-  --text-2: #666666;
-  --accent: #257de0;
+  --text-2: #5e5e5e;
+  --accent: #206bc1;
   --accent2: #1757ac;
   --accent-ink: #ffffff;
+  --accent-solid: var(--accent);
   --inc: #1757ac;
   --exp: #c4302f;
   --tr: #666666;
   --good: #0aac23;
   --warn: #fbb315;
-  --crit: #dc3c3d;
+  --crit: #c83334;
   --good-ink: #006c10;
   --s1: #257de0;
   --s2: #f47230;
@@ -63,6 +64,8 @@ document.documentElement.classList.add('plf')}catch(e){}})()</script><!--/@fonts
     --exp: #eb6263;
     --tr: #9c9c9c;
     --good-ink: #4fd067;
+    --crit: #f06a6b;
+    --crit: #f06a6b;
     --s1: #338ced;
     --s2: #e76624;
     --s3: #00a888;
@@ -87,6 +90,7 @@ document.documentElement.classList.add('plf')}catch(e){}})()</script><!--/@fonts
   --exp: #eb6263;
   --tr: #9c9c9c;
   --good-ink: #4fd067;
+  --crit: #f06a6b;
   --s1: #338ced;
   --s2: #e76624;
   --s3: #00a888;
@@ -200,8 +204,8 @@ header {
 .iconbtn {
   background: none;
   border: none;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   cursor: pointer;
   font-size: 17px;
@@ -436,7 +440,7 @@ html[data-motion='off'] .lic * {
 .dndg small,
 .dndr small {
   display: block;
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
@@ -575,7 +579,7 @@ tr.dnrow td {
   bottom: 0;
   height: 3px;
   border-radius: 3px 3px 0 0;
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   left: 0;
   width: 0;
   transition:
@@ -942,7 +946,7 @@ svg .gb {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   color: #fff;
   font-size: 13px;
   font-weight: 800;
@@ -1011,7 +1015,7 @@ svg .gb {
   cursor: pointer;
 }
 .vlang button.on {
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   color: #fff;
 }
 .vmic {
@@ -1048,10 +1052,10 @@ svg .gb {
   transform: scale(calc(var(--lv, 1) * 1.25));
 }
 .vov.idle .vmic {
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
 }
 .vov.idle .vmic i {
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   animation: none;
 }
 .vov.wait .vmic i {
@@ -1183,7 +1187,7 @@ svg .gb {
 }
 .smchips .chip b {
   margin-inline-start: 5px;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 7px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--text) 10%, transparent);
@@ -1192,7 +1196,7 @@ svg .gb {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.2px;
-  color: var(--c);
+  color: color-mix(in srgb, var(--c), var(--text) 45%);
   padding: 12px 14px 4px;
   display: flex;
   align-items: center;
@@ -1227,8 +1231,8 @@ svg .gb {
 }
 .slchk {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 2.2px solid var(--c);
   background: transparent;
@@ -1281,7 +1285,7 @@ svg .gb {
   white-space: nowrap;
 }
 .slq {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 99px;
@@ -1310,11 +1314,11 @@ svg .gb {
 }
 .slpill {
   display: inline-block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   padding: 3px 9px;
   border-radius: 99px;
-  color: var(--c);
+  color: color-mix(in srgb, var(--c), var(--text) 45%);
   background: color-mix(in srgb, var(--c) 14%, transparent);
   white-space: nowrap;
 }
@@ -1368,7 +1372,7 @@ svg .gb {
 }
 .sltl text {
   fill: var(--text-2);
-  font-size: 10px;
+  font-size: 11.5px;
 }
 .slacts {
   display: flex;
@@ -1409,7 +1413,7 @@ svg .gb {
   background: var(--s6);
 }
 .smrh small {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-2);
 }
 .smrh .on small {
@@ -1418,7 +1422,7 @@ svg .gb {
 }
 .smrh em {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-2);
 }
 @keyframes pop {
@@ -1617,7 +1621,7 @@ svg .rg {
   background: var(--surface);
   min-height: 64px;
   padding: 4px;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
   overflow: hidden;
   transition: background 0.15s;
@@ -1632,7 +1636,7 @@ svg .rg {
   color: var(--text-2);
   cursor: default;
   padding: 6px 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .cal .n {
   font-weight: 700;
@@ -1642,7 +1646,7 @@ svg .rg {
   opacity: 0.35;
 }
 .cal .today .n {
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   color: var(--accent-ink);
   border-radius: 6px;
   padding: 0 5px;
@@ -1697,7 +1701,7 @@ nav.tabs button {
   padding: 6px 0 7px;
   cursor: pointer;
   color: var(--text-2);
-  font-size: 10.5px;
+  font-size: 11.5px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1755,7 +1759,7 @@ nav.tabs button .e {
   transform: scale(0.88) rotate(90deg);
 }
 .btn {
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   color: #fff;
   border: none;
   padding: 10px 16px;
@@ -1782,10 +1786,11 @@ nav.tabs button .e {
   color: var(--text);
 }
 .btn.danger {
-  background: var(--crit);
+  background: #c83334;
 }
 .btn.sm {
-  padding: 6px 11px;
+  padding: 8px 12px;
+  min-height: 38px;
   font-size: 13px;
   border-radius: 10px;
 }
@@ -1986,7 +1991,11 @@ textarea.i:focus {
 .chip {
   border: 1.5px solid var(--border);
   background: var(--surface-2);
-  padding: 6px 11px;
+  padding: 8px 13px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   border-radius: 999px;
   cursor: pointer;
   font-size: 13px;
@@ -1997,7 +2006,7 @@ textarea.i:focus {
   transform: scale(0.95);
 }
 .chip.on {
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   color: #fff;
   border-color: var(--accent);
 }
@@ -2119,7 +2128,7 @@ table.sched th {
   transition: background 0.15s;
 }
 .dots i.f {
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
 }
 .dots.shake {
   animation: shake 0.35s;
@@ -2176,7 +2185,7 @@ table.sched th {
   font-size: 16px;
 }
 .curbrk {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-2);
   margin-top: 2px;
   line-height: 1.35;
@@ -2304,7 +2313,7 @@ table.sched th {
   color: var(--crit);
 }
 .up-good {
-  color: var(--good);
+  color: var(--good-ink);
 }
 .goal {
   display: flex;
@@ -2463,7 +2472,7 @@ table.sched th {
   gap: 6px;
   flex-wrap: wrap;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .rcvleg span {
   padding: 1px 7px;
@@ -2701,7 +2710,7 @@ table.sched th {
 }
 .tag {
   display: inline-block;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 7px;
   border-radius: 10px;
   background: var(--accent-soft, rgba(37, 99, 235, 0.12));
@@ -2746,7 +2755,7 @@ table.sched th {
   margin-bottom: 12px;
 }
 .badge {
-  font-size: 11px;
+  font-size: 12px;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--surface-2);
@@ -2759,7 +2768,7 @@ table.sched th {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
@@ -2812,7 +2821,7 @@ table.sched th {
 }
 .stats span {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-2);
 }
 .stats b {
@@ -2878,7 +2887,7 @@ svg {
   width: 22px;
   height: 22px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 22px;
   padding: 0;
 }
@@ -2944,7 +2953,7 @@ svg {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 .tg input:checked + span {
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
 }
 .tg input:checked + span::before {
   transform: translateX(20px);
@@ -3026,7 +3035,7 @@ nav.tabs .pill {
   flex-direction: column;
   align-items: center;
   gap: 0;
-  font-size: 11px;
+  font-size: 12px;
   z-index: 1;
   min-width: 54px;
   transition: color 0.2s;
@@ -3146,7 +3155,7 @@ main[class*='anim-'] .list > :nth-child(n + 4) {
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--text-2);
   cursor: pointer;
@@ -3303,7 +3312,7 @@ main .li[data-asset] {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   cursor: pointer;
   transition: flex-grow 0.22s var(--ease);
@@ -3330,7 +3339,7 @@ main .li[data-asset] {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   color: #fff;
   display: grid;
   place-items: center;
@@ -3354,7 +3363,7 @@ main .li[data-asset] {
 }
 [data-sel='acc'] main .li.picked::before {
   content: '✓';
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   border-color: var(--accent);
   animation: chipPop 0.25s var(--spring);
 }
@@ -3394,7 +3403,7 @@ main .li[data-asset] {
   display: block;
   font-weight: 600;
   color: var(--text-2);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .selbar .sb {
   border: none;
@@ -3429,7 +3438,7 @@ main .li[data-asset] {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
@@ -3505,8 +3514,8 @@ main .li[data-asset] {
     font-size: 13px;
   }
   .hrow .iconbtn {
-    width: 30px;
-    height: 30px;
+    width: 38px;
+    height: 38px;
   }
   .hrow h1 {
     font-size: 16px;
@@ -3518,7 +3527,7 @@ main .li[data-asset] {
     font-size: 16px;
   }
   .qab {
-    font-size: 10.5px;
+    font-size: 11.5px;
   }
   .gline {
     grid-template-columns: 66px minmax(0, 1fr) minmax(0, 1fr);
@@ -3658,7 +3667,7 @@ main .li[data-asset] {
   gap: 1px;
 }
 .seg button small {
-  font-size: 11px;
+  font-size: 12px;
 }
 [data-tlbl='none'] .hero .lbl {
   font-size: 17px;
@@ -3744,7 +3753,7 @@ main .li[data-asset] {
   height: 8px;
 }
 .scanprog .bar i {
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   transition: width 0.3s;
 }
 .scanres {
@@ -3781,7 +3790,7 @@ main .li[data-asset] {
   display: none;
 }
 .sugb {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 99px;
@@ -3835,7 +3844,7 @@ main .li[data-asset] {
 }
 .itm {
   grid-column: 2/-1;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-2);
   margin-top: -2px;
   display: flex;
@@ -3932,7 +3941,7 @@ main .li[data-asset] {
   margin: 0;
 }
 .itf small {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-2);
   padding-inline-start: 4px;
   white-space: nowrap;
@@ -3984,7 +3993,7 @@ main .li[data-asset] {
 }
 .itr .itm {
   margin-top: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .itm .new {
   color: var(--accent);
@@ -4040,7 +4049,7 @@ main .li[data-asset] {
   text-align: start;
 }
 .achd {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-2);
   padding: 6px 10px 2px;
   font-weight: 600;
@@ -4076,7 +4085,7 @@ main .li[data-asset] {
 }
 .acm {
   flex: none;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-2);
 }
 .scanweak {
@@ -4136,7 +4145,7 @@ table.heat {
   width: 100%;
   border-collapse: separate;
   border-spacing: 3px;
-  font-size: 11px;
+  font-size: 12px;
   table-layout: fixed;
 }
 table.heat th {
@@ -4154,7 +4163,7 @@ table.heat td {
   color: var(--text);
   background: color-mix(in srgb, var(--exp) var(--h), var(--surface-2));
   font-weight: 600;
-  font-size: 10px;
+  font-size: 11.5px;
 }
 .daybars {
   display: flex;
@@ -4170,7 +4179,7 @@ table.heat td {
   align-items: center;
   justify-content: flex-end;
   height: 100%;
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-2);
 }
 .daybars i {
@@ -4202,7 +4211,7 @@ table.heat td {
   font-size: 16px;
 }
 .wicmp small {
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .banner.infl {
   background: linear-gradient(
@@ -4219,7 +4228,7 @@ table.heat td {
   flex: none;
 }
 .ptag {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 99px;
@@ -4258,7 +4267,7 @@ table.heat td {
 .scanres small {
   display: block;
   opacity: 0.7;
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 4px;
   word-break: break-word;
 }
@@ -4268,7 +4277,7 @@ table.heat td {
 }
 .ocrtxt {
   white-space: pre-wrap;
-  font-size: 11.5px;
+  font-size: 12px;
   max-height: 180px;
   overflow: auto;
   background: var(--surface);
@@ -4425,7 +4434,7 @@ input:focus:not(:focus-visible) {
 }
 .onbdots i.on {
   width: 22px;
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
 }
 @keyframes fadein {
   from {
@@ -4522,7 +4531,7 @@ input:focus:not(:focus-visible) {
 .nwbar i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   border-radius: 8px;
 }
 .nwsp {
@@ -4589,7 +4598,7 @@ input:focus:not(:focus-visible) {
   text-align: center;
 }
 .blwd {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   padding: 2px 0;
 }
@@ -4606,7 +4615,7 @@ input:focus:not(:focus-visible) {
 }
 .blc i {
   font-style: normal;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 .blc.paid {
@@ -4630,13 +4639,13 @@ input:focus:not(:focus-visible) {
   outline: 2px solid var(--text);
 }
 .blst {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 8px;
 }
 .blst.paid {
-  color: var(--good);
+  color: var(--good-ink);
 }
 .blst.due {
   color: var(--accent);
@@ -4663,11 +4672,11 @@ input:focus:not(:focus-visible) {
   font-size: 24px;
 }
 .stk span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .stk em {
-  font-size: 10px;
+  font-size: 11.5px;
   font-style: normal;
   color: var(--accent);
 }
@@ -4689,7 +4698,7 @@ input:focus:not(:focus-visible) {
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--text);
-  font-size: 10px;
+  font-size: 11.5px;
   padding: 0;
   cursor: pointer;
   font-family: inherit;
@@ -4831,13 +4840,13 @@ input:focus:not(:focus-visible) {
   height: 40px;
 }
 .asgl {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 8px;
 }
 .asgl.up {
-  color: var(--good);
+  color: var(--good-ink);
   background: color-mix(in srgb, var(--good) 14%, transparent);
 }
 .asgl.dn {
@@ -4872,7 +4881,7 @@ input:focus:not(:focus-visible) {
   vertical-align: middle;
 }
 .rtb {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 8px;
   border-radius: 8px;
@@ -4881,7 +4890,7 @@ input:focus:not(:focus-visible) {
 }
 .rtb.on {
   background: color-mix(in srgb, var(--good) 16%, transparent);
-  color: var(--good);
+  color: var(--good-ink);
 }
 .astab td {
   padding: 7px 4px;
@@ -4927,7 +4936,7 @@ input:focus:not(:focus-visible) {
 .khbar i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   border-radius: 6px;
   transition: width 0.6s var(--ease);
 }
@@ -5004,7 +5013,7 @@ input:focus:not(:focus-visible) {
   border-radius: 999px;
   padding: 3px 9px;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   cursor: pointer;
   transition: all 0.2s var(--ease);
 }
@@ -5027,7 +5036,7 @@ input:focus:not(:focus-visible) {
 }
 .khres .big2 {
   font-size: 22px;
-  color: var(--good);
+  color: var(--good-ink);
 }
 .khyr {
   padding: 10px 0;
@@ -5244,12 +5253,12 @@ mark.gdh {
   color: var(--accent);
 }
 .asfbtn b {
-  font-size: 11px;
+  font-size: 12px;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
   border-radius: 99px;
-  background: var(--accent);
+  background: var(--accent-solid, var(--accent));
   color: #fff;
   display: inline-grid;
   place-items: center;
@@ -5283,7 +5292,7 @@ mark.gdh {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   min-width: 0;
@@ -5312,6 +5321,174 @@ mark.gdh {
 }
 .asfcnt[hidden] {
   display: none;
+}
+
+/* v6.4 audit: touch targets of at least 35 px on screen (after the app zoom), steadier header */
+select.i.sm,
+input.i.sm,
+.seg button,
+.mnav .iconbtn {
+  min-height: 38px;
+}
+.mnav .iconbtn {
+  width: 36px;
+}
+
+/* text always fits its button: small buttons never wrap, sub-tabs keep their natural width and scroll */
+.btn.sm,
+.chip,
+#closeSearch {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.subtabs button {
+  flex: 1 0 auto;
+  min-width: max-content;
+}
+.seg button {
+  padding-inline: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.seg button .w {
+  white-space: nowrap;
+}
+/* two segment bars side by side: each keeps its words whole; on a narrow screen the second moves down */
+.row > .seg.grow {
+  min-width: max-content;
+}
+.row > .seg.grow > button {
+  flex: 1 0 auto;
+}
+.gline select,
+.gkind select {
+  min-height: 38px;
+}
+.khrules,
+#khRulesLink,
+[data-gdopen] {
+  min-height: 42px;
+}
+/* header: the title gets the room; icons keep a full-height tap area */
+.hrow {
+  gap: 2px;
+}
+.hrow > .iconbtn {
+  width: 36px;
+}
+.mnav .iconbtn {
+  width: 32px;
+}
+.mnav span {
+  min-width: 0;
+  padding: 0 2px;
+}
+.btn.danger {
+  color: #fff;
+}
+.btn.ghost.danger {
+  background: color-mix(in srgb, var(--crit) 12%, var(--surface));
+  color: var(--crit);
+}
+
+/* ---------- card with cash in hand (29-card.js) ---------- */
+.cdset {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+}
+.cdon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  cursor: pointer;
+}
+.cdrow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.cdchk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.cdchk input,
+.cdon input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--accent-solid, var(--accent));
+}
+.cdin {
+  padding: 12px;
+}
+.cdks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cdk {
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  padding: 10px;
+  min-width: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.cdk .l {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cdk .v {
+  display: block;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cdk.c {
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.cdbtns {
+  margin-top: 10px;
+  gap: 6px;
+}
+.cdbtns .btn {
+  flex: 1 1 auto;
+}
+.cdli {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.cdbig {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 4px 0;
+}
+.cdit .iconbtn {
+  margin-inline-start: 6px;
 }
 </style>
 </head>
@@ -7474,7 +7651,7 @@ function migrate() {
     })
   );
 }
-const APPV = '6.3';
+const APPV = '6.4';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS = {
@@ -7728,6 +7905,7 @@ function buildReminders() {
   warrReminders((id, date, label) => {
     if (date >= today && date <= end) out.push({id, date, title: T('nWarrT'), text: label});
   });
+  runHooks('reminders', out, today, end);
   return out.sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 64);
 }
 function nativeSync() {
@@ -8251,12 +8429,58 @@ try {
   const a = sc ? String(sc).split(',') : [];
   if (a.length === 4 && a.every(x => /^#[0-9a-f]{6}$/i.test(x))) ACCENTS = {you: a, ...ACCENTS};
 } catch (e) {}
+/* readable colours: an accent is darkened until text in it, and white text on it, reach WCAG AA (4.5:1).
+   Light mode: --accent is used for both. Dark mode: --accent stays bright for text on the dark background,
+   and --accent-solid is a deeper shade for filled buttons and chips with white text. */
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const relLum = c => {
+  const f = x => ((x /= 255) <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+  const [r, g, b] = c.map(f);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const x = relLum(hexRGB(a)),
+    y = relLum(hexRGB(b));
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+function readableShade(hex, against) {
+  let c = hex;
+  for (let k = 1; k > 0.4 && against.some(b => contrast(c, b) < 4.6); k -= 0.01)
+    c =
+      '#' +
+      hexRGB(hex)
+        .map(v =>
+          Math.round(v * k)
+            .toString(16)
+            .padStart(2, '0')
+        )
+        .join('');
+  return c;
+}
+/* dark mode: lighten towards white until text in the accent reads on the dark surfaces */
+function brightShade(hex, against) {
+  let c = hex;
+  for (let k = 0; k < 0.6 && against.some(b => contrast(c, b) < 4.6); k += 0.02)
+    c =
+      '#' +
+      hexRGB(hex)
+        .map(v =>
+          Math.round(v + (255 - v) * k)
+            .toString(16)
+            .padStart(2, '0')
+        )
+        .join('');
+  return c;
+}
 (function () {
   let css = '';
-  for (const [k, [l1, l2, d1, d2]] of Object.entries(ACCENTS)) {
-    css += `:root[data-accent="${k}"]{--accent:${l1};--accent2:${l2}}`;
-    css += `@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"]))[data-accent="${k}"]{--accent:${d1};--accent2:${d2}}}`;
-    css += `:root[data-theme="dark"][data-accent="${k}"]{--accent:${d1};--accent2:${d2}}`;
+  for (let [k, [l1, l2, d1, d2]] of Object.entries(ACCENTS)) {
+    const lt = readableShade(l1, ['#ffffff', '#eef1f6']),
+      ds = readableShade(d1, ['#ffffff']);
+    d1 = brightShade(d1, ['#191919', '#242527', '#2f3134']);
+    css += `:root[data-accent="${k}"]{--accent:${lt};--accent2:${l2};--accent-solid:${lt}}`;
+    css += `@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"]))[data-accent="${k}"]{--accent:${d1};--accent2:${d2};--accent-solid:${ds}}}`;
+    css += `:root[data-theme="dark"][data-accent="${k}"]{--accent:${d1};--accent2:${d2};--accent-solid:${ds}}`;
   }
   const st = document.createElement('style');
   st.textContent = css;
@@ -8550,6 +8774,7 @@ function render() {
     !(U.tab === 'stats' && U.statSub !== 'cats') &&
     !(U.tab === 'budget' && U.budSub === 'goals');
   $('mnav').style.visibility = showNav ? 'visible' : 'hidden';
+  $('mnav').style.display = showNav ? '' : 'none'; /* hidden nav gives its room to the title */
   $('period').textContent = isYearly() ? U.y : MS(U.m) + ' ' + U.y;
   $('fab').style.display =
     U.tab === 'tx' || (U.tab === 'accounts' && !U.acctView) || (U.tab === 'loans' && !U.loanView) ? 'block' : 'none';
@@ -8578,7 +8803,8 @@ function render() {
     .querySelectorAll('button')
     .forEach(b => {
       if (b.querySelector('.si')) return;
-      const k = b.dataset.sub || b.dataset.ssub || b.dataset.bsub || b.dataset.lfilter || b.dataset.lsub;
+      const k =
+        b.dataset.sub || b.dataset.ssub || b.dataset.bsub || b.dataset.asub || b.dataset.lfilter || b.dataset.lsub;
       const ic = SUBI[k];
       if (ic) {
         b.title = b.textContent.trim();
@@ -8629,8 +8855,65 @@ const SUBI = {
   closed: '✅',
   schedule: '🗓️',
   payments: '💳',
-  balanceChart: '📈'
+  balanceChart: '📈',
+  accounts: '🏦',
+  assets: '💎',
+  khums: '🕌',
+  env: '✉️',
+  bills: '🧾'
 };
+/* ================= Extension points =================
+   Newer features add to older screens here, instead of wrapping their functions.
+   - hook(name, fn): register. The screen calls the hook at one fixed, named place (see ARCHITECTURE.md).
+   - runHooks(name, ...args): call every fn; a failing one is reported but the screen still draws.
+   - hookHTML(name, ...args): the same, joining the HTML strings the fns return.
+   - addSubView(tab, view, beforeId): a sub-tab for an older tab: {id, label (i18n key), render()}. */
+const HOOKS = {};
+function hook(name, fn) {
+  (HOOKS[name] = HOOKS[name] || []).push(fn);
+}
+function runHooks(name, ...args) {
+  for (const fn of HOOKS[name] || [])
+    try {
+      fn(...args);
+    } catch (e) {
+      setTimeout(() => {
+        throw e;
+      });
+    }
+}
+function hookHTML(name, ...args) {
+  let h = '';
+  for (const fn of HOOKS[name] || [])
+    try {
+      h += fn(...args) || '';
+    } catch (e) {
+      setTimeout(() => {
+        throw e;
+      });
+    }
+  return h;
+}
+const SUBVIEWS = {
+  accounts: [{id: 'accounts', label: 'acSubA'}],
+  budget: [
+    {id: 'budget', label: 'bBudget'},
+    {id: 'goals', label: 'bGoals', render: () => renderGoals()}
+  ]
+};
+function addSubView(tab, view, beforeId) {
+  const l = SUBVIEWS[tab],
+    i = beforeId ? l.findIndex(x => x.id === beforeId) : -1;
+  if (i < 0) l.push(view);
+  else l.splice(i, 0, view);
+  if (SUBS[tab]) SUBS[tab] = l.map(x => x.id);
+}
+function subBarHTML(tab, cur, attr) {
+  return SUBVIEWS[tab]
+    .map(v => `<button class="${cur === v.id ? 'on' : ''}" data-${attr}="${v.id}">${T(v.label)}</button>`)
+    .join('');
+}
+const subViewOf = (tab, cur) => SUBVIEWS[tab].find(v => v.id === cur && v.render);
 const SUBS = {
   tx: ['daily', 'calendar', 'weekly', 'monthly', 'notes'],
   stats: ['cats', 'insights', 'smart', 'prices', 'report', 'forecast'],
@@ -8983,6 +9266,7 @@ function explain(kind) {
   openModal(
     `<h2><span>${title}</span><button class="iconbtn" data-close>✕</button></h2><div class="muted" style="font-weight:600">${T('xFrom')}</div><div style="font-size:26px;font-weight:700;margin:2px 0 6px;letter-spacing:-.5px" class="${total < 0 ? 'exp' : ''}" data-count="${total}">${fmt(total)}</div>${body}`
   );
+  runHooks('explain:after', kind, $('modal'));
   animateCounts();
 }
 function setSummary(t, extra, list, range) {
@@ -9524,7 +9808,7 @@ function bars(pts, live) {
       if (h > 0)
         b += `<path class="gb" style="animation-delay:${i * 0.04}s" d="M${x + dx} ${H - B} V${y + rr} q0 -${rr} ${rr} -${rr} H${x + dx + bw - rr} q${rr} 0 ${rr} ${rr} V${H - B} Z" fill="${c}"/>`;
       if (live && v > 0)
-        b += `<text class="bv" x="${x + dx + bw / 2}" y="${Math.max(12, y - 5)}" text-anchor="middle" font-size="${pts.length > 6 ? 12 : 11}" fill="${c}">${esc(compact(v))}</text>`;
+        b += `<text class="bv" x="${x + dx + bw / 2}" y="${Math.max(12, y - 5)}" text-anchor="middle" font-size="${pts.length > 6 ? 13 : 12}" fill="${c}">${esc(compact(v))}</text>`;
     });
     b += `<text class="bl" x="${x}" y="${H - 7}" text-anchor="middle" font-size="${fs}" fill="var(--text-2)">${esc(p.l)}</text>`;
     g += live ? `<g class="bg" data-bk="${i}">${b}</g>` : b;
@@ -9803,6 +10087,7 @@ function renderReport() {
     $('rpTo').onchange = up;
   }
   $('rpPrint').onclick = printPage;
+  runHooks('report:after');
 }
 function printPage() {
   if (window.AndroidBridge && AndroidBridge.print) {
@@ -10020,6 +10305,7 @@ function renderGoals() {
       : `<div class="card"><div class="empty"><span class="big">🎯</span>${T('goalNone')}</div></div>`
   }`;
   $('gNew').onclick = () => goalForm();
+  runHooks('goals:after');
 }
 const GICONS = ['🎯', '🛟', '🚗', '🏠', '🕋', '✈️', '🎓', '💍', '📱', '💻', '🏥', '🎁'];
 function goalForm(g) {
@@ -10109,6 +10395,10 @@ function goalMoney(id, sign) {
 function renderAccounts() {
   $('title').textContent = T('titleAcc');
   if (U.acctView) return renderAccountDetail();
+  const sub = U.accSub || 'accounts';
+  if (SUBVIEWS.accounts.length > 1) $('subtabs').innerHTML = subBarHTML('accounts', sub, 'asub');
+  const view = subViewOf('accounts', sub);
+  if (view) return view.render();
   let assets = 0,
     liab = 0;
   const bal = {};
@@ -10159,6 +10449,7 @@ function renderAccounts() {
   $('addAcct').onclick = () => acctForm();
   $('addTransfer').onclick = () => txForm({type: 'tr'});
   $('mgGroups').onclick = groupManager;
+  runHooks('accounts:after');
 }
 function renderAccountDetail() {
   const a = acc(U.acctView);
@@ -10216,6 +10507,7 @@ function renderAccountDetail() {
         note: T('payCard')
       });
     };
+  runHooks('account:after', a);
 }
 function acctForm(a, gid) {
   const isNew = !a;
@@ -10236,6 +10528,7 @@ function acctForm(a, gid) {
    <label class="f" style="grid-column:1/-1"><span>${T('opening')} (<b id="aCurL">${a.cur}</b>)</span><input type="text" inputmode="decimal" data-money class="i" id="aInit" value="${a.initial}"></label></div>
    <div class="f" style="margin-bottom:12px"><span class="muted" style="font-weight:600">${T('otherOpen')}</span><div id="aInits"></div><button type="button" class="btn ghost sm" id="aAddCur" style="margin-top:6px">${T('addCurBal')}</button></div>
    <label class="f" id="limWrap"><span>${T('limit')}</span><input type="text" inputmode="decimal" data-money class="i" id="aLimit" value="${a.limit || 0}"></label>
+   ${hookHTML('acctForm:fields', a)}
    <label class="f"><input type="checkbox" id="aHidden" ${a.hidden ? 'checked' : ''}> ${T('excl')}</label>
    <div class="row"><button class="btn" id="aSave">${T('save')}</button>${!isNew ? `<button class="btn danger" id="aDel">${T('del')}</button>` : ''}</div>`);
   const updLim = () => ($('limWrap').style.display = grp($('aGroup').value)?.type === 'card' ? 'block' : 'none');
@@ -10320,6 +10613,7 @@ function acctForm(a, gid) {
     });
     if (Object.keys(ini).length) a.inits = ini;
     else delete a.inits;
+    runHooks('acctForm:save', a);
     if (isNew) S.accounts.push(a);
     save();
     closeModal();
@@ -10858,13 +11152,9 @@ function payForm(loanId) {
 /* ================= Budget tab ================= */
 function renderBudget() {
   $('title').textContent = T('titleBudget');
-  $('subtabs').innerHTML = [
-    ['budget', 'bBudget'],
-    ['goals', 'bGoals']
-  ]
-    .map(([k, l]) => `<button class="${U.budSub === k ? 'on' : ''}" data-bsub="${k}">${T(l)}</button>`)
-    .join('');
-  if (U.budSub === 'goals') return renderGoals();
+  $('subtabs').innerHTML = subBarHTML('budget', U.budSub, 'bsub');
+  const view = subViewOf('budget', U.budSub);
+  if (view) return view.render();
   const [a, b] = monthRange(U.y, U.m);
   const hiddenIds = new Set(S.accounts.filter(x => x.hidden && !x.loanId).map(x => x.id));
   const list = txIn(a, b).filter(t => t.type === 'exp' && !hiddenIds.has(t.accountId));
@@ -10990,6 +11280,7 @@ function txForm(t) {
       <span class="muted" style="font-weight:600">${T('category')}${t._sug ? ` <span class="sugb">${T('sugT')}</span>` : ''}</span><div class="chips" style="margin-top:4px">${cats.map(x => `<span class="chip ${x.id === t.catId ? 'on' : ''}" data-cat="${x.id}">${x.icon} ${esc(nm(x))}</span>`).join('')}</div>
       ${c && c.subs.length ? `<span class="muted" style="font-weight:600">${T('subcat')}</span><div class="chips" style="margin-top:4px"><span class="chip ${!t.sub ? 'on' : ''}" data-subc="">—</span>${c.subs.map(s => `<span class="chip ${s === t.sub ? 'on' : ''}" data-subc="${esc(s)}">${esc(subT(s))}</span>`).join('')}</div>` : ''}`
     }
+    ${hookHTML('txForm:fields', t, type)}
     <label class="f"><span>${T('note')}</span><input class="i" id="tNote" value="${esc(t.note)}" placeholder="${T('notePh')}" autocomplete="off" enterkeyhint="next"></label>
     ${type === 'exp' ? `<label class="f"><span>${T('shopL')}</span><input class="i" id="tShop" value="${esc(t.shop || '')}" placeholder="${T('shopPh')}" autocomplete="off" enterkeyhint="next" maxlength="40"></label>` : ''}
     ${type !== 'tr' ? '<div id="itEd" class="ited"></div>' : ''}
@@ -11083,6 +11374,7 @@ function txForm(t) {
       $('tAmt').addEventListener('input', syncCur);
       $('tToAmt').addEventListener('input', () => (t._toEdited = true));
     }
+    runHooks('txForm:bind', t, type);
     const keep = () => {
       t.date = $('tDate').value;
       t.amount = $('tAmt').value;
@@ -11097,6 +11389,7 @@ function txForm(t) {
       t.note = $('tNote').value;
       if ($('tShop')) t.shop = $('tShop').value;
       t.desc = $('tDesc').value;
+      runHooks('txForm:keep', t);
     };
     $('modal')
       .querySelectorAll('[data-ty]')
@@ -11648,6 +11941,7 @@ function txForm(t) {
       if (t.tags.length) o.tags = t.tags.slice();
       if (t.hist) o.hist = t.hist;
       warrOut(t, o);
+      runHooks('txForm:build', t, o, type);
       if (type !== 'tr') {
         const its = t.its
           ? t.its
@@ -14080,7 +14374,12 @@ const ICM = {
   '📂': 'folder-open',
   '👆': 'pointer',
   '🔐': 'lock-keyhole',
-  '⤴': 'check'
+  '⤴': 'check',
+  '📖': 'book-open',
+  '🔄': 'refresh-cw',
+  '💎': 'gem',
+  '🕌': 'moon-star',
+  '✉️': 'mail'
 };
 for (const k in CATIC.map) if (!ICM[k]) ICM[k] = CATIC.map[k];
 const ICRX = new RegExp(
@@ -14256,6 +14555,8 @@ const ICP = {
   zap: '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>'
 };
 Object.assign(ICP, {
+  'refresh-cw':
+    '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   'shopping-basket':
     '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
   'share-2':
@@ -14508,6 +14809,10 @@ document.body.addEventListener('click', e => {
     render();
   } else if ((el = g('bsub'))) {
     U.budSub = el.dataset.bsub;
+    render();
+  } else if ((el = g('asub'))) {
+    U.accSub = el.dataset.asub;
+    haptic('light');
     render();
   } else if ((el = g('rpp'))) {
     U.rp.preset = el.dataset.rpp;
@@ -21584,7 +21889,7 @@ function rpXls(ym, only) {
   const sheet = (n, h, rows) =>
     `<Worksheet ss:Name="${x(n)}"><Table>${hd(h)}${rows.map(r => `<Row>${r.map(cell).join('')}</Row>`).join('')}</Table>${rtl}</Worksheet>`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/><Interior ss:Color="#DDE7FF" ss:Pattern="Solid"/></Style></Styles>
-   ${sheet(T('rpSheetR'), [T('date'), T('rvShop'), T('rvNo'), T('category'), T('subcat'), T('amount'), T('curL'), T('amount') + ' ' + MAIN(), T('account'), T('itT'), T('rpPhotos'), T('warrUntil'), T('retT'), T('description')], R)}
+   ${sheet(T('rpSheetR'), [T('date'), T('rvShop'), T('rvNo'), T('category'), T('subcat'), T('amount'), T('curL'), T('amount') + ' ' + MAIN(), T('account'), T('itT'), T('rpPhotos'), T('warrUntil'), T('retT'), T('desc')], R)}
    ${sheet(T('rpSheetI'), [T('date'), T('rvShop'), T('prItem'), T('prQty'), T('prPrice'), T('amount'), T('curL')], I)}
    ${sheet(
      T('rpSheetS'),
@@ -21982,7 +22287,8 @@ function renderToday() {
     return n < 0 ? T('tdLate', -n) : n === 0 ? T('tdToday') : T('tdIn', n);
   };
   const bq = bankPending().length;
-  let o = bq
+  let o = hookHTML('today:top', d);
+  o += bq
     ? `<div class="banner" data-tdbank="1" style="cursor:pointer"><div style="font-size:22px">🏦</div><div class="grow"><b>${T('bkRev', bq)}</b></div><button class="btn sm">${T('bkAdd')}</button></div>`
     : '';
   o += `<div class="card tdhero"><div class="tdtop"><div class="grow"><div class="muted">${esc(hi)} · ${WD(new Date().getDay())} ${fdate(d.td)}</div>
@@ -21995,6 +22301,7 @@ function renderToday() {
       .slice(0, 6)
       .map(i => `<span class="chip">${esc(i.name)}</span>`)
       .join('')}</div></div>`;
+  o += hookHTML('today:beforeList', d);
   o +=
     `<h3 class="tdh">${T('tdTodayTx')}</h3>` +
     (d.tl.length
@@ -22039,6 +22346,7 @@ function bindToday(d) {
       U.statSub = 'smart';
       render();
     };
+  runHooks('today:bind', d);
 }
 
 /* ---------- item 11: first-run onboarding (language, currency, passcode, where things are) ---------- */
@@ -22791,7 +23099,7 @@ function profCardHTML() {
   return `<div class="card" data-sec="prof"><h3>🗂️ ${T('prfT')}</h3><div class="muted" style="padding:8px 14px 0">${T('prfH')}</div><div class="list">${profList()
     .map(
       p => `<div class="li"><div class="ic">${esc(p.icon)}</div><div class="grow"><b>${esc(p.name)}</b>${p.id === cur ? ` <span class="badge">✓</span>` : ''}</div>
-    ${p.id !== cur ? `<button class="btn sm" data-prfsw="${p.id}">↪</button>` : ''}<button class="btn ghost sm" data-prfren="${p.id}">✏️</button>${p.id !== 'main' && p.id !== cur ? `<button class="btn ghost sm danger" data-prfdel="${p.id}">🗑️</button>` : ''}</div>`
+    ${p.id !== cur ? `<button class="btn sm" data-prfsw="${p.id}" aria-label="↪ ${esc(p.name || '')}">↪</button>` : ''}<button class="btn ghost sm" data-prfren="${p.id}" aria-label="${T('edit')}" title="${T('edit')}">✏️</button>${p.id !== 'main' && p.id !== cur ? `<button class="btn ghost sm danger" data-prfdel="${p.id}">🗑️</button>` : ''}</div>`
     )
     .join('')}</div>
    <div style="padding:10px 14px 14px"><button class="btn ghost sm" id="prfAdd">＋ ${T('prfAdd')}</button></div></div>`;
@@ -23712,22 +24020,18 @@ function lastMonthYM() {
   }
   return [y, m];
 }
-const _renderReport = renderReport;
-renderReport = function () {
-  const r = _renderReport.apply(this, arguments);
+hook('report:after', () => {
   const p = $('rpPrint');
-  if (p && !$('mrPrint')) {
-    p.insertAdjacentHTML(
-      'beforebegin',
-      `<button class="btn sm" id="mrPrint" style="margin-inline-end:6px">📄 ${T('mrBtn')}</button>`
-    );
-    $('mrPrint').onclick = () => {
-      const d = parseD(rpRange().a);
-      monthReport(d.getFullYear(), d.getMonth());
-    };
-  }
-  return r;
-};
+  if (!p || $('mrPrint')) return;
+  p.insertAdjacentHTML(
+    'beforebegin',
+    `<button class="btn sm" id="mrPrint" style="margin-inline-end:6px">📄 ${T('mrBtn')}</button>`
+  );
+  $('mrPrint').onclick = () => {
+    const d = parseD(rpRange().a);
+    monthReport(d.getFullYear(), d.getMonth());
+  };
+});
 
 /* ---------- 26 · envelopes + round-up ---------- */
 const ymKey = (y, m) => `${y}-${pad2(m + 1)}`;
@@ -24227,56 +24531,22 @@ function chForm() {
     render();
   };
 }
-const _renderGoals = renderGoals;
-renderGoals = function () {
-  const r = _renderGoals.apply(this, arguments);
+hook('goals:after', () => {
   $('main').insertAdjacentHTML('beforeend', chCardHTML());
   chBind();
-  return r;
-};
+});
 
 /* ---------- wiring: budget sub-tabs, Today extras ---------- */
-SUBS.budget = ['budget', 'env', 'bills', 'goals'];
-const _renderBudget = renderBudget;
-renderBudget = function () {
-  if (U.budSub === 'env' || U.budSub === 'bills') {
-    $('title').textContent = T('titleBudget');
-    $('subtabs').innerHTML = [
-      ['budget', 'bBudget'],
-      ['env', 'bEnv'],
-      ['bills', 'bBills'],
-      ['goals', 'bGoals']
-    ]
-      .map(([k, l]) => `<button class="${U.budSub === k ? 'on' : ''}" data-bsub="${k}">${T(l)}</button>`)
-      .join('');
-    return U.budSub === 'env' ? renderEnv() : renderBills();
-  }
-  const r = _renderBudget.apply(this, arguments);
-  $('subtabs').innerHTML = [
-    ['budget', 'bBudget'],
-    ['env', 'bEnv'],
-    ['bills', 'bBills'],
-    ['goals', 'bGoals']
-  ]
-    .map(([k, l]) => `<button class="${U.budSub === k ? 'on' : ''}" data-bsub="${k}">${T(l)}</button>`)
-    .join('');
-  return r;
-};
-const _renderToday = renderToday,
-  _bindToday = bindToday;
-renderToday = function () {
-  const r = _renderToday.apply(this, arguments);
+addSubView('budget', {id: 'env', label: 'bEnv', render: () => renderEnv()}, 'goals');
+addSubView('budget', {id: 'bills', label: 'bBills', render: () => renderBills()}, 'goals');
+/* Today: the "last month's report is ready" banner on top, the "ask" card before today's list */
+hook('today:top', () => {
   const [y, m] = lastMonthYM();
-  let ban = '';
   if (new Date().getDate() <= 7 && S.settings.mrSeen !== ymKey(y, m) && S.tx.some(t => t.date.startsWith(ymKey(y, m))))
-    ban = `<div class="banner" data-tdmr="1" style="cursor:pointer;background:color-mix(in srgb,var(--accent) 12%,var(--surface))"><div style="font-size:22px">📄</div><div class="grow"><b>${T('mrReady', MN(m))}</b></div><button class="btn sm">${T('mrOpen')}</button></div>`;
-  const i = r.html.indexOf('<h3 class="tdh">');
-  const ask = askCardHTML();
-  r.html = ban + (i >= 0 ? r.html.slice(0, i) + ask + r.html.slice(i) : r.html + ask);
-  return r;
-};
-bindToday = function (d) {
-  const r = _bindToday.apply(this, arguments);
+    return `<div class="banner" data-tdmr="1" style="cursor:pointer;background:color-mix(in srgb,var(--accent) 12%,var(--surface))"><div style="font-size:22px">📄</div><div class="grow"><b>${T('mrReady', MN(m))}</b></div><button class="btn sm">${T('mrOpen')}</button></div>`;
+});
+hook('today:beforeList', () => askCardHTML());
+hook('today:bind', () => {
   askBind();
   const b = $('main').querySelector('[data-tdmr]');
   if (b)
@@ -24284,8 +24554,7 @@ bindToday = function (d) {
       const [y, m] = lastMonthYM();
       monthReport(y, m);
     };
-  return r;
-};
+});
 /* ================= Assets: their own sub-tab under Accounts, detailed records, net worth, prices & rates ================= */
 Object.assign(I18N.en, {
   acSubA: 'Accounts',
@@ -25266,83 +25535,47 @@ function assetForm(id, fund) {
 }
 
 /* ---------- wiring ---------- */
-const _renderAccounts = renderAccounts;
-renderAccounts = function () {
-  const sub = U.accSub || 'accounts';
-  const tabs = () => {
-    $('subtabs').innerHTML = [
-      ['accounts', 'acSubA'],
-      ['assets', 'acSubS'],
-      ['khums', 'acSubK']
-    ]
-      .map(
-        ([k, l]) => `<button class="${(U.accSub || 'accounts') === k ? 'on' : ''}" data-asub="${k}">${T(l)}</button>`
-      )
-      .join('');
-    $('subtabs')
-      .querySelectorAll('[data-asub]')
-      .forEach(
-        b =>
-          (b.onclick = () => {
-            U.accSub = b.dataset.asub;
-            haptic('light');
-            render();
-          })
-      );
-  };
-  if (!U.acctView && sub === 'assets') {
-    $('title').textContent = T('titleAcc');
-    tabs();
-    return renderAssets();
-  }
-  if (!U.acctView && sub === 'khums' && typeof renderKhums === 'function') {
-    $('title').textContent = T('titleAcc');
-    tabs();
-    return renderKhums();
-  }
-  const r = _renderAccounts.apply(this, arguments);
-  if (U.acctView) return r;
-  tabs();
-  /* the hero's net worth now includes your assets */
-  const at = assetsTotal();
-  if (at > 0) {
-    const an = accNet();
-    const big = $('main').querySelector('.hero [data-explain="nw"] .big');
-    if (big) {
-      big.dataset.count = an + at;
-      big.textContent = fmt(an + at);
-      big.insertAdjacentHTML(
-        'afterend',
-        `<div class="nwinc"><span data-asgo="1">${T('nwInc', fmt(at))} ›</span><span class="nwcash">${T('nwCash', fmt(an))}</span></div>`
-      );
-    }
-    const ab = $('main').querySelector('.hero [data-explain="assets"] b');
-    if (ab) {
-      const pos = S.accounts.reduce((s, a) => {
-        if (isExcl(a)) return s;
-        const b = balance(a.id, null, MAIN());
-        return b > 0 ? s + b : s;
-      }, 0);
-      ab.textContent = fmt(pos + at);
-    }
-    const g = $('main').querySelector('[data-asgo]');
-    if (g)
-      g.onclick = e => {
-        e.stopPropagation();
-        U.accSub = 'assets';
-        render();
-      };
-  }
-  return r;
+const accTitled = fn => () => {
+  $('title').textContent = T('titleAcc');
+  return fn();
 };
+addSubView('accounts', {id: 'assets', label: 'acSubS', render: accTitled(() => renderAssets())});
+/* the Accounts hero's net worth includes your assets */
+hook('accounts:after', () => {
+  const at = assetsTotal();
+  if (!(at > 0)) return;
+  const an = accNet();
+  const big = $('main').querySelector('.hero [data-explain="nw"] .big');
+  if (big) {
+    big.dataset.count = an + at;
+    big.textContent = fmt(an + at);
+    big.insertAdjacentHTML(
+      'afterend',
+      `<div class="nwinc"><span data-asgo="1">${T('nwInc', fmt(at))} ›</span><span class="nwcash">${T('nwCash', fmt(an))}</span></div>`
+    );
+  }
+  const ab = $('main').querySelector('.hero [data-explain="assets"] b');
+  if (ab) {
+    const pos = S.accounts.reduce((s, a) => {
+      if (isExcl(a)) return s;
+      const b = balance(a.id, null, MAIN());
+      return b > 0 ? s + b : s;
+    }, 0);
+    ab.textContent = fmt(pos + at);
+  }
+  const g = $('main').querySelector('[data-asgo]');
+  if (g)
+    g.onclick = e => {
+      e.stopPropagation();
+      U.accSub = 'assets';
+      render();
+    };
+});
 /* tapping "Net worth" lists your assets too */
-const _explain = explain;
-explain = function (kind) {
-  _explain.apply(this, arguments);
+hook('explain:after', (kind, m) => {
   if (kind !== 'nw' && kind !== 'assets') return;
   const live = assetsLive().filter(a => !a.excl && assetVal(a) > 0);
   if (!live.length) return;
-  const m = $('modal');
   const tot = live.reduce((s, a) => s + assetVal(a), 0);
   const big = m.querySelector('[data-count]');
   if (big) {
@@ -25370,7 +25603,7 @@ explain = function (kind) {
         setTimeout(() => assetView(r.dataset.xasset), 300);
       })
   );
-};
+});
 setTimeout(() => {
   try {
     if (S) ratesUpdate(false);
@@ -25416,21 +25649,16 @@ function acctAssetsHTML(id) {
     })
     .join('')}</div></div>`;
 }
-const _renderAccounts2 = renderAccounts;
-renderAccounts = function () {
-  const r = _renderAccounts2.apply(this, arguments);
-  if (U.acctView && U.tab === 'accounts' && !$('acAs')) {
-    const h = acctAssetsHTML(U.acctView);
-    if (h) {
-      const hero = $('main').querySelector('.hero');
-      hero ? hero.insertAdjacentHTML('afterend', h) : $('main').insertAdjacentHTML('beforeend', h);
-      $('acAs')
-        .querySelectorAll('[data-asset]')
-        .forEach(el => (el.onclick = () => assetView(el.dataset.asset)));
-    }
-  }
-  return r;
-};
+hook('account:after', a => {
+  if (U.tab !== 'accounts' || $('acAs')) return;
+  const h = acctAssetsHTML(a.id);
+  if (!h) return;
+  const hero = $('main').querySelector('.hero');
+  hero ? hero.insertAdjacentHTML('afterend', h) : $('main').insertAdjacentHTML('beforeend', h);
+  $('acAs')
+    .querySelectorAll('[data-asset]')
+    .forEach(el => (el.onclick = () => assetView(el.dataset.asset)));
+});
 
 /* ---------- tap Assets total / Total cost / Gain-loss: the exact breakdown ---------- */
 function asHow(a) {
@@ -26668,7 +26896,7 @@ function khBindSetup(p) {
     const g = $('ksG').value;
     if (g) {
       const h = toH(g);
-      $('ksH').textContent = '≈ ' + hStr(h) + ' · ' + T('khIn', dDays(t, g));
+      $('ksH').textContent = '≈ ' + hStr(h) + ' · ' + (dDays(t, g) === 0 ? T('tdToday') : T('khIn', dDays(t, g)));
     }
   };
   upd();
@@ -27104,58 +27332,33 @@ function khReport(p, r) {
 }
 
 /* ---------- reminders: a month, a week and the day itself ---------- */
-const _buildReminders = buildReminders;
-buildReminders = function () {
-  const out = _buildReminders.apply(this, arguments);
-  const rs = S.settings.remind || {};
-  if (rs.on === false) return out;
-  const t = todayS();
-  const end = ymd(new Date(parseD(t).getTime() + 45 * 864e5));
-  try {
-    for (const p of khPs()) {
-      const cur = khCur(p);
-      if (!cur || cur.over) continue;
-      const who = p.me ? '' : ' · ' + khPN(p);
-      for (const k of [30, 7, 0]) {
-        const d = jdS(sJd(cur.d) - k);
-        if (d < t || d > end) continue;
-        out.push({
-          id: 'K' + p.id + '_' + cur.hy + '_' + k,
-          date: d,
-          title: '🕌 ' + T('khRem'),
-          text: (k ? T('khRemIn', k) : T('khRemD')) + who
-        });
-      }
+addSubView('accounts', {id: 'khums', label: 'acSubK', render: accTitled(() => renderKhums())});
+hook('reminders', (out, t, end) => {
+  for (const p of khPs()) {
+    const cur = khCur(p);
+    if (!cur || cur.over) continue;
+    const who = p.me ? '' : ' · ' + khPN(p);
+    for (const k of [30, 7, 0]) {
+      const d = jdS(sJd(cur.d) - k);
+      if (d < t || d > end) continue;
+      out.push({
+        id: 'K' + p.id + '_' + cur.hy + '_' + k,
+        date: d,
+        title: '🕌 ' + T('khRem'),
+        text: (k ? T('khRemIn', k) : T('khRemD')) + who
+      });
     }
-  } catch (e) {}
-  return out.sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 64);
-};
+  }
+});
 
 /* ---------- owner on accounts and assets ---------- */
-const _acctForm = acctForm;
-acctForm = function (a) {
-  const r = _acctForm.apply(this, arguments);
-  const x = a || {};
-  const h = $('aHidden');
-  if (h && !$('aKhO')) {
-    h.closest('label').insertAdjacentHTML('beforebegin', khOwnerSel(x));
-    const sv = $('aSave'),
-      old = sv.onclick;
-    sv.onclick = () => {
-      const v = $('aKhO').value;
-      const n0 = S.accounts.length;
-      old && old();
-      const t = a && a.id && acc(a.id) ? acc(a.id) : S.accounts.length > n0 ? S.accounts[S.accounts.length - 1] : null;
-      if (t) {
-        if (v === 'me') delete t.khOwner;
-        else t.khOwner = v;
-        save();
-        if (U.tab === 'accounts') render();
-      }
-    };
-  }
-  return r;
-};
+hook('acctForm:fields', a => khOwnerSel(a));
+hook('acctForm:save', a => {
+  const v = $('aKhO') && $('aKhO').value;
+  if (!v) return;
+  if (v === 'me') delete a.khOwner;
+  else a.khOwner = v;
+});
 
 /* set the two answers; a new "bought with" answer starts the asset's khums history again */
 function khSet(a, o) {
@@ -27236,6 +27439,7 @@ const GD = {
   <details><summary>📸 مسح إيصال</summary><p>في نموذج المعاملة اضغط «صوّر الإيصال». يمكنك تصوير الإيصال الطويل على أجزاء. راجع المبلغ والأصناف قبل الحفظ؛ التطبيق يتعلّم من تصحيحاتك.</p></details>
   <details><summary>🎙️ الإدخال الصوتي</summary><p>اضغط الميكروفون وقل مثلاً «صرفت خمسة وعشرين ألف بنزين». إن ظهر رمز مثل <code>#5</code> فهو سبب الخطأ — أرسله للدعم.</p></details>
   <details><summary>👆 السحب والضغط المطوّل</summary><p>اسحب أي معاملة أو حساب أو قرض أو أصل لليمين أو اليسار لإجراء سريع، أو اضغط مطوّلاً لكل الإجراءات. غيّر الأزرار من المزيد › الإيماءات.</p></details>
+  <details><summary>💳 بطاقة مع كاش معي</summary><p>عدّل الحساب (مثلاً «Card») وفعّل «بطاقة مع كاش منفصل معي». كل تحويل وارد إليه يُحسب <b>كاشاً معك</b> إلا إذا علّمت «أُودع فعلاً في البطاقة». المصروف يُخصم من البطاقة، أو من الكاش إن علّمت «دُفع من الكاش». صفحة الحساب تعرض: المجموع · في البطاقة فعلاً · الكاش معك، مع أزرار الإيداع والسحب والضبط. اضغط «الكاش معك» لترى كل بند.</p></details>
   <details><summary>💎 إضافة أصل</summary><p>الحسابات › الأصول › إضافة أصل. اختر النوع واملأ التفاصيل والحساب التابع له. لشراء أصل من حساب: معاملة نقل › «إلى» › 💎 شراء أصل جديد.</p></details>
   <details><summary>💱 الأسعار والعملات</summary><p>في الأصول › الأسعار: اجعل الدولار والذهب يدوياً أو تلقائياً، واستعمل «إضافة / طرح %» لتقريب سعر البورصة المحلية.</p></details>
   <details><summary>🎯 الميزانية والظروف</summary><p>حدّد مبلغاً لكل فئة؛ في الظروف انقل المبالغ بين الفئات، وفعّل تقريب المصروف ليُدّخر الفرق في هدف.</p></details>
@@ -27326,6 +27530,7 @@ const GD = {
       b: `<details><summary>📸 Scan a receipt</summary><p>In the entry form tap “Scan receipt”. Long receipts can be shot in parts. Check the amount and items before saving.</p></details>
   <details><summary>🎙️ Voice</summary><p>Tap the mic and say e.g. “spent 25,000 fuel”. A code like <code>#5</code> tells support what failed.</p></details>
   <details><summary>👆 Swipe & hold</summary><p>Swipe any row left or right for quick actions, or hold for all of them. Change them in More › Gestures.</p></details>
+  <details><summary>💳 Card with cash in hand</summary><p>Edit the account (e.g. “Card”) and switch on “Card with separate cash in hand”. Every transfer into it counts as <b>cash with you</b> unless you tick “Really deposited to the card”. Spending comes off the card, or off the cash if you tick “Paid from the cash with me”. The account page shows Total · On the card · Cash with you, with put / take / set buttons. Tap “Cash with you” to see every item.</p></details>
   <details><summary>💎 Add an asset</summary><p>Accounts › Assets › Add asset. To buy one from an account: a transfer › “To” › 💎 Buy a new asset.</p></details>
   <details><summary>💾 Backup & a new phone</summary><p>More › Backup › Create backup with a password; on the new phone, restore from that file.</p></details>`
     },
@@ -27467,6 +27672,265 @@ function openGuide(ch) {
   U.gdOpen = ch || null;
   render();
   window.scrollTo(0, 0);
+}
+/* ================= Card with cash in hand =================
+   An account with `split` on shows three numbers: the total, what is really on the card, and the cash you hold.
+   - A transfer INTO it counts as cash in hand, unless the transfer is marked `cardDep` (really deposited to the card).
+   - Income, spending and transfers OUT come off the card, unless marked `cash` (paid / received in cash).
+   - `a.cardMoves` [{id, d, v}] move money between the two without changing the total: v < 0 cash went onto the card,
+     v > 0 cash was taken off the card. Only transactions on or after `a.splitFrom` are counted. */
+Object.assign(I18N.en, {
+  cdOn: '💳 Card with separate cash in hand',
+  cdOnH: 'Transfers into this account count as cash with you, unless you mark them “deposited to the card”.',
+  cdFrom: 'Count from',
+  cdTitle: '💳 Card and cash',
+  cdTot: 'Total',
+  cdReal: 'On the card',
+  cdCash: 'Cash with you',
+  cdDep: 'Really deposited to the card (not cash in hand)',
+  cdPaidCash: '💵 Paid from the cash with me',
+  cdGotCash: '💵 Received in cash',
+  cdGaveCash: '💵 From the cash with me',
+  cdPut: 'Put cash on the card',
+  cdTake: 'Took cash off the card',
+  cdSet: 'Set cash with me',
+  cdSetH: 'How much cash do you hold now? The difference is recorded as an adjustment.',
+  cdMoves: 'Moves between card and cash',
+  cdMvPut: 'Cash put on the card',
+  cdMvTake: 'Cash taken off the card',
+  cdHow: 'How the cash is counted',
+  cdTrIn: 'Transfer in (cash)',
+  cdNoCash: 'No cash recorded since {0}.',
+  cdNeg: 'Cash is below zero: you spent more cash than you recorded receiving. Check the items or set the cash.',
+  cdTooMuch: 'More than the cash with you ({0}).'
+});
+Object.assign(I18N.ar, {
+  cdOn: '💳 بطاقة مع كاش منفصل معي',
+  cdOnH: 'التحويلات الواردة لهذا الحساب تُحسب كاشاً معك، إلا إذا علّمتها «أُودعت في البطاقة».',
+  cdFrom: 'يُحسب من تاريخ',
+  cdTitle: '💳 البطاقة والكاش',
+  cdTot: 'المجموع',
+  cdReal: 'في البطاقة فعلاً',
+  cdCash: 'الكاش معك',
+  cdDep: 'أُودع فعلاً في البطاقة (ليس كاشاً معي)',
+  cdPaidCash: '💵 دُفع من الكاش الذي معي',
+  cdGotCash: '💵 استلمته كاشاً',
+  cdGaveCash: '💵 من الكاش الذي معي',
+  cdPut: 'أودعت كاشاً في البطاقة',
+  cdTake: 'سحبت كاشاً من البطاقة',
+  cdSet: 'ضبط الكاش الذي معي',
+  cdSetH: 'كم الكاش الذي معك الآن؟ يُسجَّل الفرق تعديلاً.',
+  cdMoves: 'حركات بين البطاقة والكاش',
+  cdMvPut: 'إيداع كاش في البطاقة',
+  cdMvTake: 'سحب كاش من البطاقة',
+  cdHow: 'كيف يُحسب الكاش',
+  cdTrIn: 'تحويل وارد (كاش)',
+  cdNoCash: 'لا يوجد كاش مسجّل منذ {0}.',
+  cdNeg: 'الكاش أقل من صفر: صرفت كاشاً أكثر مما سجّلت استلامه. راجع البنود أو اضبط الكاش.',
+  cdTooMuch: 'أكثر من الكاش الذي معك ({0}).'
+});
+
+const isSplit = id => {
+  const a = acc(id);
+  return !!(a && a.split && !a.loanId);
+};
+
+/* the cash side of a transaction for account `id`, in `cur`: + adds cash, − takes cash, 0 = the card side */
+function cardCashOf(t, id, cur) {
+  const out = () => conv(t.amount + (t.fee || 0), txCur(t), cur);
+  if (t.type === 'tr') {
+    let v = 0;
+    if (t.toAccountId === id && !t.cardDep) v += conv(txToAmt(t), txToCur(t), cur);
+    if (t.accountId === id && t.cash) v -= out();
+    return v;
+  }
+  if (t.accountId !== id || !t.cash) return 0;
+  return t.type === 'inc' ? conv(t.amount, txCur(t), cur) : t.type === 'exp' ? -conv(t.amount, txCur(t), cur) : 0;
+}
+
+/* {cur, tot, real, cash, items} — items explain the cash, newest first */
+function cardSplit(a) {
+  const cur = accCur(a.id);
+  const from = a.splitFrom || '';
+  const items = [];
+  for (const t of S.tx) {
+    if (t.date < from || (t.accountId !== a.id && t.toAccountId !== a.id)) continue;
+    const v = cardCashOf(t, a.id, cur);
+    if (v) items.push({d: t.date, v, t});
+  }
+  for (const m of a.cardMoves || []) items.push({d: m.d, v: +m.v || 0, m});
+  items.sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : 0));
+  const cash = items.reduce((s, x) => s + x.v, 0);
+  const tot = balance(a.id, null, cur);
+  return {cur, tot, real: tot - cash, cash, items};
+}
+
+/* ---------- account form: the switch and the start date ---------- */
+hook(
+  'acctForm:fields',
+  a => `<div class="f cdset"><label class="cdon"><input type="checkbox" id="aSplit" ${a.split ? 'checked' : ''}> <b>${T('cdOn')}</b></label>
+  <div class="muted" style="margin:2px 0 6px">${T('cdOnH')}</div>
+  <label class="f" id="aSplitFW" style="display:${a.split ? '' : 'none'};margin:0"><span>${T('cdFrom')}</span><input class="i" type="date" id="aSplitF" value="${a.splitFrom || todayS()}"></label></div>`
+);
+document.addEventListener('change', e => {
+  if (e.target.id === 'aSplit' && $('aSplitFW')) $('aSplitFW').style.display = e.target.checked ? '' : 'none';
+});
+hook('acctForm:save', a => {
+  if (!$('aSplit')) return;
+  if ($('aSplit').checked) {
+    a.split = true;
+    a.splitFrom = $('aSplitF').value || a.splitFrom || todayS();
+  } else {
+    delete a.split;
+    delete a.splitFrom;
+  }
+});
+
+/* ---------- transaction form: which side of a split account the money touches ---------- */
+hook('txForm:fields', () => `<div id="tCardRow" class="cdrow"></div>`);
+function cardRowHTML(t, type) {
+  const from = $('tAcc') && $('tAcc').value,
+    to = $('tTo') && $('tTo').value;
+  const box = (id, on, txt) =>
+    `<label class="cdchk"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> <span>${txt}</span></label>`;
+  let h = '';
+  if (type === 'tr' && to && isSplit(to)) h += box('tCardDep', t.cardDep, '💳 ' + T('cdDep'));
+  if (from && isSplit(from))
+    h += box('tCash', t.cash, type === 'inc' ? T('cdGotCash') : type === 'exp' ? T('cdPaidCash') : T('cdGaveCash'));
+  return h;
+}
+hook('txForm:bind', (t, type) => {
+  const row = $('tCardRow');
+  if (!row) return;
+  const sync = () => {
+    if ($('tCardDep')) t.cardDep = $('tCardDep').checked;
+    if ($('tCash')) t.cash = $('tCash').checked;
+    row.innerHTML = cardRowHTML(t, type);
+    row.style.display = row.innerHTML ? '' : 'none';
+  };
+  sync();
+  $('tAcc').addEventListener('change', sync);
+  if ($('tTo')) $('tTo').addEventListener('change', sync);
+});
+hook('txForm:keep', t => {
+  if ($('tCardDep')) t.cardDep = $('tCardDep').checked;
+  if ($('tCash')) t.cash = $('tCash').checked;
+});
+hook('txForm:build', (t, o, type) => {
+  if (type === 'tr' && o.toAccountId && isSplit(o.toAccountId) && t.cardDep) o.cardDep = 1;
+  if (isSplit(o.accountId) && t.cash) o.cash = 1;
+});
+
+/* ---------- accounts list: the two parts under the name ---------- */
+hook('accounts:after', () => {
+  if (U.tab !== 'accounts') return;
+  $('main')
+    .querySelectorAll('[data-acct]')
+    .forEach(el => {
+      const a = acc(el.dataset.acct);
+      if (!a || !isSplit(a.id) || el.querySelector('.cdli')) return;
+      const s = cardSplit(a);
+      el.querySelector('.grow').insertAdjacentHTML(
+        'beforeend',
+        `<div class="cdli"><span>💳 ${fmt(s.real, s.cur)}</span><span class="${s.cash < 0 ? 'exp' : ''}">💵 ${fmt(s.cash, s.cur)}</span></div>`
+      );
+    });
+});
+
+/* ---------- account page: total · on the card · cash with you ---------- */
+function cardBoxHTML(a) {
+  const s = cardSplit(a);
+  const k = (cls, l, v, x) =>
+    `<button type="button" class="kpi cdk ${cls}" ${x ? `data-cdhow="${a.id}"` : ''}><span class="l">${l}</span><span class="v ${v < 0 ? 'exp' : ''}" data-count="${v}">${fmt(v, s.cur)}</span></button>`;
+  return `<div class="card cdbox" id="cdBox"><h3>${T('cdTitle')}</h3>
+  <div class="cdin"><div class="cdks">${k('t', T('cdTot'), s.tot)}${k('r', '💳 ' + T('cdReal'), s.real)}${k('c', '💵 ' + T('cdCash'), s.cash, 1)}</div>
+  ${s.cash < 0 ? `<div class="banner" style="margin:8px 0 0">⚠️ <div class="grow">${T('cdNeg')}</div></div>` : ''}
+  <div class="row cdbtns"><button class="btn ghost sm" data-cdmv="put">⬆️ ${T('cdPut')}</button><button class="btn ghost sm" data-cdmv="take">⬇️ ${T('cdTake')}</button><button class="btn ghost sm" data-cdmv="set">✏️ ${T('cdSet')}</button></div></div></div>`;
+}
+function cardBind(a) {
+  const box = $('cdBox');
+  if (!box) return;
+  box.querySelectorAll('[data-cdmv]').forEach(b => (b.onclick = () => cardMoveForm(a, b.dataset.cdmv)));
+  box.querySelectorAll('[data-cdhow]').forEach(b => (b.onclick = () => cardHow(a)));
+}
+hook('account:after', a => {
+  if (U.tab !== 'accounts' || !isSplit(a.id) || $('cdBox')) return;
+  const hero = $('main').querySelector('.hero');
+  hero
+    ? hero.insertAdjacentHTML('afterend', cardBoxHTML(a))
+    : $('main').insertAdjacentHTML('beforeend', cardBoxHTML(a));
+  cardBind(a);
+});
+
+/* put / take / set — one small form */
+function cardMoveForm(a, kind) {
+  const s = cardSplit(a);
+  const def = kind === 'put' ? Math.max(0, s.cash) : kind === 'set' ? s.cash : '';
+  openModal(`<h2>${kind === 'put' ? '⬆️ ' + T('cdPut') : kind === 'take' ? '⬇️ ' + T('cdTake') : '✏️ ' + T('cdSet')}<button class="iconbtn" data-close>✕</button></h2>
+  ${kind === 'set' ? `<p class="muted">${T('cdSetH')}</p>` : ''}
+  <div class="grid2"><label class="f"><span>${T('amount')} (${s.cur})</span><input data-money class="i" type="text" inputmode="decimal" id="cdAmt" value="${def === '' ? '' : rnd(def, s.cur)}" style="font-weight:700;font-size:17px"></label>
+  <label class="f"><span>${T('date')}</span><input class="i" type="date" id="cdDate" value="${todayS()}"></label></div>
+  <div class="row"><button class="btn grow" id="cdSave">💾 ${T('save')}</button></div>`);
+  $('cdSave').onclick = () => {
+    const v = calc($('cdAmt').value);
+    if (!(v >= 0) || (kind !== 'set' && !(v > 0))) return toast(T('invalidAmt'));
+    if (kind === 'put' && v > s.cash + 1e-9 && !confirm(T('cdTooMuch', fmt(s.cash, s.cur)))) return;
+    const d = $('cdDate').value || todayS();
+    const mv = kind === 'put' ? -v : kind === 'take' ? v : v - s.cash;
+    if (Math.abs(mv) > 1e-9) (a.cardMoves = a.cardMoves || []).push({id: uid(), d, v: rnd(mv, s.cur), k: kind});
+    save();
+    haptic('success');
+    closeModal();
+    render();
+    toast(T('saved'));
+  };
+  setTimeout(() => $('cdAmt') && $('cdAmt').select(), 50);
+}
+
+/* tap "Cash with you": every item behind the number */
+function cardHow(a) {
+  const s = cardSplit(a);
+  const lbl = x =>
+    x.m
+      ? x.m.k === 'set'
+        ? '✏️ ' + T('cdSet')
+        : x.v < 0
+          ? '⬆️ ' + T('cdMvPut')
+          : '⬇️ ' + T('cdMvTake')
+      : x.t.type === 'tr'
+        ? x.v > 0
+          ? '↘️ ' + T('cdTrIn') + (acc(x.t.accountId) ? ' · ' + esc(nm(acc(x.t.accountId))) : '')
+          : '💱 ' + esc(x.t.note || T('transfer'))
+        : (x.t.type === 'inc' ? '💵 ' : '🛒 ') + esc(x.t.note || nm(cat(x.t.type, x.t.catId)) || '');
+  const rows = s.items
+    .map(
+      x =>
+        `<div class="li cdit" ${x.t ? `data-cdtx="${x.t.id}"` : ''}><div class="grow" style="min-width:0"><b>${lbl(x)}</b><div class="muted">${fdate(x.d)}</div></div><b class="${x.v < 0 ? 'exp' : 'inc'}" style="white-space:nowrap">${x.v > 0 ? '+' : ''}${fmt(x.v, s.cur)}</b>${x.m ? `<button class="iconbtn" data-cdmdel="${x.m.id}" title="${T('del')}" aria-label="${T('del')}">🗑️</button>` : ''}</div>`
+    )
+    .join('');
+  openModal(`<h2>💵 ${T('cdCash')}<button class="iconbtn" data-close>✕</button></h2>
+  <div class="cdbig ${s.cash < 0 ? 'exp' : ''}">${fmt(s.cash, s.cur)}</div>
+  <p class="muted">${T('cdHow')}: ${T('cdTot')} ${fmt(s.tot, s.cur)} − 💳 ${fmt(s.real, s.cur)}</p>
+  ${rows ? `<div class="list">${rows}</div>` : `<p class="muted">${T('cdNoCash', fdate(a.splitFrom || todayS()))}</p>`}`);
+  const m = $('modal');
+  m.querySelectorAll('[data-cdmdel]').forEach(
+    b =>
+      (b.onclick = e => {
+        e.stopPropagation();
+        if (!confirm(T('del') + '?')) return;
+        a.cardMoves = (a.cardMoves || []).filter(x => x.id !== b.dataset.cdmdel);
+        save();
+        render();
+        cardHow(a);
+      })
+  );
+  m.querySelectorAll('[data-cdtx]').forEach(
+    el =>
+      (el.onclick = () => {
+        const t = S.tx.find(x => x.id === el.dataset.cdtx);
+        if (t) txForm(t);
+      })
+  );
 }
 /* ================= Boot ================= */
 /* Walletti app icons: 10 motifs × 20 palettes = 100 (index 0 = the original icon) */

@@ -1,13 +1,9 @@
 /* ================= Budget tab ================= */
 function renderBudget() {
   $('title').textContent = T('titleBudget');
-  $('subtabs').innerHTML = [
-    ['budget', 'bBudget'],
-    ['goals', 'bGoals']
-  ]
-    .map(([k, l]) => `<button class="${U.budSub === k ? 'on' : ''}" data-bsub="${k}">${T(l)}</button>`)
-    .join('');
-  if (U.budSub === 'goals') return renderGoals();
+  $('subtabs').innerHTML = subBarHTML('budget', U.budSub, 'bsub');
+  const view = subViewOf('budget', U.budSub);
+  if (view) return view.render();
   const [a, b] = monthRange(U.y, U.m);
   const hiddenIds = new Set(S.accounts.filter(x => x.hidden && !x.loanId).map(x => x.id));
   const list = txIn(a, b).filter(t => t.type === 'exp' && !hiddenIds.has(t.accountId));
@@ -133,6 +129,7 @@ function txForm(t) {
       <span class="muted" style="font-weight:600">${T('category')}${t._sug ? ` <span class="sugb">${T('sugT')}</span>` : ''}</span><div class="chips" style="margin-top:4px">${cats.map(x => `<span class="chip ${x.id === t.catId ? 'on' : ''}" data-cat="${x.id}">${x.icon} ${esc(nm(x))}</span>`).join('')}</div>
       ${c && c.subs.length ? `<span class="muted" style="font-weight:600">${T('subcat')}</span><div class="chips" style="margin-top:4px"><span class="chip ${!t.sub ? 'on' : ''}" data-subc="">—</span>${c.subs.map(s => `<span class="chip ${s === t.sub ? 'on' : ''}" data-subc="${esc(s)}">${esc(subT(s))}</span>`).join('')}</div>` : ''}`
     }
+    ${hookHTML('txForm:fields', t, type)}
     <label class="f"><span>${T('note')}</span><input class="i" id="tNote" value="${esc(t.note)}" placeholder="${T('notePh')}" autocomplete="off" enterkeyhint="next"></label>
     ${type === 'exp' ? `<label class="f"><span>${T('shopL')}</span><input class="i" id="tShop" value="${esc(t.shop || '')}" placeholder="${T('shopPh')}" autocomplete="off" enterkeyhint="next" maxlength="40"></label>` : ''}
     ${type !== 'tr' ? '<div id="itEd" class="ited"></div>' : ''}
@@ -226,6 +223,7 @@ function txForm(t) {
       $('tAmt').addEventListener('input', syncCur);
       $('tToAmt').addEventListener('input', () => (t._toEdited = true));
     }
+    runHooks('txForm:bind', t, type);
     const keep = () => {
       t.date = $('tDate').value;
       t.amount = $('tAmt').value;
@@ -240,6 +238,7 @@ function txForm(t) {
       t.note = $('tNote').value;
       if ($('tShop')) t.shop = $('tShop').value;
       t.desc = $('tDesc').value;
+      runHooks('txForm:keep', t);
     };
     $('modal')
       .querySelectorAll('[data-ty]')
@@ -791,6 +790,7 @@ function txForm(t) {
       if (t.tags.length) o.tags = t.tags.slice();
       if (t.hist) o.hist = t.hist;
       warrOut(t, o);
+      runHooks('txForm:build', t, o, type);
       if (type !== 'tr') {
         const its = t.its
           ? t.its

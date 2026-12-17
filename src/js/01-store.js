@@ -140,7 +140,7 @@ function migrate() {
     })
   );
 }
-const APPV = '6.3';
+const APPV = '6.4';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS = {
@@ -394,6 +394,7 @@ function buildReminders() {
   warrReminders((id, date, label) => {
     if (date >= today && date <= end) out.push({id, date, title: T('nWarrT'), text: label});
   });
+  runHooks('reminders', out, today, end);
   return out.sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 64);
 }
 function nativeSync() {

@@ -61,6 +61,7 @@ const GD = {
   <details><summary>📸 مسح إيصال</summary><p>في نموذج المعاملة اضغط «صوّر الإيصال». يمكنك تصوير الإيصال الطويل على أجزاء. راجع المبلغ والأصناف قبل الحفظ؛ التطبيق يتعلّم من تصحيحاتك.</p></details>
   <details><summary>🎙️ الإدخال الصوتي</summary><p>اضغط الميكروفون وقل مثلاً «صرفت خمسة وعشرين ألف بنزين». إن ظهر رمز مثل <code>#5</code> فهو سبب الخطأ — أرسله للدعم.</p></details>
   <details><summary>👆 السحب والضغط المطوّل</summary><p>اسحب أي معاملة أو حساب أو قرض أو أصل لليمين أو اليسار لإجراء سريع، أو اضغط مطوّلاً لكل الإجراءات. غيّر الأزرار من المزيد › الإيماءات.</p></details>
+  <details><summary>💳 بطاقة مع كاش معي</summary><p>عدّل الحساب (مثلاً «Card») وفعّل «بطاقة مع كاش منفصل معي». كل تحويل وارد إليه يُحسب <b>كاشاً معك</b> إلا إذا علّمت «أُودع فعلاً في البطاقة». المصروف يُخصم من البطاقة، أو من الكاش إن علّمت «دُفع من الكاش». صفحة الحساب تعرض: المجموع · في البطاقة فعلاً · الكاش معك، مع أزرار الإيداع والسحب والضبط. اضغط «الكاش معك» لترى كل بند.</p></details>
   <details><summary>💎 إضافة أصل</summary><p>الحسابات › الأصول › إضافة أصل. اختر النوع واملأ التفاصيل والحساب التابع له. لشراء أصل من حساب: معاملة نقل › «إلى» › 💎 شراء أصل جديد.</p></details>
   <details><summary>💱 الأسعار والعملات</summary><p>في الأصول › الأسعار: اجعل الدولار والذهب يدوياً أو تلقائياً، واستعمل «إضافة / طرح %» لتقريب سعر البورصة المحلية.</p></details>
   <details><summary>🎯 الميزانية والظروف</summary><p>حدّد مبلغاً لكل فئة؛ في الظروف انقل المبالغ بين الفئات، وفعّل تقريب المصروف ليُدّخر الفرق في هدف.</p></details>
@@ -151,6 +152,7 @@ const GD = {
       b: `<details><summary>📸 Scan a receipt</summary><p>In the entry form tap “Scan receipt”. Long receipts can be shot in parts. Check the amount and items before saving.</p></details>
   <details><summary>🎙️ Voice</summary><p>Tap the mic and say e.g. “spent 25,000 fuel”. A code like <code>#5</code> tells support what failed.</p></details>
   <details><summary>👆 Swipe & hold</summary><p>Swipe any row left or right for quick actions, or hold for all of them. Change them in More › Gestures.</p></details>
+  <details><summary>💳 Card with cash in hand</summary><p>Edit the account (e.g. “Card”) and switch on “Card with separate cash in hand”. Every transfer into it counts as <b>cash with you</b> unless you tick “Really deposited to the card”. Spending comes off the card, or off the cash if you tick “Paid from the cash with me”. The account page shows Total · On the card · Cash with you, with put / take / set buttons. Tap “Cash with you” to see every item.</p></details>
   <details><summary>💎 Add an asset</summary><p>Accounts › Assets › Add asset. To buy one from an account: a transfer › “To” › 💎 Buy a new asset.</p></details>
   <details><summary>💾 Backup & a new phone</summary><p>More › Backup › Create backup with a password; on the new phone, restore from that file.</p></details>`
     },

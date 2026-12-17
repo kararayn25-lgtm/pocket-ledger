@@ -978,83 +978,47 @@ function assetForm(id, fund) {
 }
 
 /* ---------- wiring ---------- */
-const _renderAccounts = renderAccounts;
-renderAccounts = function () {
-  const sub = U.accSub || 'accounts';
-  const tabs = () => {
-    $('subtabs').innerHTML = [
-      ['accounts', 'acSubA'],
-      ['assets', 'acSubS'],
-      ['khums', 'acSubK']
-    ]
-      .map(
-        ([k, l]) => `<button class="${(U.accSub || 'accounts') === k ? 'on' : ''}" data-asub="${k}">${T(l)}</button>`
-      )
-      .join('');
-    $('subtabs')
-      .querySelectorAll('[data-asub]')
-      .forEach(
-        b =>
-          (b.onclick = () => {
-            U.accSub = b.dataset.asub;
-            haptic('light');
-            render();
-          })
-      );
-  };
-  if (!U.acctView && sub === 'assets') {
-    $('title').textContent = T('titleAcc');
-    tabs();
-    return renderAssets();
-  }
-  if (!U.acctView && sub === 'khums' && typeof renderKhums === 'function') {
-    $('title').textContent = T('titleAcc');
-    tabs();
-    return renderKhums();
-  }
-  const r = _renderAccounts.apply(this, arguments);
-  if (U.acctView) return r;
-  tabs();
-  /* the hero's net worth now includes your assets */
-  const at = assetsTotal();
-  if (at > 0) {
-    const an = accNet();
-    const big = $('main').querySelector('.hero [data-explain="nw"] .big');
-    if (big) {
-      big.dataset.count = an + at;
-      big.textContent = fmt(an + at);
-      big.insertAdjacentHTML(
-        'afterend',
-        `<div class="nwinc"><span data-asgo="1">${T('nwInc', fmt(at))} ›</span><span class="nwcash">${T('nwCash', fmt(an))}</span></div>`
-      );
-    }
-    const ab = $('main').querySelector('.hero [data-explain="assets"] b');
-    if (ab) {
-      const pos = S.accounts.reduce((s, a) => {
-        if (isExcl(a)) return s;
-        const b = balance(a.id, null, MAIN());
-        return b > 0 ? s + b : s;
-      }, 0);
-      ab.textContent = fmt(pos + at);
-    }
-    const g = $('main').querySelector('[data-asgo]');
-    if (g)
-      g.onclick = e => {
-        e.stopPropagation();
-        U.accSub = 'assets';
-        render();
-      };
-  }
-  return r;
+const accTitled = fn => () => {
+  $('title').textContent = T('titleAcc');
+  return fn();
 };
+addSubView('accounts', {id: 'assets', label: 'acSubS', render: accTitled(() => renderAssets())});
+/* the Accounts hero's net worth includes your assets */
+hook('accounts:after', () => {
+  const at = assetsTotal();
+  if (!(at > 0)) return;
+  const an = accNet();
+  const big = $('main').querySelector('.hero [data-explain="nw"] .big');
+  if (big) {
+    big.dataset.count = an + at;
+    big.textContent = fmt(an + at);
+    big.insertAdjacentHTML(
+      'afterend',
+      `<div class="nwinc"><span data-asgo="1">${T('nwInc', fmt(at))} ›</span><span class="nwcash">${T('nwCash', fmt(an))}</span></div>`
+    );
+  }
+  const ab = $('main').querySelector('.hero [data-explain="assets"] b');
+  if (ab) {
+    const pos = S.accounts.reduce((s, a) => {
+      if (isExcl(a)) return s;
+      const b = balance(a.id, null, MAIN());
+      return b > 0 ? s + b : s;
+    }, 0);
+    ab.textContent = fmt(pos + at);
+  }
+  const g = $('main').querySelector('[data-asgo]');
+  if (g)
+    g.onclick = e => {
+      e.stopPropagation();
+      U.accSub = 'assets';
+      render();
+    };
+});
 /* tapping "Net worth" lists your assets too */
-const _explain = explain;
-explain = function (kind) {
-  _explain.apply(this, arguments);
+hook('explain:after', (kind, m) => {
   if (kind !== 'nw' && kind !== 'assets') return;
   const live = assetsLive().filter(a => !a.excl && assetVal(a) > 0);
   if (!live.length) return;
-  const m = $('modal');
   const tot = live.reduce((s, a) => s + assetVal(a), 0);
   const big = m.querySelector('[data-count]');
   if (big) {
@@ -1082,7 +1046,7 @@ explain = function (kind) {
         setTimeout(() => assetView(r.dataset.xasset), 300);
       })
   );
-};
+});
 setTimeout(() => {
   try {
     if (S) ratesUpdate(false);
@@ -1128,21 +1092,16 @@ function acctAssetsHTML(id) {
     })
     .join('')}</div></div>`;
 }
-const _renderAccounts2 = renderAccounts;
-renderAccounts = function () {
-  const r = _renderAccounts2.apply(this, arguments);
-  if (U.acctView && U.tab === 'accounts' && !$('acAs')) {
-    const h = acctAssetsHTML(U.acctView);
-    if (h) {
-      const hero = $('main').querySelector('.hero');
-      hero ? hero.insertAdjacentHTML('afterend', h) : $('main').insertAdjacentHTML('beforeend', h);
-      $('acAs')
-        .querySelectorAll('[data-asset]')
-        .forEach(el => (el.onclick = () => assetView(el.dataset.asset)));
-    }
-  }
-  return r;
-};
+hook('account:after', a => {
+  if (U.tab !== 'accounts' || $('acAs')) return;
+  const h = acctAssetsHTML(a.id);
+  if (!h) return;
+  const hero = $('main').querySelector('.hero');
+  hero ? hero.insertAdjacentHTML('afterend', h) : $('main').insertAdjacentHTML('beforeend', h);
+  $('acAs')
+    .querySelectorAll('[data-asset]')
+    .forEach(el => (el.onclick = () => assetView(el.dataset.asset)));
+});
 
 /* ---------- tap Assets total / Total cost / Gain-loss: the exact breakdown ---------- */
 function asHow(a) {

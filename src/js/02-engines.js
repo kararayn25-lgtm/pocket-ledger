@@ -249,12 +249,58 @@ try {
   const a = sc ? String(sc).split(',') : [];
   if (a.length === 4 && a.every(x => /^#[0-9a-f]{6}$/i.test(x))) ACCENTS = {you: a, ...ACCENTS};
 } catch (e) {}
+/* readable colours: an accent is darkened until text in it, and white text on it, reach WCAG AA (4.5:1).
+   Light mode: --accent is used for both. Dark mode: --accent stays bright for text on the dark background,
+   and --accent-solid is a deeper shade for filled buttons and chips with white text. */
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const relLum = c => {
+  const f = x => ((x /= 255) <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+  const [r, g, b] = c.map(f);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const x = relLum(hexRGB(a)),
+    y = relLum(hexRGB(b));
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+function readableShade(hex, against) {
+  let c = hex;
+  for (let k = 1; k > 0.4 && against.some(b => contrast(c, b) < 4.6); k -= 0.01)
+    c =
+      '#' +
+      hexRGB(hex)
+        .map(v =>
+          Math.round(v * k)
+            .toString(16)
+            .padStart(2, '0')
+        )
+        .join('');
+  return c;
+}
+/* dark mode: lighten towards white until text in the accent reads on the dark surfaces */
+function brightShade(hex, against) {
+  let c = hex;
+  for (let k = 0; k < 0.6 && against.some(b => contrast(c, b) < 4.6); k += 0.02)
+    c =
+      '#' +
+      hexRGB(hex)
+        .map(v =>
+          Math.round(v + (255 - v) * k)
+            .toString(16)
+            .padStart(2, '0')
+        )
+        .join('');
+  return c;
+}
 (function () {
   let css = '';
-  for (const [k, [l1, l2, d1, d2]] of Object.entries(ACCENTS)) {
-    css += `:root[data-accent="${k}"]{--accent:${l1};--accent2:${l2}}`;
-    css += `@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"]))[data-accent="${k}"]{--accent:${d1};--accent2:${d2}}}`;
-    css += `:root[data-theme="dark"][data-accent="${k}"]{--accent:${d1};--accent2:${d2}}`;
+  for (let [k, [l1, l2, d1, d2]] of Object.entries(ACCENTS)) {
+    const lt = readableShade(l1, ['#ffffff', '#eef1f6']),
+      ds = readableShade(d1, ['#ffffff']);
+    d1 = brightShade(d1, ['#191919', '#242527', '#2f3134']);
+    css += `:root[data-accent="${k}"]{--accent:${lt};--accent2:${l2};--accent-solid:${lt}}`;
+    css += `@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"]))[data-accent="${k}"]{--accent:${d1};--accent2:${d2};--accent-solid:${ds}}}`;
+    css += `:root[data-theme="dark"][data-accent="${k}"]{--accent:${d1};--accent2:${d2};--accent-solid:${ds}}`;
   }
   const st = document.createElement('style');
   st.textContent = css;

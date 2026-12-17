@@ -135,7 +135,8 @@ function renderToday() {
     return n < 0 ? T('tdLate', -n) : n === 0 ? T('tdToday') : T('tdIn', n);
   };
   const bq = bankPending().length;
-  let o = bq
+  let o = hookHTML('today:top', d);
+  o += bq
     ? `<div class="banner" data-tdbank="1" style="cursor:pointer"><div style="font-size:22px">🏦</div><div class="grow"><b>${T('bkRev', bq)}</b></div><button class="btn sm">${T('bkAdd')}</button></div>`
     : '';
   o += `<div class="card tdhero"><div class="tdtop"><div class="grow"><div class="muted">${esc(hi)} · ${WD(new Date().getDay())} ${fdate(d.td)}</div>
@@ -148,6 +149,7 @@ function renderToday() {
       .slice(0, 6)
       .map(i => `<span class="chip">${esc(i.name)}</span>`)
       .join('')}</div></div>`;
+  o += hookHTML('today:beforeList', d);
   o +=
     `<h3 class="tdh">${T('tdTodayTx')}</h3>` +
     (d.tl.length
@@ -192,6 +194,7 @@ function bindToday(d) {
       U.statSub = 'smart';
       render();
     };
+  runHooks('today:bind', d);
 }
 
 /* ---------- item 11: first-run onboarding (language, currency, passcode, where things are) ---------- */

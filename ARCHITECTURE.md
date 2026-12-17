@@ -42,6 +42,7 @@
 | `26-assets.js` | Assets sub-tab: records, valuation, rates, breakdowns, group/sort/search/filter |
 | `27-khums.js` | Khums sub-tab (Sistani rules by default): Hijri year, per-person calculation, payments, PDF |
 | `28-guide.js` | App guide in More (chapters, search) |
+| `29-card.js` | card account with cash in hand: total · on the card · cash with you (`cardSplit()`) |
 | `30-app-icons.js` | the 100 home-screen icon variants |
 | `99-boot.js` | `startApp()` — runs last |
 
@@ -65,30 +66,48 @@
 4. Strings: add both `I18N.en` and `I18N.ar` keys (`Object.assign(I18N.en, {...})` at the top of a feature file).
    **Key names must be unique.** The linter catches duplicates inside one object; across files, search first.
 
-## 5. Extension points (wrappers)
+## 5. Extension points (hooks)
 
-Newer features extend older screens by wrapping a function. The pattern is:
+Newer features add to older screens through **named hooks**. Older code calls each hook at one fixed place.
+Functions are never wrapped or replaced: the linter refuses that (`no-func-assign`).
 
 ```js
-const _renderGoals = renderGoals;
-renderGoals = function () { const r = _renderGoals.apply(this, arguments); /* add to the page */ return r; };
+hook('goals:after', () => { $('main').insertAdjacentHTML('beforeend', chCardHTML()); chBind(); });
+hook('today:top', d => '<div class="banner">…</div>');            // HTML hooks return a string
+addSubView('budget', {id: 'env', label: 'bEnv', render: () => renderEnv()}, 'goals');   // a new sub-tab
 ```
 
-Current wrappers. Read these before you change the wrapped function:
+- `runHooks(name, ...args)` calls every registered function. If one throws, the error is reported
+  (the tests see it) and the screen still draws.
+- `hookHTML(name, ...args)` joins the HTML the functions return.
+- `addSubView(tab, view, beforeId)` adds a sub-tab to `SUBVIEWS[tab]`. The sub-tab bar and the swipe order
+  (`SUBS`) are both built from this list.
 
-| Wrapped function | Where | Adds |
+| Hook | Called in | Arguments | Used by |
+|---|---|---|---|
+| `report:after` | `renderReport` (11) | — | monthly report button (25) |
+| `goals:after` | `renderGoals` (11) | — | challenges card (25) |
+| `today:top` *(HTML)* | `renderToday` (23), top | `d` | "last month's report" banner (25) |
+| `today:beforeList` *(HTML)* | `renderToday`, before today's list | `d` | "ask" card (25) |
+| `today:bind` | `bindToday` (23), end | `d` | ask card, banner taps (25) |
+| `accounts:after` | `renderAccounts` (12), end | — | net worth incl. assets (26); 💳/💵 line under card accounts (29) |
+| `account:after` | `renderAccountDetail` (12), end | account | the account's assets card (26); card/cash box (29) |
+| `explain:after` | `explain` (03), before the count-up | `kind`, modal | assets in net-worth explanation (26) |
+| `reminders` | `buildReminders` (01), before sorting | `out`, today, end | khums reminders (27) |
+| `acctForm:fields` *(HTML)* | `acctForm` (12), before "leave out" | account | khums owner select (27); card/cash switch (29) |
+| `acctForm:save` | `acctForm` save, before it is stored | account | khums owner (27); `split`, `splitFrom` (29) |
+| `txForm:fields` *(HTML)* | `txForm` (13), before the note | `t`, type | card/cash boxes row (29) |
+| `txForm:bind` | `txForm`, after its listeners | `t`, type | shows the boxes for the chosen accounts (29) |
+| `txForm:keep` | `txForm` `keep()` — before every redraw/save | `t` | remembers the ticks (29) |
+| `txForm:build` | `txForm` `build()`, the saved object `o` | `t`, `o`, type | writes `cardDep` / `cash` (29) |
+
+| Sub-views | Tab | Added by |
 |---|---|---|
-| `renderReport` | `25-money.js` | "monthly report" button |
-| `renderGoals` | `25-money.js` | challenges card |
-| `renderBudget` | `25-money.js` | envelopes / bills sub-tabs |
-| `renderToday`, `bindToday` | `25-money.js` | month-report banner, "ask" card |
-| `renderAccounts` (×2) | `26-assets.js` | Assets/Khums sub-tabs; assets card on an account page |
-| `explain` | `26-assets.js` | assets in the net-worth explanation |
-| `buildReminders` | `27-khums.js` | khums reminders (30 / 7 / 0 days) |
-| `acctForm` | `27-khums.js` | "owner (for khums)" field |
+| `assets`, `khums` | accounts | 26, 27 |
+| `env`, `bills` | budget (before `goals`) | 25 |
 
-Rule: a wrapper must call the original, return its result, and add content only by inserting into the page.
-Add new wrappers to this table.
+To extend a screen that has no hook yet: add one `runHooks('screen:place', …)` line to the old function,
+add a row to this table, then register from your feature file.
 
 ## 6. Everyday commands
 

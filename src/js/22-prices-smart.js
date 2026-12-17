@@ -1172,7 +1172,7 @@ function rpXls(ym, only) {
   const sheet = (n, h, rows) =>
     `<Worksheet ss:Name="${x(n)}"><Table>${hd(h)}${rows.map(r => `<Row>${r.map(cell).join('')}</Row>`).join('')}</Table>${rtl}</Worksheet>`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/><Interior ss:Color="#DDE7FF" ss:Pattern="Solid"/></Style></Styles>
-   ${sheet(T('rpSheetR'), [T('date'), T('rvShop'), T('rvNo'), T('category'), T('subcat'), T('amount'), T('curL'), T('amount') + ' ' + MAIN(), T('account'), T('itT'), T('rpPhotos'), T('warrUntil'), T('retT'), T('description')], R)}
+   ${sheet(T('rpSheetR'), [T('date'), T('rvShop'), T('rvNo'), T('category'), T('subcat'), T('amount'), T('curL'), T('amount') + ' ' + MAIN(), T('account'), T('itT'), T('rpPhotos'), T('warrUntil'), T('retT'), T('desc')], R)}
    ${sheet(T('rpSheetI'), [T('date'), T('rvShop'), T('prItem'), T('prQty'), T('prPrice'), T('amount'), T('curL')], I)}
    ${sheet(
      T('rpSheetS'),

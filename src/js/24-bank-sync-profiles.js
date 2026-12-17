@@ -644,7 +644,7 @@ function profCardHTML() {
   return `<div class="card" data-sec="prof"><h3>🗂️ ${T('prfT')}</h3><div class="muted" style="padding:8px 14px 0">${T('prfH')}</div><div class="list">${profList()
     .map(
       p => `<div class="li"><div class="ic">${esc(p.icon)}</div><div class="grow"><b>${esc(p.name)}</b>${p.id === cur ? ` <span class="badge">✓</span>` : ''}</div>
-    ${p.id !== cur ? `<button class="btn sm" data-prfsw="${p.id}">↪</button>` : ''}<button class="btn ghost sm" data-prfren="${p.id}">✏️</button>${p.id !== 'main' && p.id !== cur ? `<button class="btn ghost sm danger" data-prfdel="${p.id}">🗑️</button>` : ''}</div>`
+    ${p.id !== cur ? `<button class="btn sm" data-prfsw="${p.id}" aria-label="↪ ${esc(p.name || '')}">↪</button>` : ''}<button class="btn ghost sm" data-prfren="${p.id}" aria-label="${T('edit')}" title="${T('edit')}">✏️</button>${p.id !== 'main' && p.id !== cur ? `<button class="btn ghost sm danger" data-prfdel="${p.id}">🗑️</button>` : ''}</div>`
     )
     .join('')}</div>
    <div style="padding:10px 14px 14px"><button class="btn ghost sm" id="prfAdd">＋ ${T('prfAdd')}</button></div></div>`;

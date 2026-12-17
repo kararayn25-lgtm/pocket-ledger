@@ -88,6 +88,7 @@ function render() {
     !(U.tab === 'stats' && U.statSub !== 'cats') &&
     !(U.tab === 'budget' && U.budSub === 'goals');
   $('mnav').style.visibility = showNav ? 'visible' : 'hidden';
+  $('mnav').style.display = showNav ? '' : 'none'; /* hidden nav gives its room to the title */
   $('period').textContent = isYearly() ? U.y : MS(U.m) + ' ' + U.y;
   $('fab').style.display =
     U.tab === 'tx' || (U.tab === 'accounts' && !U.acctView) || (U.tab === 'loans' && !U.loanView) ? 'block' : 'none';
@@ -116,7 +117,8 @@ function render() {
     .querySelectorAll('button')
     .forEach(b => {
       if (b.querySelector('.si')) return;
-      const k = b.dataset.sub || b.dataset.ssub || b.dataset.bsub || b.dataset.lfilter || b.dataset.lsub;
+      const k =
+        b.dataset.sub || b.dataset.ssub || b.dataset.bsub || b.dataset.asub || b.dataset.lfilter || b.dataset.lsub;
       const ic = SUBI[k];
       if (ic) {
         b.title = b.textContent.trim();
@@ -167,8 +169,65 @@ const SUBI = {
   closed: '✅',
   schedule: '🗓️',
   payments: '💳',
-  balanceChart: '📈'
+  balanceChart: '📈',
+  accounts: '🏦',
+  assets: '💎',
+  khums: '🕌',
+  env: '✉️',
+  bills: '🧾'
 };
+/* ================= Extension points =================
+   Newer features add to older screens here, instead of wrapping their functions.
+   - hook(name, fn): register. The screen calls the hook at one fixed, named place (see ARCHITECTURE.md).
+   - runHooks(name, ...args): call every fn; a failing one is reported but the screen still draws.
+   - hookHTML(name, ...args): the same, joining the HTML strings the fns return.
+   - addSubView(tab, view, beforeId): a sub-tab for an older tab: {id, label (i18n key), render()}. */
+const HOOKS = {};
+function hook(name, fn) {
+  (HOOKS[name] = HOOKS[name] || []).push(fn);
+}
+function runHooks(name, ...args) {
+  for (const fn of HOOKS[name] || [])
+    try {
+      fn(...args);
+    } catch (e) {
+      setTimeout(() => {
+        throw e;
+      });
+    }
+}
+function hookHTML(name, ...args) {
+  let h = '';
+  for (const fn of HOOKS[name] || [])
+    try {
+      h += fn(...args) || '';
+    } catch (e) {
+      setTimeout(() => {
+        throw e;
+      });
+    }
+  return h;
+}
+const SUBVIEWS = {
+  accounts: [{id: 'accounts', label: 'acSubA'}],
+  budget: [
+    {id: 'budget', label: 'bBudget'},
+    {id: 'goals', label: 'bGoals', render: () => renderGoals()}
+  ]
+};
+function addSubView(tab, view, beforeId) {
+  const l = SUBVIEWS[tab],
+    i = beforeId ? l.findIndex(x => x.id === beforeId) : -1;
+  if (i < 0) l.push(view);
+  else l.splice(i, 0, view);
+  if (SUBS[tab]) SUBS[tab] = l.map(x => x.id);
+}
+function subBarHTML(tab, cur, attr) {
+  return SUBVIEWS[tab]
+    .map(v => `<button class="${cur === v.id ? 'on' : ''}" data-${attr}="${v.id}">${T(v.label)}</button>`)
+    .join('');
+}
+const subViewOf = (tab, cur) => SUBVIEWS[tab].find(v => v.id === cur && v.render);
 const SUBS = {
   tx: ['daily', 'calendar', 'weekly', 'monthly', 'notes'],
   stats: ['cats', 'insights', 'smart', 'prices', 'report', 'forecast'],
@@ -521,6 +580,7 @@ function explain(kind) {
   openModal(
     `<h2><span>${title}</span><button class="iconbtn" data-close>✕</button></h2><div class="muted" style="font-weight:600">${T('xFrom')}</div><div style="font-size:26px;font-weight:700;margin:2px 0 6px;letter-spacing:-.5px" class="${total < 0 ? 'exp' : ''}" data-count="${total}">${fmt(total)}</div>${body}`
   );
+  runHooks('explain:after', kind, $('modal'));
   animateCounts();
 }
 function setSummary(t, extra, list, range) {

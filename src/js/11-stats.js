@@ -227,7 +227,7 @@ function bars(pts, live) {
       if (h > 0)
         b += `<path class="gb" style="animation-delay:${i * 0.04}s" d="M${x + dx} ${H - B} V${y + rr} q0 -${rr} ${rr} -${rr} H${x + dx + bw - rr} q${rr} 0 ${rr} ${rr} V${H - B} Z" fill="${c}"/>`;
       if (live && v > 0)
-        b += `<text class="bv" x="${x + dx + bw / 2}" y="${Math.max(12, y - 5)}" text-anchor="middle" font-size="${pts.length > 6 ? 12 : 11}" fill="${c}">${esc(compact(v))}</text>`;
+        b += `<text class="bv" x="${x + dx + bw / 2}" y="${Math.max(12, y - 5)}" text-anchor="middle" font-size="${pts.length > 6 ? 13 : 12}" fill="${c}">${esc(compact(v))}</text>`;
     });
     b += `<text class="bl" x="${x}" y="${H - 7}" text-anchor="middle" font-size="${fs}" fill="var(--text-2)">${esc(p.l)}</text>`;
     g += live ? `<g class="bg" data-bk="${i}">${b}</g>` : b;
@@ -506,6 +506,7 @@ function renderReport() {
     $('rpTo').onchange = up;
   }
   $('rpPrint').onclick = printPage;
+  runHooks('report:after');
 }
 function printPage() {
   if (window.AndroidBridge && AndroidBridge.print) {
@@ -723,6 +724,7 @@ function renderGoals() {
       : `<div class="card"><div class="empty"><span class="big">🎯</span>${T('goalNone')}</div></div>`
   }`;
   $('gNew').onclick = () => goalForm();
+  runHooks('goals:after');
 }
 const GICONS = ['🎯', '🛟', '🚗', '🏠', '🕋', '✈️', '🎓', '💍', '📱', '💻', '🏥', '🎁'];
 function goalForm(g) {

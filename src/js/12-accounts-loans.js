@@ -2,6 +2,10 @@
 function renderAccounts() {
   $('title').textContent = T('titleAcc');
   if (U.acctView) return renderAccountDetail();
+  const sub = U.accSub || 'accounts';
+  if (SUBVIEWS.accounts.length > 1) $('subtabs').innerHTML = subBarHTML('accounts', sub, 'asub');
+  const view = subViewOf('accounts', sub);
+  if (view) return view.render();
   let assets = 0,
     liab = 0;
   const bal = {};
@@ -52,6 +56,7 @@ function renderAccounts() {
   $('addAcct').onclick = () => acctForm();
   $('addTransfer').onclick = () => txForm({type: 'tr'});
   $('mgGroups').onclick = groupManager;
+  runHooks('accounts:after');
 }
 function renderAccountDetail() {
   const a = acc(U.acctView);
@@ -109,6 +114,7 @@ function renderAccountDetail() {
         note: T('payCard')
       });
     };
+  runHooks('account:after', a);
 }
 function acctForm(a, gid) {
   const isNew = !a;
@@ -129,6 +135,7 @@ function acctForm(a, gid) {
    <label class="f" style="grid-column:1/-1"><span>${T('opening')} (<b id="aCurL">${a.cur}</b>)</span><input type="text" inputmode="decimal" data-money class="i" id="aInit" value="${a.initial}"></label></div>
    <div class="f" style="margin-bottom:12px"><span class="muted" style="font-weight:600">${T('otherOpen')}</span><div id="aInits"></div><button type="button" class="btn ghost sm" id="aAddCur" style="margin-top:6px">${T('addCurBal')}</button></div>
    <label class="f" id="limWrap"><span>${T('limit')}</span><input type="text" inputmode="decimal" data-money class="i" id="aLimit" value="${a.limit || 0}"></label>
+   ${hookHTML('acctForm:fields', a)}
    <label class="f"><input type="checkbox" id="aHidden" ${a.hidden ? 'checked' : ''}> ${T('excl')}</label>
    <div class="row"><button class="btn" id="aSave">${T('save')}</button>${!isNew ? `<button class="btn danger" id="aDel">${T('del')}</button>` : ''}</div>`);
   const updLim = () => ($('limWrap').style.display = grp($('aGroup').value)?.type === 'card' ? 'block' : 'none');
@@ -213,6 +220,7 @@ function acctForm(a, gid) {
     });
     if (Object.keys(ini).length) a.inits = ini;
     else delete a.inits;
+    runHooks('acctForm:save', a);
     if (isNew) S.accounts.push(a);
     save();
     closeModal();

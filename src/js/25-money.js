@@ -831,22 +831,18 @@ function lastMonthYM() {
   }
   return [y, m];
 }
-const _renderReport = renderReport;
-renderReport = function () {
-  const r = _renderReport.apply(this, arguments);
+hook('report:after', () => {
   const p = $('rpPrint');
-  if (p && !$('mrPrint')) {
-    p.insertAdjacentHTML(
-      'beforebegin',
-      `<button class="btn sm" id="mrPrint" style="margin-inline-end:6px">📄 ${T('mrBtn')}</button>`
-    );
-    $('mrPrint').onclick = () => {
-      const d = parseD(rpRange().a);
-      monthReport(d.getFullYear(), d.getMonth());
-    };
-  }
-  return r;
-};
+  if (!p || $('mrPrint')) return;
+  p.insertAdjacentHTML(
+    'beforebegin',
+    `<button class="btn sm" id="mrPrint" style="margin-inline-end:6px">📄 ${T('mrBtn')}</button>`
+  );
+  $('mrPrint').onclick = () => {
+    const d = parseD(rpRange().a);
+    monthReport(d.getFullYear(), d.getMonth());
+  };
+});
 
 /* ---------- 26 · envelopes + round-up ---------- */
 const ymKey = (y, m) => `${y}-${pad2(m + 1)}`;
@@ -1346,56 +1342,22 @@ function chForm() {
     render();
   };
 }
-const _renderGoals = renderGoals;
-renderGoals = function () {
-  const r = _renderGoals.apply(this, arguments);
+hook('goals:after', () => {
   $('main').insertAdjacentHTML('beforeend', chCardHTML());
   chBind();
-  return r;
-};
+});
 
 /* ---------- wiring: budget sub-tabs, Today extras ---------- */
-SUBS.budget = ['budget', 'env', 'bills', 'goals'];
-const _renderBudget = renderBudget;
-renderBudget = function () {
-  if (U.budSub === 'env' || U.budSub === 'bills') {
-    $('title').textContent = T('titleBudget');
-    $('subtabs').innerHTML = [
-      ['budget', 'bBudget'],
-      ['env', 'bEnv'],
-      ['bills', 'bBills'],
-      ['goals', 'bGoals']
-    ]
-      .map(([k, l]) => `<button class="${U.budSub === k ? 'on' : ''}" data-bsub="${k}">${T(l)}</button>`)
-      .join('');
-    return U.budSub === 'env' ? renderEnv() : renderBills();
-  }
-  const r = _renderBudget.apply(this, arguments);
-  $('subtabs').innerHTML = [
-    ['budget', 'bBudget'],
-    ['env', 'bEnv'],
-    ['bills', 'bBills'],
-    ['goals', 'bGoals']
-  ]
-    .map(([k, l]) => `<button class="${U.budSub === k ? 'on' : ''}" data-bsub="${k}">${T(l)}</button>`)
-    .join('');
-  return r;
-};
-const _renderToday = renderToday,
-  _bindToday = bindToday;
-renderToday = function () {
-  const r = _renderToday.apply(this, arguments);
+addSubView('budget', {id: 'env', label: 'bEnv', render: () => renderEnv()}, 'goals');
+addSubView('budget', {id: 'bills', label: 'bBills', render: () => renderBills()}, 'goals');
+/* Today: the "last month's report is ready" banner on top, the "ask" card before today's list */
+hook('today:top', () => {
   const [y, m] = lastMonthYM();
-  let ban = '';
   if (new Date().getDate() <= 7 && S.settings.mrSeen !== ymKey(y, m) && S.tx.some(t => t.date.startsWith(ymKey(y, m))))
-    ban = `<div class="banner" data-tdmr="1" style="cursor:pointer;background:color-mix(in srgb,var(--accent) 12%,var(--surface))"><div style="font-size:22px">📄</div><div class="grow"><b>${T('mrReady', MN(m))}</b></div><button class="btn sm">${T('mrOpen')}</button></div>`;
-  const i = r.html.indexOf('<h3 class="tdh">');
-  const ask = askCardHTML();
-  r.html = ban + (i >= 0 ? r.html.slice(0, i) + ask + r.html.slice(i) : r.html + ask);
-  return r;
-};
-bindToday = function (d) {
-  const r = _bindToday.apply(this, arguments);
+    return `<div class="banner" data-tdmr="1" style="cursor:pointer;background:color-mix(in srgb,var(--accent) 12%,var(--surface))"><div style="font-size:22px">📄</div><div class="grow"><b>${T('mrReady', MN(m))}</b></div><button class="btn sm">${T('mrOpen')}</button></div>`;
+});
+hook('today:beforeList', () => askCardHTML());
+hook('today:bind', () => {
   askBind();
   const b = $('main').querySelector('[data-tdmr]');
   if (b)
@@ -1403,5 +1365,4 @@ bindToday = function (d) {
       const [y, m] = lastMonthYM();
       monthReport(y, m);
     };
-  return r;
-};
+});

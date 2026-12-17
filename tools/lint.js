@@ -40,7 +40,7 @@ const msgs = linter.verify(code, {
     'no-cond-assign': ['error', 'except-parens'],
     'no-compare-neg-zero': 'error',
     'no-sparse-arrays': 'error',
-    'no-func-assign': 'off'         // wrappers (see ARCHITECTURE.md "Extension points") reassign functions on purpose
+    'no-func-assign': 'error'       // do not wrap/replace a function: add a hook instead (ARCHITECTURE.md §5)
   }
 });
 for (const m of msgs) console.log(`${where(m.line)}:${m.column}  ${m.ruleId || 'syntax'}  ${m.message}`);
