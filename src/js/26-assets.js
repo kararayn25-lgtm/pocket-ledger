@@ -133,7 +133,7 @@ function assetView(id){const a=(S.assets||[]).find(x=>x.id===id);if(!a)return;co
   if(a.kind==='inv'){R(T('asUnits'),a.units||'');R(T('asUPrice'),+a.uprice>0?fmt(+a.uprice,a.cur||MAIN()):'')}
   if(a.kind==='car'){R(T('asModel'),esc(a.model||''));R(T('asYear'),a.year||'');R(T('asDep'),+a.dep>0?a.dep+'%':'')}
   if(a.kind==='prop'||a.kind==='land')R(T('asArea'),a.area||'');
-  R(T('asOwn'),a.accId&&acc(a.accId)?esc(nm(acc(a.accId))):'');if(typeof khSt==='function'&&!a.sold)R('🕌 '+T('khStH'),T(khStL[khSt(a)])+(khSt(a)==='khumsed'?' · '+T('khAsB',fmt(khAB(a))):''));const ft=a.fundTx&&S.tx.find(x=>x.id===a.fundTx);if(ft)R(T('transfer'),T('asFund',fmt(ft.amount,txCur(ft)),esc(nm(acc(ft.accountId)))));R(T('asRef'),esc(a.ref||''));R(T('asLoc'),esc(a.loc||''));R(T('asBuy'),a.buy?fdate(a.buy)+' · '+asHeld(a):'');R(T('asCost'),+a.cost>0?fmt(+a.cost,a.costCur||a.cur||MAIN()):'');
+  R(T('asOwn'),a.accId&&acc(a.accId)?esc(nm(acc(a.accId))):'');if(typeof khSt==='function'&&!a.sold){R('🕌 '+T('khUseH'),T(khStL[khUse(a)]));R('🕌 '+T('khSrcH'),T(khSrcL[khSrc(a)])+(khSrc(a)==='m'?' · '+T('khAsP',fmt(khKP(a))):''));if(a.khBase!=null)R('🕌 '+T('khStK'),T('khAsB',fmt(+a.khBase))+(a.khAt?' · '+a.khAt:''))}const ft=a.fundTx&&S.tx.find(x=>x.id===a.fundTx);if(ft)R(T('transfer'),T('asFund',fmt(ft.amount,txCur(ft)),esc(nm(acc(ft.accountId)))));R(T('asRef'),esc(a.ref||''));R(T('asLoc'),esc(a.loc||''));R(T('asBuy'),a.buy?fdate(a.buy)+' · '+asHeld(a):'');R(T('asCost'),+a.cost>0?fmt(+a.cost,a.costCur||a.cur||MAIN()):'');
   R(T('asRent'),+a.rent>0?fmt(+a.rent,a.cur||MAIN()):'');R(T('asNotes'),esc(a.notes||'').replace(/\n/g,'<br>'));
   const hv=(a.hist||[]).map(x=>x.v);const d=v-c;
   openModal(`<h2>${K[0]} ${esc(a.name||T(K[1]))}<button class="iconbtn" data-close>✕</button></h2>
@@ -191,16 +191,23 @@ function assetForm(id,fund){const old=(S.assets||[]).find(x=>x.id===id);
    <div data-for="prop land inv other car">${F('asRn',T('asRent'),a.rent,{num:1,money:1})}</div>
    ${F('asL',T('asLoc'),a.loc)}${F('asR',T('asRef'),a.ref)}
    <label class="f"><span>${T('asNotes')}</span><textarea class="i" id="asNo" rows="2">${esc(a.notes)}</textarea></label>
-   ${typeof khStL!=='undefined'?`<span class="muted" style="font-weight:600">🕌 ${T('khStH')}</span><div class="seg" id="asKs" style="margin:6px 0 4px">${['used','unused','khumsed'].map(s=>`<button type="button" data-ks="${s}">${T(khStL[s])}</button>`).join('')}</div><div class="muted" style="font-size:12px;margin-bottom:8px">${T('khStHelp')}</div>${khPs().length>1?khOwnerSel(a,'asKhO').replace('value="none"','value="none" hidden'):''}`:''}
+   ${typeof khStL!=='undefined'?`<span class="muted" style="font-weight:600">🕌 ${T('khStH')}</span><div class="seg" id="asKs" style="margin:6px 0 4px">${['used','unused'].map(s=>`<button type="button" data-ks="${s}">${T(khStL[s])}</button>`).join('')}</div>
+   <span class="muted" style="font-size:12.5px">${T('khSrcH')}</span><div class="seg" id="asKsr" style="margin:4px 0 4px">${['k','n','m'].map(s=>`<button type="button" data-ksr="${s}">${T(khSrcL[s])}</button>`).join('')}</div>
+   <label class="f" id="asKpW"><span>${T('khPartQ')} (${MAIN()})</span><input class="i" data-money inputmode="decimal" id="asKp" value="${a.khPart||''}"></label><div class="muted" id="asKsg" style="font-size:12px"></div>
+   <div class="muted" style="font-size:12px;margin-bottom:8px">${T('khStHelp')}</div>${khPs().length>1?khOwnerSel(a,'asKhO').replace('value="none"','value="none" hidden'):''}`:''}
    <div class="switch" style="margin:6px 0 10px"><div>${T('asExcl')}</div><label class="tg"><input type="checkbox" id="asEx" ${a.excl?'checked':''}><span></span></label></div>
    <div class="row"><button class="btn" id="asSave">${T('asSave')}</button></div>`);
-  let kind=a.kind,kst=a.khSt||'';const ksh=()=>{if(!$('asKs'))return;const v=kst||khDefSt({kind});$('asKs').querySelectorAll('[data-ks]').forEach(b=>b.classList.toggle('on',b.dataset.ks===v))};
-  if($('asKs'))$('asKs').querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>{kst=b.dataset.ks;ksh()});
+  let kind=a.kind,kst=old&&typeof khUse==='function'?(old.khUse||old.khSt?khUse(old):''):'',ksr=old&&typeof khSrc==='function'&&(old.khSrc||old.khSt)?khSrc(old):'';
+  /* buying through a transfer: suggest the source from the khumsed money you hold */
+  const sg=fund&&typeof khSuggest==='function'?khSuggest(fund.accountId,+fund.amount||0):null;if(sg&&!ksr){ksr=sg.src;if(sg.part&&$('asKp'))$('asKp').value=sg.part}if(fund&&!kst)kst='unused';
+  if(sg&&$('asKsg'))$('asKsg').textContent=T('khSugg',plain(fmt(sg.av)));
+  const ksh=()=>{if(!$('asKs'))return;const v=kst||khDefSt({kind});$('asKs').querySelectorAll('[data-ks]').forEach(b=>b.classList.toggle('on',b.dataset.ks===v));const r=ksr||'n';$('asKsr').querySelectorAll('[data-ksr]').forEach(b=>b.classList.toggle('on',b.dataset.ksr===r));$('asKpW').style.display=r==='m'?'':'none'};
+  if($('asKs')){$('asKs').querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>{kst=b.dataset.ks;ksh()});$('asKsr').querySelectorAll('[data-ksr]').forEach(b=>b.onclick=()=>{ksr=b.dataset.ksr;ksh()})}
   const sh=()=>{ksh();$('modal').querySelectorAll('[data-for]').forEach(el=>el.style.display=el.dataset.for.split(' ').includes(kind)?'':'none')};sh();
   $('asK').querySelectorAll('[data-ak]').forEach(c=>c.onclick=()=>{kind=c.dataset.ak;$('asK').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));sh()});
   $('asSave').onclick=()=>{const n=x=>{const v=calc($(x).value);return v>0?v:''};const o=Object.assign({},old||{},{id:old?old.id:uid(),kind,name:$('asN').value.trim().slice(0,50),ts:old?old.ts:Date.now(),mt:Date.now(),
       cost:n('asC'),costCur:$('asCc').value,buy:$('asB').value||'',loc:$('asL').value.trim().slice(0,80),ref:$('asR').value.trim().slice(0,60),notes:$('asNo').value.trim().slice(0,500),excl:$('asEx').checked,accId:$('asOw').value||''});if(!o.accId)delete o.accId;
-    if($('asKs')){if(kst&&kst!==(old&&old.khSt)){o.khSt=kst;if(kst!=='khumsed'){delete o.khBase;delete o.khAt}}}if($('asKhO')){if($('asKhO').value==='me')delete o.khOwner;else o.khOwner=$('asKhO').value}
+    if($('asKs')&&(kst||ksr)){const pt=ksr==='m'?calc($('asKp').value)||0:null;if(ksr==='m'&&!(pt>0))return toast(T('khPartQ'));khSet(o,{use:kst||khUse(o),src:ksr||khSrc(o),part:pt})}if($('asKhO')){if($('asKhO').value==='me')delete o.khOwner;else o.khOwner=$('asKhO').value}
     ['qty','unit','karat','pieces','form','units','uprice','model','year','area','value','dep','rent'].forEach(k=>delete o[k]);
     if(kind==='gold'||kind==='silver'){o.qty=n('asW');o.unit=$('asU').value;if(!o.qty)return toast(T('invalidAmt'));if(kind==='gold'){o.karat=+$('asKt').value;o.form=+$('asFm').value;if(n('asPc'))o.pieces=n('asPc')}}
     else if(kind==='cash'){o.qty=n('asQ');o.cur=$('asQc').value;if(!o.qty)return toast(T('invalidAmt'));if(!ensureRate(o.cur))return}

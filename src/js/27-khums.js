@@ -2,7 +2,7 @@
 Object.assign(I18N.en,{acSubK:'Khums',cKhums:'Religious dues',khMe:'Me',khT:'Khums due',khEst:'Estimate so far',khImam:'Imam’s share',khSada:'Sadah’s share',khHead:'Year head',khIn:'in {0} days',khToday:'today',khOver:'{0} days ago — close this year',khUnconf:'not confirmed',khConf:'Confirm the date',khConfH:'Moon sighting can shift it a day. Check the date with your marja’s office and correct it.',
   khSetT:'Set up your khums year',khSetS:'Pick your khums year head (the Hijri day you started earning, or the day you set with your wakeel). Everything stays on this phone.',khDay:'Day',khMonth:'Month',khGreg:'Gregorian date of the next year head',khBaseQ:'Money already khumsed in your accounts now',khBaseH:'If you paid khums before, the amount left after paying is khumsed. Leave 0 if not.',khStart:'Start',
   khCash:'Cash in the accounts',khBase:'Already khumsed',khBuyK:'Spent on khumsed assets this year',khEx:'Exempt income this year',khSoldK:'Khumsed part of assets sold',khPrev:'Earlier khums not paid yet',khCashS:'Cash surplus',khAs:'Assets',khAsD:'Assets due',khDebt:'Debts deducted',khTax:'Subject to khums',khRate:'× 20%',
-  khStU:'Used (provision)',khStN:'Not used',khStK:'Khumsed',khStH:'Khums status',khStHelp:'Used = part of your yearly provision (home, car, jewellery worn): no khums. Not used = bought with un-khumsed money and not used: khums on its whole value once, then only on any increase. Khumsed = bought with khumsed money: only the increase.',
+  khStU:'Used (provision)',khStN:'Not used',khStK:'Khumsed',khStM:'Mixed',khUseH:'Use',khSrcH:'Bought with',khSrcK:'Khumsed money',khSrcN:'Un-khumsed money',khSrcM:'Mixed',khPartQ:'How much of the price was khumsed money?',khSugg:'💡 Suggested: {0} khumsed money is in your accounts',khAsP:'khumsed part {0}',khStH:'Khums status',khStHelp:'Use: used (home, car, jewellery worn) has no khums. Not used: khums is due. Bought with: khumsed money → only the increase; un-khumsed money → its whole value once, then only the increase; mixed → the un-khumsed part and the increase.',
   khAsV:'value {0}',khAsB:'khumsed {0}',khAsDue:'due on {0}',khNoAs:'No assets for this person.',khNoAcc:'No accounts belong to this person yet.',khDebtN:'No debts recorded.',khDed:'Deduct',
   khClose:'✅ Close khums year {0}',khCloseQ:'Close year {0}?\nKhums due: {1}\nThe khumsed amount and the assets’ status will be updated.',khEarly:'The year head hasn’t come yet. Close now with today’s figures?',khClosed:'Year {0} closed',
   khYears:'Years',khPaid:'Paid {0}',khLeft:'Left {0}',khDone:'Fully paid',khPay:'Pay',khPayT:'Pay khums · {0}',khFrom:'From account',khShare:'Share',khBoth:'Both',khTo:'Paid to (wakeel / sayyid)',khPdf:'PDF',khUndo:'Undo closing',khUndoQ:'Undo closing year {0}? Its payments will be deleted too.',khPayNote:'Khums {0}',khPayDel:'Delete this payment?',
@@ -14,7 +14,7 @@ Object.assign(I18N.en,{acSubK:'Khums',cKhums:'Religious dues',khMe:'Me',khT:'Khu
 Object.assign(I18N.ar,{acSubK:'الخمس',cKhums:'حقوق شرعية',khMe:'أنا',khT:'الخمس المستحق',khEst:'تقدير حتى الآن',khImam:'سهم الإمام',khSada:'سهم السادة',khHead:'رأس السنة',khIn:'بعد {0} يوماً',khToday:'اليوم',khOver:'منذ {0} يوماً — اعتمد حساب هذه السنة',khUnconf:'غير مؤكَّد',khConf:'تأكيد التاريخ',khConfH:'قد تختلف رؤية الهلال يوماً. تأكد من التاريخ عند مكتب مرجعك وصحّحه.',
   khSetT:'اضبط سنتك الخمسية',khSetS:'اختر رأس سنتك الخمسية (اليوم الهجري الذي بدأت فيه الكسب، أو الذي حددته مع الوكيل). كل شيء يبقى في هاتفك.',khDay:'اليوم',khMonth:'الشهر',khGreg:'التاريخ الميلادي لرأس السنة القادم',khBaseQ:'المبلغ المخمّس الموجود الآن في حساباتك',khBaseH:'إذا دفعت الخمس سابقاً فالمبلغ الباقي بعد الدفع مخمّس. اتركه 0 إن لم يوجد.',khStart:'ابدأ',
   khCash:'النقد في الحسابات',khBase:'المخمّس سابقاً',khBuyK:'صُرف على أصول مخمّسة هذه السنة',khEx:'واردات معفاة هذه السنة',khSoldK:'الجزء المخمّس من أصول بيعت',khPrev:'خمس سابق لم يُدفع',khCashS:'فائض النقد',khAs:'الأصول',khAsD:'خمس الأصول',khDebt:'ديون مطروحة',khTax:'المبلغ الخاضع للخمس',khRate:'× 20%',
-  khStU:'مستخدم (مؤونة)',khStN:'غير مستخدم',khStK:'مخمّس',khStH:'الحالة الخمسية',khStHelp:'مستخدم = من مؤونة السنة (بيت السكن، السيارة، ذهب الزينة): لا خمس فيه. غير مستخدم = اشتُري بمال غير مخمّس ولم يُستعمل: يُخمّس بكامل قيمته مرة، ثم الزيادة فقط. مخمّس = اشتُري بمال مخمّس: تُخمّس الزيادة فقط.',
+  khStU:'مستخدم (مؤونة)',khStN:'غير مستخدم',khStK:'مخمّس',khStM:'مختلط',khUseH:'الاستعمال',khSrcH:'اشتُري بـ',khSrcK:'مال مخمّس',khSrcN:'مال غير مخمّس',khSrcM:'مختلط',khPartQ:'كم من الثمن كان مالاً مخمّساً؟',khSugg:'💡 اقتراح: في حساباتك {0} مال مخمّس',khAsP:'الجزء المخمّس {0}',khStH:'الحالة الخمسية',khStHelp:'الاستعمال: المستخدم (بيت السكن، السيارة، ذهب الزينة) لا خمس فيه، وغير المستخدم يُخمّس. اشتُري بـ: مال مخمّس ← الزيادة فقط؛ مال غير مخمّس ← كامل قيمته مرة ثم الزيادة فقط؛ مختلط ← الجزء غير المخمّس والزيادة.',
   khAsV:'القيمة {0}',khAsB:'مخمّس {0}',khAsDue:'يُخمّس {0}',khNoAs:'لا توجد أصول لهذا الشخص.',khNoAcc:'لا توجد حسابات تابعة لهذا الشخص بعد.',khDebtN:'لا توجد ديون مسجلة.',khDed:'يُطرح',
   khClose:'✅ اعتماد حساب سنة {0}',khCloseQ:'اعتماد حساب سنة {0}؟\nالخمس المستحق: {1}\nسيُحدَّث المبلغ المخمّس والحالة الخمسية للأصول.',khEarly:'لم يحن رأس السنة بعد. هل تريد الاعتماد الآن بأرقام اليوم؟',khClosed:'اعتُمد حساب سنة {0}',
   khYears:'السنوات',khPaid:'دُفع {0}',khLeft:'الباقي {0}',khDone:'مدفوع بالكامل',khPay:'دفع',khPayT:'دفع الخمس · {0}',khFrom:'من حساب',khShare:'السهم',khBoth:'كلاهما',khTo:'دُفع إلى (الوكيل / السيد)',khPdf:'PDF',khUndo:'إلغاء الاعتماد',khUndoQ:'إلغاء اعتماد سنة {0}؟ ستُحذف دفعاتها أيضاً.',khPayNote:'خمس {0}',khPayDel:'حذف هذه الدفعة؟',
@@ -50,11 +50,18 @@ const khPN=p=>p?(p.name||(p.me?T('khMe'):'?')):'';
 const khYs=()=>(S.khY=S.khY||[]);
 const accOwner=a=>a.khOwner||'me';
 const asOwner=a=>{if(a.khOwner)return a.khOwner;const x=a.accId&&acc(a.accId);return x?accOwner(x):'me'};
+/* two questions per asset: is it used (provision)? and what money bought it? — older single status (khSt) is read as both */
 const khDefSt=a=>['car','prop'].includes(a.kind)?'used':'unused';
-const khSt=a=>a.khSt||khDefSt(a);
-const khAB=a=>a.khBase!=null?+a.khBase:(assetCost(a)||assetVal(a));
-const khStL={used:'khStU',unused:'khStN',khumsed:'khStK'};
-const khStC={used:'#64748b',unused:'#ea580c',khumsed:'#16a34a'};
+const khUse=a=>a.khUse||(a.khSt==='used'?'used':a.khSt?'unused':khDefSt(a));
+const khSrc=a=>a.khSrc||(a.khSt==='khumsed'?'k':'n');
+const khKP=a=>{const s=khSrc(a),c=assetCost(a)||assetVal(a);return s==='k'?c:s==='m'?Math.min(c||1e15,+a.khPart||0):0};
+const khSt=a=>khUse(a)==='used'?'used':a.khBase!=null?'khumsed':khSrc(a)==='k'?'khumsed':khSrc(a)==='m'?'mixed':'unused';
+const khAB=a=>a.khBase!=null?+a.khBase:khKP(a);
+const khStL={used:'khStU',unused:'khStN',khumsed:'khStK',mixed:'khStM'};
+const khStC={used:'#64748b',unused:'#ea580c',khumsed:'#16a34a',mixed:'#d97706'};
+const khSrcL={k:'khSrcK',n:'khSrcN',m:'khSrcM'};const khSrcC={k:'#16a34a',n:'#ea580c',m:'#d97706'};
+/* what the fund account's owner has khumsed: a suggestion for "bought with" */
+function khSuggest(accId,amt){const x=acc(accId);const p=khPer(x?accOwner(x):'me');const av=p&&p.hm?Math.max(0,+p.base||0):0;if(!av)return null;return av>=amt?{src:'k',av}:{src:'m',part:Math.round(av),av}}
 function khOwnerSel(o,id){const ps=khPs();return `<label class="f"><span>${T('khOwner')}</span><select class="i" id="${id||'aKhO'}">${ps.map(p=>`<option value="${p.id}" ${(o.khOwner||'me')===p.id?'selected':''}>${esc(khPN(p))}</option>`).join('')}<option value="none" ${o.khOwner==='none'?'selected':''}>${T('khNotMine')}</option></select></label>`}
 function khCatId(){let c=S.categories.exp.find(x=>x.key==='cKhums');if(!c){c={id:uid(),icon:'🕌',key:'cKhums',name:I18N.en.cKhums,subs:[]};S.categories.exp.push(c)}return c.id}
 
@@ -74,14 +81,15 @@ function khCalc(p,d,a0){const pid=p.id;const accs=S.accounts.filter(a=>!a.loanId
   const exC=new Set(S.settings.khEx||[]);const exT=g=>/^(مخمس|مخمّس|khumsed|khums)$/i.test(String(g).replace(/^#/,''));
   const exL=S.tx.filter(t=>t.type==='inc'&&ids.has(t.accountId)&&t.date>a0&&t.date<=d&&(exC.has(t.catId)||(t.tags||[]).some(exT))).map(t=>{const c=cat('inc',t.catId);return {id:t.id,n:t.note||(c?nm(c):''),d:t.date,v:conv(t.amount,txCur(t))}});
   const mine=a=>asOwner(a)===pid;
-  const soldL=(S.assets||[]).filter(a=>a.sold&&mine(a)&&khSt(a)==='khumsed'&&a.sold.d>a0&&a.sold.d<=d).map(a=>({id:a.id,n:asName(a),v:Math.min(khAB(a),conv(+a.sold.amt,a.sold.cur||MAIN()))}));
-  const buyL=assetsLive().filter(a=>mine(a)&&khSt(a)==='khumsed'&&a.khBase==null&&a.buy&&a.buy>a0&&a.buy<=d).map(a=>({id:a.id,n:asName(a),v:assetCost(a)}));
+  const soldL=(S.assets||[]).filter(a=>a.sold&&mine(a)&&khAB(a)>0&&a.sold.d>a0&&a.sold.d<=d).map(a=>({id:a.id,n:asName(a),v:Math.min(khAB(a),conv(+a.sold.amt,a.sold.cur||MAIN()))}));
+  const buyL=assetsLive().filter(a=>mine(a)&&khUse(a)==='unused'&&khSrc(a)!=='n'&&a.khBase==null&&a.buy&&a.buy>a0&&a.buy<=d).map(a=>({id:a.id,n:asName(a),v:khKP(a)})).filter(x=>x.v>0);
   const base=+p.base||0,baseEff=Math.max(0,base-sumV(buyL));
   const prevL=khYs().filter(y=>y.pid===pid&&y.d<=d&&khLeftOf(y)>0).map(y=>({id:y.id,n:String(y.hy),v:khLeftOf(y)}));
   const cashPart=Math.max(0,cash-baseEff-sumV(exL)-sumV(soldL)-sumV(prevL));
   const gainSale=S.settings.khGain==='sale';
-  const asL=assetsLive().filter(mine).map(a=>{const st=khSt(a),v=assetVal(a),np=asNeedPrice(a);const b=st==='khumsed'?khAB(a):0;
-    const due=st==='used'||np?0:(st==='khumsed'&&gainSale?0:Math.max(0,v-b));return {id:a.id,n:asName(a),k:a.kind,st,v,b,due,np}});
+  const asL=assetsLive().filter(mine).map(a=>{const st=khSt(a),v=assetVal(a),np=asNeedPrice(a);const b=st==='khumsed'||st==='mixed'?khAB(a):0;const cost=assetCost(a)||v;
+    const due=st==='used'||np?0:gainSale&&st==='khumsed'?0:gainSale&&st==='mixed'?Math.max(0,Math.min(v,cost)-b):Math.max(0,v-b);
+    return {id:a.id,n:asName(a),k:a.kind,st,use:khUse(a),src:khSrc(a),v,b,due,np,nb:Math.round(gainSale&&st!=='unused'?Math.max(b,Math.min(v,cost)):Math.max(b,v))}});
   const asDue=asL.reduce((s,x)=>s+x.due,0);
   const debtL=S.loans.filter(Ln=>Ln.kind==='borrowed'&&!Ln.closed&&(()=>{const x=acc(Ln.accountId);return x?accOwner(x)===pid:pid==='me'})()).map(Ln=>({id:Ln.id,n:Ln.name||'',v:conv(loanState(Ln).remaining,Ln.cur||MAIN()),on:!!Ln.khDed})).filter(x=>x.v>0.5);
   const debtD=debtL.filter(x=>x.on).reduce((s,x)=>s+x.v,0);
@@ -91,14 +99,14 @@ function khCalc(p,d,a0){const pid=p.id;const accs=S.accounts.filter(a=>!a.loanId
 /* ---------- close a year, pay, undo ---------- */
 function khClose(p){const cur=khCur(p);if(!cur)return;const t=todayS();if(cur.d>t&&!confirm(T('khEarly')))return;const d=cur.d<t?cur.d:t;
   const c=khCalc(p,d,khWinA(p,cur.hy));if(!confirm(T('khCloseQ',cur.hy,plain(fmt(c.due)))))return;
-  const undo={base:p.base||0,head:(p.heads||{})[cur.hy],as:c.asL.map(x=>{const a=S.assets.find(y=>y.id===x.id);return {id:x.id,khSt:a.khSt,khBase:a.khBase,khAt:a.khAt}})};
+  const undo={base:p.base||0,head:(p.heads||{})[cur.hy],as:c.asL.map(x=>{const a=S.assets.find(y=>y.id===x.id);return {id:x.id,khSt:a.khSt,khBase:a.khBase,khAt:a.khAt,khUse:a.khUse,khSrc:a.khSrc,khPart:a.khPart}})};
   const rec={id:uid(),pid:p.id,hy:cur.hy,d,due:c.due,calc:c,pays:[],ts:Date.now(),mt:Date.now(),undo};
   p.base=Math.max(0,Math.round(c.cash-c.due-c.debtD-c.prevOut));p.heads=p.heads||{};p.heads[cur.hy]=cur.d;p.mt=Date.now();
-  for(const x of c.asL){if(x.st==='used'||x.np)continue;const a=S.assets.find(y=>y.id===x.id);a.khSt='khumsed';a.khBase=Math.round(Math.max(x.b,x.v));a.khAt=cur.hy;a.mt=Date.now()}
+  for(const x of c.asL){if(x.st==='used'||x.np)continue;const a=S.assets.find(y=>y.id===x.id);a.khBase=x.nb;a.khAt=cur.hy;a.mt=Date.now()}
   khYs().push(rec);save();haptic('success');render();toast(T('khClosed',cur.hy));if(c.due>0)setTimeout(()=>khPayForm(rec.id),450)}
 function khUndo(id){const r=khYs().find(y=>y.id===id);if(!r||!confirm(T('khUndoQ',r.hy)))return;const p=khPer(r.pid);
   if(p){p.base=r.undo.base;if(r.undo.head)p.heads[r.hy]=r.undo.head;else if(p.heads)delete p.heads[r.hy];p.mt=Date.now()}
-  for(const u of r.undo.as||[]){const a=(S.assets||[]).find(y=>y.id===u.id);if(!a)continue;['khSt','khBase','khAt'].forEach(k=>{if(u[k]==null)delete a[k];else a[k]=u[k]})}
+  for(const u of r.undo.as||[]){const a=(S.assets||[]).find(y=>y.id===u.id);if(!a)continue;['khSt','khBase','khAt','khUse','khSrc','khPart'].forEach(k=>{if(u[k]==null)delete a[k];else a[k]=u[k]})}
   const tx=new Set((r.pays||[]).map(x=>x.tx));S.tx=S.tx.filter(t=>!tx.has(t.id));S.khY=khYs().filter(y=>y.id!==id);save();render()}
 function khPayForm(id){const r=khYs().find(y=>y.id===id);if(!r)return;const p=khPer(r.pid);const left=khLeftOf(r);
   const accs=S.accounts.filter(a=>!a.loanId).sort((a,b)=>(accOwner(a)===r.pid?0:1)-(accOwner(b)===r.pid?0:1));
@@ -155,8 +163,9 @@ function renderKhums(){const ps=khPs();U.khP=U.khP&&khPer(U.khP)?U.khP:'me';cons
    ${khLine('💵',T('khCashS'),c.cashPart,'+','','','tot')}
    <div class="khgrp">💎 ${T('khAs')}</div>
    ${c.asL.length?c.asL.map(x=>{const K=AKIND[x.k]||AKIND.other;return `<div class="khas" data-khas="${x.id}"><div class="ic" style="${chipBg(K[2])}">${K[0]}</div><div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px"><b class="ell">${esc(x.n)}</b><b class="${x.due>0?'inc':'muted'}">${x.due>0?'+ '+fmt(x.due):'0'}</b></div>
-     <div class="muted" style="font-size:12px">${x.np?T('khNeedP'):T('khAsV',plain(fmt(x.v)))}${x.st==='khumsed'?' · '+T('khAsB',plain(fmt(x.b))):''}</div>
-     <div class="khst">${['used','unused','khumsed'].map(s=>`<button data-st="${s}" class="${x.st===s?'on':''}" style="--c:${khStC[s]}">${T(khStL[s])}</button>`).join('')}</div></div></div>`}).join(''):`<div class="muted" style="padding:6px 2px">${T('khNoAs')}</div>`}
+     <div class="muted" style="font-size:12px">${x.np?T('khNeedP'):T('khAsV',plain(fmt(x.v)))}${x.st==='khumsed'?' · '+T('khAsB',plain(fmt(x.b))):x.st==='mixed'?' · '+T('khAsP',plain(fmt(x.b))):''}</div>
+     <div class="khst">${['used','unused'].map(s=>`<button data-u="${s}" class="${x.use===s?'on':''}" style="--c:${khStC[s]}">${T(khStL[s])}</button>`).join('')}</div>
+     <div class="khst"><span class="muted" style="font-size:11.5px;align-self:center">${T('khSrcH')}</span>${['k','n','m'].map(s=>`<button data-src="${s}" class="${x.src===s?'on':''}" style="--c:${khSrcC[s]}">${T(khSrcL[s])}</button>`).join('')}</div></div></div>`}).join(''):`<div class="muted" style="padding:6px 2px">${T('khNoAs')}</div>`}
    ${khLine('💎',T('khAsD'),c.asDue,'+','','','tot')}
    <div class="khgrp">🤝 ${T('khDebt')}</div>
    ${c.debtL.length?c.debtL.map(x=>`<div class="switch khdebt"><div><b>${esc(x.n)}</b><div class="muted" style="font-size:12px">${fmt(x.v)}</div></div><label class="tg"><input type="checkbox" data-khd="${x.id}" ${x.on?'checked':''}><span></span></label></div>`).join(''):`<div class="muted" style="padding:6px 2px">${T('khDebtN')}</div>`}
@@ -186,7 +195,9 @@ function renderKhums(){const ps=khPs();U.khP=U.khP&&khPer(U.khP)?U.khP:'me';cons
   $('khPdfNow').onclick=()=>khReport(p,{hy:cur?cur.hy:toH(t).y,d,calc:c,due:c.due,pays:[],est:1});
   m.querySelectorAll('[data-khx="base"]').forEach(el=>el.onclick=()=>{const v=prompt(T('khBaseQ')+' ('+MAIN()+')',p.base||0);if(v==null)return;p.base=Math.max(0,calc(v)||0);p.mt=Date.now();save();render()});
   m.querySelectorAll('[data-khx="acc"]').forEach(el=>el.onclick=()=>{const s=m.querySelector('[data-kho]');if(s)s.scrollIntoView({behavior:'smooth',block:'center'})});
-  m.querySelectorAll('[data-khas] [data-st]').forEach(b=>b.onclick=e=>{e.stopPropagation();const a=S.assets.find(x=>x.id===b.closest('[data-khas]').dataset.khas);if(!a)return;a.khSt=b.dataset.st;if(a.khSt!=='khumsed'){delete a.khBase;delete a.khAt}a.mt=Date.now();haptic('light');save();render()});
+  const asOf=b=>S.assets.find(x=>x.id===b.closest('[data-khas]').dataset.khas);
+  m.querySelectorAll('[data-khas] [data-u]').forEach(b=>b.onclick=e=>{e.stopPropagation();const a=asOf(b);if(!a)return;khSet(a,{use:b.dataset.u});haptic('light');save();render()});
+  m.querySelectorAll('[data-khas] [data-src]').forEach(b=>b.onclick=e=>{e.stopPropagation();const a=asOf(b);if(!a)return;let part;if(b.dataset.src==='m'){const v=prompt(T('khPartQ')+' ('+MAIN()+')',a.khPart||Math.round((assetCost(a)||assetVal(a))/2));if(v==null)return;part=calc(v)||0}khSet(a,{src:b.dataset.src,part});haptic('light');save();render()});
   m.querySelectorAll('[data-khas]').forEach(el=>el.onclick=()=>assetView(el.dataset.khas));
   m.querySelectorAll('[data-khd]').forEach(el=>el.onchange=()=>{const Ln=S.loans.find(x=>x.id===el.dataset.khd);if(Ln){Ln.khDed=el.checked;save();haptic('light');render()}});
   m.querySelectorAll('[data-khpay]').forEach(b=>b.onclick=()=>khPayForm(b.dataset.khpay));
@@ -238,3 +249,7 @@ buildReminders=function(){const out=_buildReminders.apply(this,arguments);const 
 const _acctForm=acctForm;
 acctForm=function(a){const r=_acctForm.apply(this,arguments);const x=a||{};const h=$('aHidden');if(h&&!$('aKhO')){h.closest('label').insertAdjacentHTML('beforebegin',khOwnerSel(x));
   const sv=$('aSave'),old=sv.onclick;sv.onclick=()=>{const v=$('aKhO').value;const n0=S.accounts.length;old&&old();const t=a&&a.id&&acc(a.id)?acc(a.id):S.accounts.length>n0?S.accounts[S.accounts.length-1]:null;if(t){if(v==='me')delete t.khOwner;else t.khOwner=v;save();if(U.tab==='accounts')render()}}}return r};
+
+/* set the two answers; a new "bought with" answer starts the asset's khums history again */
+function khSet(a,o){const u=o.use||khUse(a),sr=o.src||khSrc(a);const srcCh=sr!==khSrc(a)||(sr==='m'&&o.part!=null&&+o.part!==+a.khPart);
+  a.khUse=u;a.khSrc=sr;if(sr==='m'&&o.part!=null)a.khPart=Math.max(0,Math.round(+o.part));if(sr!=='m')delete a.khPart;delete a.khSt;if(srcCh){delete a.khBase;delete a.khAt}a.mt=Date.now()}

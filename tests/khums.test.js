@@ -27,9 +27,23 @@ await p.evaluate(()=>render());await p.waitForTimeout(200);await p.evaluate(()=>
 st=await p.evaluate(()=>khCalc(khPer('me'),todayS(),todayS().slice(0,4)+'-01-01').due);ok(st===2800000,'deducting the debt: (16M − 2M) × 20% = 2.8M '+st);
 st=await p.evaluate(()=>document.querySelector('.khhero .big').dataset.count);ok(+st===2800000,'hero shows the due '+st);
 /* asset status chips */
-await p.evaluate(()=>document.querySelector('[data-khas="c1"] [data-st="unused"]').click());await p.waitForTimeout(300);
-st=await p.evaluate(()=>({s:S.assets.find(a=>a.id==='c1').khSt,on:document.querySelector('[data-khas="c1"] [data-st="unused"]').classList.contains('on')}));ok(st.s==='unused'&&st.on,'tap a status chip changes it');
-await p.evaluate(()=>{document.querySelector('[data-khas="c1"] [data-st="used"]').click()});await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('[data-khas="c1"] [data-u="unused"]').click());await p.waitForTimeout(300);
+st=await p.evaluate(()=>({s:khSt(S.assets.find(a=>a.id==='c1')),on:document.querySelector('[data-khas="c1"] [data-u="unused"]').classList.contains('on')}));ok(st.s==='unused'&&st.on,'tap a status chip changes it');
+await p.evaluate(()=>{document.querySelector('[data-khas="c1"] [data-u="used"]').click()});await p.waitForTimeout(300);
+/* v5.8 · "bought with": khumsed / un-khumsed / mixed */
+st=await p.evaluate(()=>{const y0=todayS().slice(0,4)+'-01-01';const before=khCalc(khPer('me'),todayS(),y0);
+  S.assets.push({id:'m1',kind:'other',name:'مختلط',cost:2000000,costCur:'IQD',cur:'IQD',value:2200000,buy:todayS(),khUse:'unused',khSrc:'m',khPart:1500000});const c=khCalc(khPer('me'),todayS(),y0);const x=c.asL.find(z=>z.id==='m1');
+  const r={st:x.st,b:x.b,due:x.due,buy:c.buyL.map(z=>z.v),dBase:before.baseEff-c.baseEff};S.assets=S.assets.filter(z=>z.id!=='m1');return r});
+ok(st.st==='mixed'&&st.b===1500000&&st.due===700000&&st.buy.join()==='1500000'&&st.dBase===1000000,'mixed: khums on the un-khumsed part + increase; the khumsed part leaves the khumsed pool '+JSON.stringify(st));
+await p.evaluate(()=>render());await p.waitForTimeout(200);
+await p.evaluate(()=>{window.prompt=()=>'400000';document.querySelector('[data-khas="g1"] [data-src="m"]').click()});await p.waitForTimeout(300);
+st=await p.evaluate(()=>{const g=S.assets.find(a=>a.id==='g1');return {src:g.khSrc,part:g.khPart,st:khSt(g),due:khCalc(khPer('me'),todayS(),todayS().slice(0,4)+'-01-01').asL.find(z=>z.id==='g1').due}});ok(st.src==='m'&&st.part===400000&&st.st==='mixed'&&st.due===600000,'tap "Mixed" asks the khumsed part '+JSON.stringify(st));
+await p.evaluate(()=>{document.querySelector('[data-khas="g1"] [data-src="n"]').click()});await p.waitForTimeout(300);
+st=await p.evaluate(()=>{const g=S.assets.find(a=>a.id==='g1');return [khSrc(g),g.khPart,khSt(g)]});ok(st[0]==='n'&&st[1]===undefined&&st[2]==='unused','back to un-khumsed '+JSON.stringify(st));
+st=await p.evaluate(()=>{const x=khSuggest(S.accounts[0].id,500000),y=khSuggest(S.accounts[0].id,5000000);return [x,y]});ok(st[0].src==='k'&&st[1].src==='m'&&st[1].part===1000000,'transfer purchase suggests the source from your khumsed money '+JSON.stringify(st));
+await p.evaluate(()=>assetForm(null,{tx:{id:'zz',type:'tr',amount:5000000,accountId:S.accounts[0].id,cur:'IQD',date:todayS()},amount:5000000,cur:'IQD',date:todayS(),accountId:S.accounts[0].id,note:'ذهب'}));await p.waitForTimeout(300);
+st=await p.evaluate(()=>({m:document.querySelector('#asKsr [data-ksr="m"]').classList.contains('on'),u:document.querySelector('#asKs [data-ks="unused"]').classList.contains('on'),kp:$('asKp').value,hint:$('asKsg').textContent}));ok(st.m&&st.u&&st.kp==='1000000'&&/1,000,000|١٬٠٠٠٬٠٠٠/.test(st.hint),'asset form from a transfer: mixed + not used preselected '+JSON.stringify(st));
+await p.evaluate(()=>closeModal());await p.waitForTimeout(250);
 /* exempt income */
 await p.evaluate(()=>{const ic=S.categories.inc[0];S.tx.push({id:'inh',type:'inc',date:todayS(),amount:500000,accountId:S.accounts[0].id,catId:ic.id,note:'إرث',ts:Date.now(),cur:'IQD',tags:['مخمس']});save();render()});await p.waitForTimeout(200);
 st=await p.evaluate(()=>{const c=khCalc(khPer('me'),todayS(),todayS().slice(0,4)+'-01-01');return {ex:c.exL.length,cp:c.cashPart}});ok(st.ex===1&&st.cp===9000000,'income tagged #مخمس is exempt '+JSON.stringify(st));
@@ -41,7 +55,7 @@ st=await p.evaluate(()=>{const c=khCalc(khPer('wife'),todayS(),todayS().slice(0,
 await p.evaluate(()=>{U.khP='me';const p=khPer('me');p.start=todayS().slice(0,4)+'-01-01';const cur=khCur(p);p.heads[cur.hy]=ymd(new Date(parseD(todayS()).getTime()-864e5));window.__hy=cur.hy;save();render()});const HY=await p.evaluate(()=>__hy);await p.waitForTimeout(300);
 ok(await p.evaluate(()=>/منذ 1/.test($('khCd').innerText)),'overdue year head shows');
 await p.evaluate(()=>$('khClose').click());await p.waitForTimeout(700);
-st=await p.evaluate(()=>{const r=khYs()[0];const p=khPer('me');const g=S.assets.find(a=>a.id==='g1'),k=S.assets.find(a=>a.id==='k1');return {due:r&&r.due,hy:r&&r.hy,base:p.base,g:[g.khSt,g.khBase],k:[k.khSt,k.khBase],pay:!!$('kpSave')}});
+st=await p.evaluate(()=>{const r=khYs()[0];const p=khPer('me');const g=S.assets.find(a=>a.id==='g1'),k=S.assets.find(a=>a.id==='k1');return {due:r&&r.due,hy:r&&r.hy,base:p.base,g:[khSt(g),g.khBase],k:[khSt(k),k.khBase],pay:!!$('kpSave')}});
 /* cash on the head day excludes today’s 500k income: 10M; due = 2.8M; base = 10M − 2.8M − 2M debt = 5.2M */
 ok(st.due===2800000&&st.base===5200000&&st.g[0]==='khumsed'&&st.g[1]===1000000&&st.k[1]===36000000&&st.pay,'closing: base and asset bases updated, pay sheet opens '+JSON.stringify(st));
 await p.fill('#kpA','1000000');await p.evaluate(()=>document.querySelector('#kpS [data-s="imam"]').click());await p.fill('#kpA','1000000');await p.fill('#kpTo','الوكيل');await p.evaluate(()=>$('kpSave').click());await p.waitForTimeout(400);
@@ -55,13 +69,13 @@ st=await p.evaluate(()=>{window.print=()=>{};const r=khYs()[0];khReport(khPer('m
 st=await p.evaluate(()=>{const p=khPer('me');const cur=khCur(p);p.heads[cur.hy]=ymd(new Date(parseD(todayS()).getTime()+7*864e5));const r=buildReminders().filter(x=>x.id[0]==='K');return r.map(x=>x.date===todayS()||x.date>todayS())});ok(st.length>=2,'reminders a week before and on the day '+JSON.stringify(st));
 /* undo */
 await p.evaluate(()=>{render()});await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-khun]').click());await p.waitForTimeout(300);
-st=await p.evaluate(()=>({n:khYs().length,base:khPer('me').base,g:S.assets.find(a=>a.id==='g1').khSt,tx:S.tx.some(t=>t.khPay)}));ok(st.n===0&&st.base===1000000&&!st.g&&!st.tx,'undo restores base, statuses and removes payments '+JSON.stringify(st));
+st=await p.evaluate(()=>({n:khYs().length,base:khPer('me').base,g:S.assets.find(a=>a.id==='g1').khBase,tx:S.tx.some(t=>t.khPay)}));ok(st.n===0&&st.base===1000000&&!st.g&&!st.tx,'undo restores base, statuses and removes payments '+JSON.stringify(st));
 /* account form has the owner; hero shows cash */
 await p.evaluate(()=>acctForm(S.accounts[0]));await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('aKhO')&&$('aKhO').querySelectorAll('option').length===3),'account form: owner (me / wife / not mine)');
 await p.selectOption('#aKhO','wife');await p.evaluate(()=>$('aSave').click());await p.waitForTimeout(300);ok(await p.evaluate(()=>S.accounts[0].khOwner==='wife'),'owner saved');
 await p.evaluate(()=>{U.accSub='accounts';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>!!document.querySelector('.nwinc .nwcash')&&/النقد/.test(document.querySelector('.nwinc').innerText)),'hero: incl. assets · cash');
 await p.evaluate(()=>assetForm('g1'));await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('asKs')&&!!$('asKhO')),'asset form: khums status + owner');
-await p.evaluate(()=>document.querySelector('#asKs [data-ks="used"]').click());await p.evaluate(()=>$('asSave').click());await p.waitForTimeout(300);ok(await p.evaluate(()=>S.assets.find(a=>a.id==='g1').khSt==='used'),'asset status saved from the form');
+await p.evaluate(()=>document.querySelector('#asKs [data-ks="used"]').click());await p.evaluate(()=>$('asSave').click());await p.waitForTimeout(300);ok(await p.evaluate(()=>S.assets.find(a=>a.id==='g1').khUse==='used'),'asset status saved from the form');
 ok(await p.evaluate(()=>SYNC_ARR.includes('khP')&&SYNC_ARR.includes('khY')),'khums data syncs');
 await p.evaluate(()=>{closeModal();S.settings.lang='en';U.accSub='khums';U.khP='me';render()});await p.waitForTimeout(300);await p.screenshot({path:D+'/khums-en.png',fullPage:true});
 ok(p.errs.length===0,'no errors '+JSON.stringify(p.errs.slice(0,3)));
