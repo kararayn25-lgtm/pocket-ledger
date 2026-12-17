@@ -9,6 +9,7 @@ function sha256(str){
   return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
 const hash=s=>sha256('pl-salt:'+s);
 const pinLen=()=>M.pinLen||4;
+const pinNext=()=>pinNewLen===4?6:pinNewLen===6?8:4;
 const hasPin=()=>!!(M.enc||(S&&S.settings.pinHash));
 let pinBuf='',pinMode=null,pinFirst='',pinCb=null,pinNewLen=6,lockTimer=null,pinBusy=false;
 function showLock(mode,msg,cb){pinMode=mode;if(mode==='set1')pinNewLen=M.pinLen||6;pinCb=cb||null;pinBuf='';$('lockMsg').textContent=msg;$('lockSub').textContent='';$('lock').classList.add('show');drawDots();drawLockAlt();
@@ -17,11 +18,11 @@ const bioReady=()=>!!(window.AndroidBridge&&AndroidBridge.bioAvailable&&AndroidB
 function curLen(){return (pinMode==='set1'||pinMode==='set2')?pinNewLen:pinLen()}
 function drawDots(){$('dots').innerHTML=Array.from({length:curLen()},(_,i)=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}
 function drawLockAlt(){let h='';
-  if(pinMode==='set1')h+=`<button class="btn ghost sm" id="pinLenBtn">${T(pinNewLen===6?'use4':'use6')}</button>`;
+  if(pinMode==='set1')h+=`<button class="btn ghost sm" id="pinLenBtn">${T('useN',pinNext())}</button>`;
   if(pinMode==='unlock'&&M.bio&&bioReady())h+=`<button class="btn ghost sm" id="bioBtn">${T('fingerprint')}</button>`;
   if(pinMode&&pinMode!=='unlock')h+=`<button class="btn ghost sm" id="pinCancel">${T('cancel')}</button>`;
   $('lockAlt').innerHTML=h;
-  if($('pinLenBtn'))$('pinLenBtn').onclick=()=>{pinNewLen=pinNewLen===6?4:6;pinBuf='';drawDots();drawLockAlt()};
+  if($('pinLenBtn'))$('pinLenBtn').onclick=()=>{pinNewLen=pinNext();pinBuf='';drawDots();drawLockAlt()};
   if($('bioBtn'))$('bioBtn').onclick=()=>{try{AndroidBridge.bioUnlock()}catch(e){}};
   if($('pinCancel'))$('pinCancel').onclick=()=>{$('lock').classList.remove('show');pinMode=null}}
 function lockedOut(){return (M.lockUntil||0)>Date.now()}
@@ -36,7 +37,7 @@ async function pinEntered(pin){
     if(pinMode==='unlock'&&lockedOut()){pinBuf='';drawDots();return}
     pinBusy=true;$('lockSub').textContent='…';const r=await checkPin(pin);pinBusy=false;$('lockSub').textContent='';
     if(!r){if(pinMode==='unlock')unlockFail();else{$('lockMsg').textContent=T('wrongPin');pinBuf='';drawDots()}return}
-    if(pinMode==='unlock'){try{if(M.bio&&window.AndroidBridge&&AndroidBridge.bioUpgrade)AndroidBridge.bioUpgrade(pin)}catch(e){}if(!S&&r.txt){S=JSON.parse(r.txt);CK=r.key;migrate();unlockOK();await startApp();return}if(r.key&&!CK)CK=r.key;unlockOK();return}
+    if(pinMode==='unlock'){try{if(M.bio&&window.AndroidBridge&&AndroidBridge.bioUpgrade)AndroidBridge.bioUpgrade(pin)}catch(e){}if(!S&&r.txt){S=JSON.parse(r.txt);CK=r.key;migrate();unlockOK();await startApp();keyUpgrade(pin);return}if(r.key&&!CK)CK=r.key;unlockOK();return}
     const cb=pinCb;$('lock').classList.remove('show');pinMode=null;cb&&cb(pin,r);return}
   if(pinMode==='set1'){pinFirst=pin;pinMode='set2';pinBuf='';$('lockMsg').textContent=T('confirmPin');drawDots();drawLockAlt();return}
   if(pinMode==='set2'){if(pin===pinFirst){const cb=pinCb;$('lock').classList.remove('show');pinMode=null;cb&&cb(pin)}else{pinMode='set1';pinBuf='';$('lockMsg').textContent=T('pinMismatch');drawDots();drawLockAlt()}}
@@ -50,13 +51,16 @@ async function recryptPhotos(fromKey,toKey){for(const k of await IDB.keys()){con
 async function setEncryption(on,pin){
   if(on){const salt=newSalt();const key=await deriveKey(pin,salt,ITER);await recryptPhotos(null,key);CK=key;M.enc={salt,iter:ITER};M.pinLen=pin.length;delete S.settings.pinHash;saveMeta();save()}
   else{await recryptPhotos(CK,null);CK=null;M.enc=null;S.settings.pinHash=hash(pin);M.pinLen=pin.length;saveMeta();save()}}
+/* data encrypted with fewer PBKDF2 rounds (older versions) gets the stronger key, quietly, after a good unlock */
+function keyUpgrade(pin){if(!(M.enc&&(M.enc.iter||0)<ITER&&CK))return;setTimeout(async()=>{try{await rekey(pin);save()}catch(e){logErr('rekey',e)}},1500)}
 async function rekey(pin){const salt=newSalt();const key=await deriveKey(pin,salt,ITER);await recryptPhotos(CK,key);CK=key;M.enc={salt,iter:ITER};saveMeta()}
 function bioOff(){M.bio=false;saveMeta();try{window.AndroidBridge&&AndroidBridge.bioClear&&AndroidBridge.bioClear()}catch(e){}}
 window.onBioEnrolled=ok=>{M.bio=!!ok;saveMeta();if(U.tab==='more')render();toast(ok?T('bioOn'):T('bioFail'))};
 function securityHTML(){const on=hasPin();const al=M.autoLock??0;
-  return `<div class="switch"><div><b>${T('passcode')}</b><div class="muted">${on?'••••'+(pinLen()===6?'••':''):T('autoNone')}</div></div><div class="row">${on?`<button class="btn ghost sm" id="pinChange">${T('changePinB')}</button><button class="btn ghost sm" id="pinRemove">${T('removePin')}</button>`:`<button class="btn sm" id="pinSetB">${T('setPin')}</button>`}</div></div>
+  return `<div class="switch"><div><b>${T('passcode')}</b><div class="muted">${on?'•'.repeat(pinLen()):T('autoNone')}</div></div><div class="row">${on?`<button class="btn ghost sm" id="pinChange">${T('changePinB')}</button><button class="btn ghost sm" id="pinRemove">${T('removePin')}</button>`:`<button class="btn sm" id="pinSetB">${T('setPin')}</button>`}</div></div>
   <div class="switch"><div><b>${T('encrypt')}</b><div class="muted">${hasSubtle()?T('encHint'):T('noCrypto')}</div></div><label class="tg"><input type="checkbox" id="encT" ${M.enc?'checked':''} ${hasSubtle()?'':'disabled'}><span></span></label></div>
   ${bioReady()?`<div class="switch"><div><b>${T('bioL')}</b></div><label class="tg"><input type="checkbox" id="bioT" ${M.bio?'checked':''} ${on?'':'disabled'}><span></span></label></div>`:''}
+  ${secAvail()?`<div class="switch"><div><b>${T('secL')}</b><div class="muted">${T(window.__IOS?'secHi':'secH')}</div></div><label class="tg"><input type="checkbox" id="secT" ${secOn()?'checked':''}><span></span></label></div>`:''}
   <div class="switch"><div><b>${T('autoLock')}</b></div><select class="i" id="alSel" style="width:auto" ${on?'':'disabled'}>${[[0,'alImm'],[1,'al1'],[5,'al5'],[15,'al15'],[-1,'alNever']].map(([v,k])=>`<option value="${v}" ${al==v?'selected':''}>${T(k)}</option>`).join('')}</select></div>`}
 function bindSecurity(){
   if($('pinSetB'))$('pinSetB').onclick=()=>showLock('set1',T('newPin'),pin=>{S.settings.pinHash=hash(pin);M.pinLen=pin.length;saveMeta();save();render();toast(T('pinSet'))});
@@ -67,6 +71,7 @@ function bindSecurity(){
     else showLock('verify',T('enterCurPin'),pin=>setEncryption(false,pin).then(()=>{render();toast(T('encOff'))}))};
   if($('bioT'))$('bioT').onchange=e=>{const on=e.target.checked;e.target.checked=!on;if(!on){bioOff();render();return}showLock('verify',T('enterCurPin'),pin=>{try{AndroidBridge.bioEnroll(pin)}catch(err){toast(T('bioFail'))}})};
   $('alSel').onchange=e=>{M.autoLock=+e.target.value;saveMeta()};
+  if($('secT'))$('secT').onchange=e=>{try{AndroidBridge.setSecure(e.target.checked)}catch(x){}toast(T(e.target.checked?'secOn':'secOff'))};
 }
 /* auto-lock when the app goes to background */
 let hiddenAt=0,suppressUntil=0;
@@ -78,3 +83,8 @@ document.addEventListener('visibilitychange',()=>{
   if(!S||!hasPin()||$('lock').classList.contains('show'))return;const m=M.autoLock??0;if(m<0)return;
   if(Date.now()-hiddenAt>=m*60000){closeModal();showLock('unlock',T('enterPin'))}});
 
+
+const secAvail=()=>!!(window.AndroidBridge&&AndroidBridge.setSecure);
+const secOn=()=>{try{return !!AndroidBridge.getSecure()}catch(e){return false}};
+Object.assign(I18N.en,{useN:'Use {0} digits',secL:'Hide in Recents',secH:'The app preview is blank in Recents and screenshots are blocked.',secHi:'The app is blurred in the app switcher.',secOn:'Hidden in Recents',secOff:'Visible in Recents'});
+Object.assign(I18N.ar,{useN:'استخدام {0} أرقام',secL:'الإخفاء من التطبيقات الأخيرة',secH:'تظهر معاينة التطبيق فارغة في قائمة التطبيقات الأخيرة، وتُمنع لقطات الشاشة.',secHi:'يظهر التطبيق مموّهاً في مبدّل التطبيقات.',secOn:'مخفي من التطبيقات الأخيرة',secOff:'ظاهر في التطبيقات الأخيرة'});

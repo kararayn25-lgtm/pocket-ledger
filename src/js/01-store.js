@@ -38,7 +38,7 @@ function migrate(){
   });
   ['exp','inc'].forEach(ty=>S.categories[ty].forEach(c=>{if(!c.key){const k=enKey(c.name,DEF_CATS[ty].map(x=>x[1]).concat(['cLoanInt']));if(k)c.key=k}}));
 }
-const APPV='4.8';
+const APPV='4.9';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS={db:null,raw:null,where:'ls',MARK:'pocketLedger.where',chain:Promise.resolve(),
@@ -93,7 +93,7 @@ function buildReminders(){const rs=S.settings.remind||{};if(rs.on===false)return
 function nativeSync(){const ab=AB();if(!ab||!S)return;
   try{if(ab.setReminders)ab.setReminders(JSON.stringify(buildReminders()),T('nChan'),T('nPub'))}catch(e){}
   try{if(ab.setWidgetData){const [a,b]=monthRange(now.getFullYear(),now.getMonth());const tt=totals(txIn(a,b));const hide=hasPin();
-    ab.setWidgetData(JSON.stringify({title:(L()==='ar'?'دفتر الجيب':'Pocket Ledger')+' · '+MS(now.getMonth()),l1:T('spentM'),v1:hide?'•••••':plain(fmt(tt.exp)),l2:T('netM'),v2:hide?'•••••':plain(fmt(tt.net)),bExp:'− '+T('expenseS'),bInc:'+ '+T('incomeS')}))}}catch(e){}
+    ab.setWidgetData(JSON.stringify({title:T('app')+' · '+MS(now.getMonth()),l1:T('spentM'),v1:hide?'•••••':plain(fmt(tt.exp)),l2:T('netM'),v2:hide?'•••••':plain(fmt(tt.net)),bExp:'− '+T('expenseS'),bInc:'+ '+T('incomeS')}))}}catch(e){}
   try{if(ab.setBioText)ab.setBioText(T('bioL'),T('cancel'))}catch(e){}}
 let pendingAction=null;
 function runAction(a){if(!a||a==='open')return;if(!S||$('lock').classList.contains('show')){pendingAction=a;return}
@@ -112,7 +112,7 @@ function bindReminders(){if(!$('remOn'))return;const rs=S.settings.remind=S.sett
   if($('remAsk'))$('remAsk').onclick=()=>AB().askNotif();
   $('remTest').onclick=()=>{const ab=AB();if(ab.notifAllowed&&!ab.notifAllowed()){ab.askNotif();return}ab.testNotif(T('nTest'),T('remHint'))}}
 /* ---------- crypto (AES-256-GCM, PBKDF2-SHA256) ---------- */
-const ITER=210000;
+const ITER=600000; /* PBKDF2-SHA256, OWASP 2023 level; older data is re-keyed after the next unlock */
 const hasSubtle=()=>!!(window.crypto&&crypto.subtle&&window.isSecureContext!==false);
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));

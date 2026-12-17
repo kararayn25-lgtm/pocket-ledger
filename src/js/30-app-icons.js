@@ -1,5 +1,5 @@
 /* ================= Boot ================= */
-/* Pocket Ledger app icons: 10 motifs × 20 palettes = 100 (index 0 = the original icon) */
+/* Walletti app icons: 10 motifs × 20 palettes = 100 (index 0 = the original icon) */
 var PLI=(function(){
 var P=[ // [from, to, glyph, accent, accent2]
  ['#338ced','#1757ac','#ffffff','#00b894','#f47230'], // 0 ocean (original)

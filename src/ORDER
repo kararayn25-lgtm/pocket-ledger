@@ -11,8 +11,10 @@ js/12-accounts-loans.js
 js/13-budget-txform.js
 js/14-more-data.js
 js/15-lock.js
+js/15b-cat-icons.js
 js/16-events-icons.js
 js/17-gestures.js
+js/18-a11y.js
 js/20-scan.js
 js/21-insights-entry.js
 js/22-prices-smart.js

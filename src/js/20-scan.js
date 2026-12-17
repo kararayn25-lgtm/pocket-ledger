@@ -151,7 +151,14 @@ function rcViewOf(c,lines){const k=Math.min(1,1100/Math.max(c.width,c.height)),d
 async function scanFiles(files,mode,prog){prog=prog||(()=>{});const rs=[];const n=files.length;
   try{for(let i=0;i<n;i++){const p=(x,m)=>prog((i+x)/n,m+(n>1?` · ${i+1}/${n}`:''));rs.push(await scanOne(files[i],p))}}
   finally{OCRP=null;ocrIdle()}
-  let r=n===1?rs[0]:mode==='parts'?rcJoin(rs):rcVote(rs);r.shots=mode==='parts'?1:n;r.parts=mode==='parts'?n:1;r.ms=rs.reduce((a,x)=>a+x.ms,0);r.views=rs.map(x=>x.view);return r}
+  let r=n===1?rs[0]:mode==='parts'?rcJoin(rs):rcVote(rs);r.shots=mode==='parts'?1:n;r.parts=mode==='parts'?n:1;r.ms=rs.reduce((a,x)=>a+x.ms,0);r.views=rs.map(x=>x.view);
+  /* iPhone: Apple's own reader fills what this one missed (total, date, shop) */
+  if(window.AndroidBridge&&AndroidBridge.ocrNative&&(!(r.amount>0)||!r.date)){try{const txt=await nativeOcr(files[0]);if(txt){const v=parseReceipt(txt,[]);
+    if(!(r.amount>0)&&v.amount>0){r.amount=v.amount;r.cur=r.cur||v.cur;r.amtSrc='vision'}if(!r.date&&v.date){r.date=v.date;r.dateSrc='vision'}if(!r.merchant&&v.merchant)r.merchant=v.merchant;r.vision=1}}catch(e){logErr('vision',e)}}
+  return r}
+function nativeOcr(file){return new Promise(res=>{const id='o'+Date.now();const done=t=>{clearTimeout(tm);if(window.__ocrCb)delete window.__ocrCb[id];res(t||'')};const tm=setTimeout(()=>done(''),15000);
+  window.__ocrCb=window.__ocrCb||{};window.__ocrCb[id]=done;window.onNativeOcr=window.onNativeOcr||((i,t)=>{const f=window.__ocrCb&&window.__ocrCb[i];if(f)f(t)});
+  const fr=new FileReader();fr.onload=()=>{try{AndroidBridge.ocrNative(id,String(fr.result).split(',')[1]||'')}catch(e){done('')}};fr.onerror=()=>done('');fr.readAsDataURL(file)})}
 function rcVote(rs){const pick=(f,ok)=>{const w={};rs.forEach(r=>{const v=r[f];if(ok(v))w[v]=(w[v]||0)+1+r.conf/200});const ks=Object.keys(w);if(!ks.length)return [null,0];const k=ks.sort((a,b)=>w[b]-w[a])[0];return [k,rs.filter(r=>String(r[f])===k).length]};
   const best=rs.slice().sort((a,b)=>b.conf-a.conf)[0];const r={...best};
   const [a,an]=pick('amount',v=>v>0);if(a!=null)r.amount=+a;const [d,dn]=pick('date',v=>!!v);if(d){r.date=d;const src=rs.find(x=>x.date===d);r.dateGuess=src.dateGuess;r.dateSrc=src.dateSrc;r.dateCost=src.dateCost}
@@ -409,6 +416,8 @@ function parseReceipt(text,olines){const BD=/[\u200e\u200f\u202a-\u202e\u2066-\u
   if(!date){mm=rawD.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/);if(mm){date=ok(+mm[3],+mm[2],+mm[1])||ok(+mm[3],+mm[1],+mm[2])}}
   /* "10 25 2025 08:26" printed without separators, followed by the time */
   if(!date){mm=rawD.match(/\b(\d{2})\s?(\d{2})\s?(20\d{2})\s+\d{1,2}:\d{2}/);if(mm)date=ok(+mm[3],+mm[1],+mm[2])||ok(+mm[3],+mm[2],+mm[1])}
+  /* card terminals print a run like 20251124164716…: year month day hour minute second */
+  if(!date){mm=rawD.match(/(?:^|\D)(20[2-3]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])([01]\d|2[0-3])([0-5]\d)([0-5]\d)/);if(mm)date=ok(+mm[1],+mm[2],+mm[3])}
   // shop name: first meaningful line near the top
   let merchant='';for(let [i,l] of lines.slice(0,6).entries()){let n=L[i];if(LC.size&&LC.has(l)&&LC.get(l)<65)continue;if(/^\s*(name|patient)\b|الاسم|اسم المريض|المريض/.test(n))continue;
     if(/^اسم\s|اسم\s*ال(فرع|فراع)|الفرع|branch/.test(n)){l=l.replace(/^\s*اسم\s*\S{1,6}(\s\S{1,2}(?=\s))?\s*[:：]?/,'').replace(/^.*?(اسم\s*ال(فرع|فراع)|الفرع|branch( name)?)\s*[:：]?/i,'').split(/[«»\-–|\/]/)[0].trim();n=arNorm(l);if(!l)continue}

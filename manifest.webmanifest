@@ -1,6 +1,6 @@
 {
-  "name": "Pocket Ledger",
-  "short_name": "Pocket Ledger",
+  "name": "Walletti",
+  "short_name": "Walletti",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

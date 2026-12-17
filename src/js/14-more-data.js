@@ -5,7 +5,8 @@ function renderMore(){
   $('main').innerHTML=moreTiles()+`
   <div class="card" data-sec="appear"><h3>${T('appearance')}</h3><div style="padding:12px 14px">
    <div class="grid2"><label class="f"><span>${T('language')}</span><select class="i" id="sLang"><option value="en">English</option><option value="ar">العربية</option></select></label>
-   <label class="f"><span>${T('theme')}</span><select class="i" id="sTheme"><option value="auto">${T('tAuto')}</option><option value="light">${T('tLight')}</option><option value="dark">${T('tDark')}</option></select></label></div>
+   <label class="f"><span>${T('theme')}</span><select class="i" id="sTheme"><option value="auto">${T('tAuto')}</option><option value="light">${T('tLight')}</option><option value="dark">${T('tDark')}</option></select></label>
+   <label class="f"><span>${T('icsT')}</span><select class="i" id="sIcs"><option value="line" ${s.icStyle!=='emoji'?'selected':''}>${T('icsLine')}</option><option value="emoji" ${s.icStyle==='emoji'?'selected':''}>${T('icsEmoji')}</option></select></label></div>
    <button type="button" class="icrow noic" id="sIcon">${PLI.svg(icCur(),'icon','sr')}<div class="grow"><b>${T('icT')}</b><small>${esc(PLI.name(icCur(),L()))} · ${T('icSub',PLI.N)}</small></div><span class="muted">${backArrow()==='‹'?'›':'‹'}</span></button>
    <span class="muted" style="font-weight:600">${T('accent')}</span><div class="swatches" style="margin-top:6px">${Object.entries(ACCENTS).map(([k,v])=>`<div class="swatch ${s.accent===k?'on':''}" data-accent="${k}" title="${k}" style="background:linear-gradient(135deg,${v[0]},${v[1]})"></div>`).join('')}</div>
    <div style="margin-top:14px"><span class="muted" style="font-weight:600">${T('uiSize')}</span><div class="seg" style="margin-top:6px">${['auto','xs','sm','md','lg','xl'].map(k=>`<button class="${(s.uiSize||'auto')===k?'on':''}" data-uisz="${k}" title="${T('sz_'+k)}" style="font-size:${({auto:15,xs:11,sm:12.5,md:14,lg:15.5,xl:17})[k]}px">${k==='auto'?'📱':'A'}</button>`).join('')}</div><div class="muted">${T('sz_'+(s.uiSize||'auto'))} · ${T('szHint')}</div></div>
@@ -38,7 +39,7 @@ function renderMore(){
   moreView();
   $('sTheme').value=s.theme;$('sLang').value=L();
   $('sLang').onchange=e=>{s.lang=e.target.value;save();render()};
-  $('sTheme').onchange=e=>{s.theme=e.target.value;save();render()};if($('sIcon'))$('sIcon').onclick=icPicker;if($('errLog'))$('errLog').onclick=errLogView;
+  $('sTheme').onchange=e=>{s.theme=e.target.value;save();render()};$('sIcs').onchange=e=>{s.icStyle=e.target.value;save();render()};if($('sIcon'))$('sIcon').onclick=icPicker;if($('errLog'))$('errLog').onclick=errLogView;
   if($('stUse'))DS.usage().then(u=>{const el=$('stUse');if(el)el.textContent='· '+(DS.where==='idb'?'IndexedDB':'localStorage')+(u?' · '+(u/1048576).toFixed(1)+' MB':'')});
   $('mg2').onclick=groupManager;
   $('sSave').onclick=()=>{$('main').querySelectorAll('[data-rate]').forEach(el=>{const v=+el.value;if(v>0)s.rates[el.dataset.rate]=v});if(!ensureRate($('sMain').value))return;Object.assign(s,{main:$('sMain').value,symbolAfter:$('sPos').value==='1',weekStart:+$('sWeek').value,monthStart:+$('sMs').value,carryOver:$('sCarry').checked});save();render();toast(T('settingsSaved'))};
@@ -251,3 +252,5 @@ function errLogView(){const l=elList().slice().reverse();
    ${l.length?`<div class="row" style="margin-top:12px"><button class="btn" id="elExp">${T('elExp')}</button><button class="btn ghost danger" id="elClr">${T('elClr')}</button></div>`:''}`);
   if($('elExp'))$('elExp').onclick=()=>download('wallet-errors-'+todayS()+'.json',JSON.stringify({app:APPV,ua:navigator.userAgent,store:DS.where,errors:elList()},null,1),'application/json');
   if($('elClr'))$('elClr').onclick=()=>{localStorage.removeItem(ELOG);closeModal();render()}}
+Object.assign(I18N.en,{icsT:'Category icons',icsLine:'Line icons',icsEmoji:'Emoji'});
+Object.assign(I18N.ar,{icsT:'أيقونات الفئات',icsLine:'أيقونات خطية',icsEmoji:'إيموجي'});
