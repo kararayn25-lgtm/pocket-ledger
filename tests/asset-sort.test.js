@@ -72,4 +72,15 @@ await p.evaluate(()=>{U.asF=null;S.settings.lang='en';render()});
  const s=await c2.newCDPSession(q);const T=(type,x)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:r.y}]});
  await T('touchStart',r.x);for(let i=1;i<=12;i++){await T('touchMove',r.x-i*12);await q.waitForTimeout(16)}await T('touchEnd');await q.waitForTimeout(400);
  ok(r.ta==='pan-y'&&await q.evaluate(()=>!!document.querySelector('.swact')),'finger swipe on an asset opens its actions ('+r.ta+')');await c2.close()}
+/* v6.6 · a sub-tab per family member */
+await p.evaluate(()=>{closeModal();S.settings.lang='en';S.khP=[{id:'me',me:1,name:'',heads:{}},{id:'w1',name:'Zainab'}];S.assets.forEach(a=>delete a.khOwner);S.assets.find(a=>a.id==='x3').khOwner='w1';S.accounts.find(a=>a.id==='ac2').khOwner='w1';U.tab='accounts';U.accSub='assets';U.acctView=null;U.asWho='';U.asF=null;render()});await p.waitForTimeout(300);
+let w=await p.evaluate(()=>[...document.querySelectorAll('[data-aswho]')].map(b=>b.dataset.aswho+':'+b.querySelector('small').innerText).join());ok(w===':5,me:2,w1:3','person bar: All 5 · Me 2 · Zainab 3 (own + linked to her account) '+w);
+await p.click('[data-aswho="w1"]');await p.waitForTimeout(300);
+w=await p.evaluate(()=>({rows:[...document.querySelectorAll('#asList [data-asset]')].map(r=>r.dataset.asset).sort().join(),tot:$('summary').querySelector('b').innerText,lbl:document.querySelector('.hero .lbl').innerText,fx:fmt(assetsScope().filter(a=>!a.excl).reduce((s,a)=>s+assetVal(a),0))}));
+ok(w.rows==='x2,x3,x5'&&/Zainab/.test(w.lbl)&&w.tot===w.fx,'Zainab tab: only her assets, her totals, her net worth '+JSON.stringify(w));
+await p.click('#asNew');await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('asKhO')&&$('asKhO').value==='w1'),'new asset from her tab is hers by default');
+await p.evaluate(()=>closeModal());
+await p.click('[data-asx="tot"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>!/Plot A/.test($('modal').innerText)&&/House C/.test($('modal').innerText)),'breakdown follows the tab');await p.evaluate(()=>closeModal());
+await p.click('[data-aswho=""]');await p.waitForTimeout(300);ok(await p.evaluate(()=>document.querySelectorAll('#asList [data-asset]').length===5),'All tab shows everyone');
+ok(await p.evaluate(()=>{U.asWho='w1';U.accSub='khums';render();const n=assetsScope().length;U.accSub='assets';render();return n===5}),'other screens (khums) are not limited by the tab');
 await b.close();srv.close();console.log(F?'FAILED '+F:'ALL PASS')})().catch(e=>{console.log('Error',e);process.exit(1)});

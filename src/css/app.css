@@ -5478,3 +5478,32 @@ input.i.sm,
 .cdit .iconbtn {
   margin-inline-start: 6px;
 }
+
+/* ---------- Assets: one sub-tab per family member ---------- */
+.aswho {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -2px 12px;
+  padding: 2px;
+}
+.aswho::-webkit-scrollbar {
+  display: none;
+}
+.aswho .chip {
+  flex: none;
+  white-space: nowrap;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.aswho .chip small {
+  font-size: 12px;
+  opacity: 0.75;
+  margin-inline-start: 2px;
+}
+.aswho .chip.ghost {
+  background: transparent;
+  border-style: dashed;
+}

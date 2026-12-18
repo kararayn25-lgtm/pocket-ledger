@@ -289,6 +289,34 @@ function accNet() {
   });
   return n;
 }
+/* person sub-tabs in Assets: '' = everyone, else a family member's id (khums people) */
+const asWho = () =>
+  U.tab === 'accounts' && U.accSub === 'assets' && U.asWho && typeof khPer === 'function' && khPer(U.asWho)
+    ? U.asWho
+    : '';
+const asMine = a => !asWho() || asOwner(a) === asWho();
+const assetsScope = () => assetsLive().filter(asMine);
+function accNetScope() {
+  const w = asWho();
+  if (!w) return accNet();
+  let n = 0;
+  S.accounts.forEach(a => {
+    if (!isExcl(a) && accOwner(a) === w) n += balance(a.id, null, MAIN());
+  });
+  return n;
+}
+function asWhoBar() {
+  if (typeof khPs !== 'function') return '';
+  const w = asWho();
+  const cnt = id => assetsLive().filter(a => !id || asOwner(a) === id).length;
+  const chip = (id, label) =>
+    `<button type="button" class="chip ${w === id ? 'on' : ''}" data-aswho="${id}" aria-pressed="${w === id}">${label} <small>${cnt(id)}</small></button>`;
+  return `<div class="aswho" role="tablist">${chip('', '👪 ' + T('asWhoAll'))}${khPs()
+    .map(p => chip(p.id, (p.me ? '👤 ' : '🧑 ') + esc(khPN(p))))
+    .join(
+      ''
+    )}<button type="button" class="chip ghost" id="asWhoAdd" title="${T('asWhoAdd')}" aria-label="${T('asWhoAdd')}">＋ ${T('asWhoAdd')}</button></div>`;
+}
 function nwSnap(total) {
   const k = todayS().slice(0, 7);
   S.nwHist = S.nwHist || {};
@@ -489,12 +517,13 @@ function rateForm(k) {
 /* ---------- the Assets sub-tab ---------- */
 function renderAssets() {
   const as = (S.assets = S.assets || []);
-  const live = assetsLive(),
-    sold = as.filter(a => a.sold);
-  const an = accNet(),
-    at = assetsTotal(),
+  const who = asWho();
+  const live = assetsScope(),
+    sold = as.filter(a => a.sold && asMine(a));
+  const an = accNetScope(),
+    at = live.filter(a => !a.excl).reduce((s, a) => s + assetVal(a), 0),
     all = an + at;
-  nwSnap(all);
+  if (!who) nwSnap(all);
   const cost = live.filter(a => !a.excl).reduce((s, a) => s + assetCost(a), 0),
     gl = live
       .filter(a => !a.excl && +a.cost > 0 && !asNeedPrice(a))
@@ -520,8 +549,9 @@ function renderAssets() {
     .sort()
     .slice(-12)
     .map(k => S.nwHist[k]);
-  let h = `<div class="hero"><div data-explain="nw"><div class="lbl"><span class="w">${T('nwAll')}</span></div><div class="big" data-count="${all}">${fmt(all)}</div></div>
-   <div class="two"><div><span class="lbl">${T('nwAcc')}</span><b>${fmt(an)}</b></div><div data-asx="tot"><span class="lbl xp">${T('nwAss')}</span><b>${fmt(at)}</b></div></div>${hist.length > 1 ? `<div class="herosp">${nwSpark(hist, 300, 40, 'rgba(255,255,255,.9)')}</div>` : ''}</div>`;
+  let h = asWhoBar();
+  h += `<div class="hero"><div ${who ? '' : 'data-explain="nw"'}><div class="lbl"><span class="w">${who ? T('asWhoNW', esc(khPN(khPer(who)))) : T('nwAll')}</span></div><div class="big" data-count="${all}">${fmt(all)}</div></div>
+   <div class="two"><div><span class="lbl">${T('nwAcc')}</span><b>${fmt(an)}</b></div><div data-asx="tot"><span class="lbl xp">${T('nwAss')}</span><b>${fmt(at)}</b></div></div>${hist.length > 1 && !who ? `<div class="herosp">${nwSpark(hist, 300, 40, 'rgba(255,255,255,.9)')}</div>` : ''}</div>`;
   h += `<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn" id="asNew">${T('nwAdd')}</button></div>`;
   if (at > 0) {
     h += `<div class="card cpad"><div class="asdist">${Object.keys(AKIND)
@@ -547,6 +577,19 @@ function renderAssets() {
     h += `<div class="card"><h3>${T('asSold')}</h3><div class="list">${sold.map(a => `<div class="li click faded" data-asset="${a.id}"><div class="ic">${(AKIND[a.kind] || AKIND.other)[0]}</div><div class="grow"><b>${esc(a.name || T((AKIND[a.kind] || AKIND.other)[1]))}</b><div class="muted">${T('asSoldOn', fdate(a.sold.d), fmt(+a.sold.amt, a.sold.cur || MAIN()))}</div></div>${+a.cost > 0 ? glHTML(conv(+a.sold.amt, a.sold.cur || MAIN()), assetCost(a)) : ''}</div>`).join('')}</div></div>`;
   $('main').innerHTML = h;
   $('asNew').onclick = () => assetForm();
+  $('main')
+    .querySelectorAll('[data-aswho]')
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          U.asWho = b.dataset.aswho;
+          U.asF = null;
+          haptic('light');
+          render();
+          window.scrollTo(0, 0);
+        })
+    );
+  if ($('asWhoAdd')) $('asWhoAdd').onclick = () => khPersonForm();
   $('main')
     .querySelectorAll('[data-asx]')
     .forEach(
@@ -757,6 +800,7 @@ function assetForm(id, fund) {
       uprice: '',
       rent: '',
       notes: '',
+      ...(!old && asWho() && asWho() !== 'me' ? {khOwner: asWho()} : {}),
       excl: false,
       accId: ''
     },
@@ -1125,7 +1169,7 @@ function asHow(a) {
   return T('axSame');
 }
 function asBreak(kind) {
-  const live = assetsLive();
+  const live = assetsScope();
   const inc = live.filter(a => !a.excl),
     exc = live.filter(a => a.excl);
   const at = inc.reduce((s, a) => s + assetVal(a), 0);
@@ -1263,6 +1307,9 @@ Object.assign(I18N.en, {
   asGrp: 'Group by',
   asSrt: 'Sort by',
   asSrtB: 'Sort',
+  asWhoAll: 'All',
+  asWhoAdd: 'Member',
+  asWhoNW: '{0} · net worth',
   asGK: 'Type',
   asGA: 'Account',
   asGO: 'Owner',
@@ -1285,6 +1332,9 @@ Object.assign(I18N.ar, {
   asGrp: 'التجميع حسب',
   asSrt: 'الترتيب حسب',
   asSrtB: 'ترتيب',
+  asWhoAll: 'الكل',
+  asWhoAdd: 'فرد',
+  asWhoNW: 'ثروة {0}',
   asGK: 'النوع',
   asGA: 'الحساب',
   asGO: 'المالك',
@@ -1570,7 +1620,7 @@ function asFCnt(live) {
   return T('asFCnt', m.length, live.length, fmt(m.filter(a => !a.excl).reduce((s, a) => s + assetVal(a), 0)));
 }
 function asListUpd() {
-  const live = assetsLive(),
+  const live = assetsScope(),
     l = $('asList');
   if (!l) return;
   l.innerHTML = asGroupsHTML(live);
