@@ -43,6 +43,7 @@
 | `27-khums.js` | Khums sub-tab (Sistani rules by default): Hijri year, per-person calculation, payments, PDF |
 | `28-guide.js` | App guide in More (chapters, search) |
 | `29b-wealth.js` | Accounts › Overview (`wData(who, E)` at any day, `wx()` details sheets), Cash per family member (`accScope()`), sub-tab editor |
+| `29d-asset-files.js` | Asset attachments: `a.att = [{id, k, d}]` photos in the on-device photo store (encrypted like receipts), types `ATK`, `photoIdsUsed()` for backup and the start-up clean-up |
 | `29c-compare.js` | Compare months / years: periods (`pRange`, `pEnd`, `pList`), `U.cmp` + `cmpCtx()`, the compare bar, `dl()` change badges, the months/years table, asset snapshots `S.wSnap` + `wAssetsAt(E)`, `cashEnd()` |
 | `29-card.js` | card account with cash in hand: total · on the card · cash with you (`cardSplit()`) |
 | `30-app-icons.js` | the 100 home-screen icon variants |
@@ -93,6 +94,8 @@ addSubView('budget', {id: 'env', label: 'bEnv', render: () => renderEnv()}, 'goa
 | `today:beforeList` *(HTML)* | `renderToday`, before today's list | `d` | "ask" card (25) |
 | `today:bind` | `bindToday` (23), end | `d` | ask card, banner taps (25) |
 | `accounts:top` *(HTML)* | `renderAccounts` (12), before the hero | — | family-member bar + compare bar of the Cash tab (29b) |
+| `assetForm:fields` *(HTML)* / `assetForm:bind` / `assetForm:save` | `assetForm` (26): before khums, after wiring, before storing | asset / asset / new asset | attachments box (29d) |
+| `assetView:body` *(HTML)* / `assetView:bind` | `assetView` (26): after the details table, end | asset | attachments gallery + quick add (29d) |
 | `assets:after` | `renderAssets` / `asListUpd` (26), end | — | compare bar and change badges on the Assets tab (29c) |
 | `accounts:after` | `renderAccounts` (12), end | — | net worth incl. assets (26); 💳/💵 line under card accounts (29) |
 | `account:after` | `renderAccountDetail` (12), end | account | the account's assets card (26); card/cash box (29) |

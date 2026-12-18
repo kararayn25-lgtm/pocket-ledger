@@ -140,7 +140,7 @@ function migrate() {
     })
   );
 }
-const APPV = '6.8';
+const APPV = '6.9';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS = {
@@ -658,7 +658,7 @@ async function migratePhotos() {
   }
   if (ch) save();
   try {
-    const used = new Set(S.tx.flatMap(t => t.photos || []));
+    const used = typeof photoIdsUsed === 'function' ? photoIdsUsed() : new Set(S.tx.flatMap(t => t.photos || []));
     for (const k of await IDB.keys()) if (!used.has(k)) await IDB.del(k);
   } catch (e) {}
 }

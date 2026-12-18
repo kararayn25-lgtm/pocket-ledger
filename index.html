@@ -5810,6 +5810,46 @@ input.i.sm,
   font-size: 14.5px;
   text-overflow: ellipsis;
 }
+
+/* ---------- asset attachments (29d-asset-files.js) ---------- */
+.atbox {
+  margin-bottom: 12px;
+}
+.atth {
+  width: 96px;
+  height: 96px;
+}
+.atth .atk {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.66);
+  color: #fff;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  min-height: 24px;
+}
+.atth .atk.ro {
+  cursor: default;
+  inset-inline: auto 0;
+  border-radius: 8px 0 0 0;
+  padding: 3px 6px;
+}
+.atth .x {
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+}
+.atadd {
+  margin-top: 8px;
+}
 </style>
 </head>
 <body>
@@ -7975,7 +8015,7 @@ function migrate() {
     })
   );
 }
-const APPV = '6.8';
+const APPV = '6.9';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS = {
@@ -8493,7 +8533,7 @@ async function migratePhotos() {
   }
   if (ch) save();
   try {
-    const used = new Set(S.tx.flatMap(t => t.photos || []));
+    const used = typeof photoIdsUsed === 'function' ? photoIdsUsed() : new Set(S.tx.flatMap(t => t.photos || []));
     for (const k of await IDB.keys()) if (!used.has(k)) await IDB.del(k);
   } catch (e) {}
 }
@@ -13077,11 +13117,11 @@ function exportXLS() {
 }
 async function buildBackup(enc) {
   const photos = {};
-  for (const t of S.tx)
-    for (const id of t.photos || []) {
-      const v = await photoGet(id);
-      if (v) photos[id] = v;
-    }
+  const ids = typeof photoIdsUsed === 'function' ? photoIdsUsed() : S.tx.flatMap(t => t.photos || []);
+  for (const id of ids) {
+    const v = await photoGet(id);
+    if (v) photos[id] = v;
+  }
   const txt = JSON.stringify({app: 'pocket-ledger', v: 3, date: new Date().toISOString(), data: S, photos});
   if (!enc) return txt;
   const o = await encStr(txt, enc.key);
@@ -25595,6 +25635,7 @@ function assetView(id) {
    }
    ${hv.length > 1 ? `<div class="muted" style="margin-top:10px">${T('asHist')}</div>${nwSpark(hv, 300, 50, K[2])}` : ''}
    <h3 style="margin:14px 0 4px;font-size:15px">${T('asDetails')}</h3><table class="t astab">${rows.join('')}</table>
+   ${hookHTML('assetView:body', a)}
    <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" id="avEdit">${T('asEdit')}</button>${!a.sold && ['prop', 'land', 'car', 'inv', 'other'].includes(a.kind) ? `<button class="btn ghost" id="avUpd">${T('asUpd')}</button>` : ''}${a.sold ? '' : `<button class="btn ghost" id="avSell">${T('asSell')}</button>`}<button class="btn ghost danger" id="avDel">${T('asDel')}</button></div>`);
   $('avEdit').onclick = () => {
     closeModal();
@@ -25614,6 +25655,7 @@ function assetView(id) {
     closeModal();
     assetAct(a.id, 'del', 1);
   };
+  runHooks('assetView:bind', a);
 }
 /* the actions behind swipe, hold-menu and the details sheet */
 function assetAct(id, act, asked) {
@@ -25771,6 +25813,7 @@ function assetForm(id, fund) {
    <div data-for="prop land inv other car">${F('asRn', T('asRent'), a.rent, {num: 1, money: 1})}</div>
    ${F('asL', T('asLoc'), a.loc)}${F('asR', T('asRef'), a.ref)}
    <label class="f"><span>${T('asNotes')}</span><textarea class="i" id="asNo" rows="2">${esc(a.notes)}</textarea></label>
+   ${hookHTML('assetForm:fields', a)}
    ${
      typeof khStL !== 'undefined'
        ? `<span class="muted" style="font-weight:600">🕌 ${T('khStH')}</span><div class="seg" id="asKs" style="margin:6px 0 4px">${['used', 'unused'].map(s => `<button type="button" data-ks="${s}">${T(khStL[s])}</button>`).join('')}</div>
@@ -25831,6 +25874,7 @@ function assetForm(id, fund) {
       .forEach(el => (el.style.display = el.dataset.for.split(' ').includes(kind) ? '' : 'none'));
   };
   sh();
+  runHooks('assetForm:bind', a);
   $('asK')
     .querySelectorAll('[data-ak]')
     .forEach(
@@ -25920,6 +25964,7 @@ function assetForm(id, fund) {
       if (!ensureRate(o.cur)) return;
     }
     if (o.cost && !ensureRate(o.costCur)) return;
+    runHooks('assetForm:save', o);
     S.assets = S.assets || [];
     const i = S.assets.findIndex(x => x.id === o.id);
     if (i >= 0) S.assets[i] = o;
@@ -26332,7 +26377,7 @@ function asRowHTML(a) {
   const k = AKIND[a.kind] ? a.kind : 'other',
     v = assetVal(a),
     np = asNeedPrice(a);
-  return `<div class="li click" data-asset="${a.id}"><div class="ic" style="${chipBg(AKIND[k][2])}">${AKIND[k][0]}</div><div class="grow" style="min-width:0"><b>${esc(asName(a))}</b><div class="muted">${asSub(a)}${+a.rent > 0 ? ' · ' + T('asRentY', fmt(+a.rent, a.cur || MAIN())) : ''}${a.accId && acc(a.accId) ? ' · 🏦 ' + esc(nm(acc(a.accId))) : ''}</div></div>
+  return `<div class="li click" data-asset="${a.id}"><div class="ic" style="${chipBg(AKIND[k][2])}">${AKIND[k][0]}</div><div class="grow" style="min-width:0"><b>${esc(asName(a))}</b>${typeof asAttN === 'function' && asAttN(a) ? `<span class="badge">📎${asAttN(a) > 1 ? asAttN(a) : ''}</span>` : ''}<div class="muted">${asSub(a)}${+a.rent > 0 ? ' · ' + T('asRentY', fmt(+a.rent, a.cur || MAIN())) : ''}${a.accId && acc(a.accId) ? ' · 🏦 ' + esc(nm(acc(a.accId))) : ''}</div></div>
    <div style="text-align:end" class="${a.excl ? 'faded' : ''}"><b>${np ? '—' : fmt(v)}</b><div>${np ? `<span class="muted">${T('asNoPrice', T(k === 'gold' ? 'asGold' : 'asSilver'))}</span>` : glHTML(v, assetCost(a))}</div></div></div>`;
 }
 function asGroupsHTML(live0) {
@@ -27843,6 +27888,7 @@ const GD = {
   <details><summary>📸 مسح إيصال</summary><p>في نموذج المعاملة اضغط «صوّر الإيصال». يمكنك تصوير الإيصال الطويل على أجزاء. راجع المبلغ والأصناف قبل الحفظ؛ التطبيق يتعلّم من تصحيحاتك.</p></details>
   <details><summary>🎙️ الإدخال الصوتي</summary><p>اضغط الميكروفون وقل مثلاً «صرفت خمسة وعشرين ألف بنزين». إن ظهر رمز مثل <code>#5</code> فهو سبب الخطأ — أرسله للدعم.</p></details>
   <details><summary>👆 السحب والضغط المطوّل</summary><p>اسحب أي معاملة أو حساب أو قرض أو أصل لليمين أو اليسار لإجراء سريع، أو اضغط مطوّلاً لكل الإجراءات. غيّر الأزرار من المزيد › الإيماءات.</p></details>
+  <details><summary>📎 مرفقات الأصول</summary><p>في نموذج الأصل أو صفحة تفاصيله اضغط <b>إضافة صورة</b> لتصوير أو اختيار صورة الإيصال أو الأصل نفسه أو مستند (سند، عقد، ضمان). اختر نوع الصور قبل الإضافة، أو اضغط عنوان الصورة لتغييره، واضغط الصورة لتكبيرها. الصور تبقى على جهازك فقط وتُشفَّر برمز القفل وتدخل في النسخة الاحتياطية. صور معاملة الشراء تظهر معها تلقائياً.</p></details>
   <details><summary>📈 مقارنة الأشهر والسنوات</summary><p>أعلى <b>الكلي</b> و<b>النقد</b>: اختر «شهري» أو «سنوي»، ثم <b>الفترة</b> التي تريد رؤيتها و<b>مقارنة مع</b>. يظهر بجانب كل رقم الفرق ▲/▼ ونسبته، وفي التفاصيل «كان X» لكل بند. زر <b>جدول</b> يعرض الأشهر أو السنوات جنباً إلى جنب، واضغط أي صف لفتح تلك الفترة. في <b>الأصول</b> تُقارن القيم الحالية بفترة سابقة. أرصدة الحسابات في الماضي دقيقة؛ أما قيم الأصول فتُحفظ كل شهر من الآن، وما قبل ذلك تقديري بسعر اليوم ومعلَّم بـ ≈.</p></details>
   <details><summary>📊 الحسابات: الكلي · النقد · الأصول · الخمس</summary><p><b>الكلي</b> يجمع النقد والأصول والديون لك والالتزامات، مع المؤشرات وتطوّر الثروة وتوزيعها على أفراد العائلة. اضغط أي رقم لترى تفاصيله وطريقة حسابه. <b>النقد</b> فيه تبويب لكل فرد. لتغيير أسماء التبويبات وترتيبها: اضغط مطوّلاً على أي تبويب، أو زر «ترتيب وتسمية التبويبات» أسفل الكلي.</p></details>
   <details><summary>💳 بطاقة مع كاش معي</summary><p>عدّل الحساب (مثلاً «Card») وفعّل «بطاقة مع كاش منفصل معي». كل تحويل وارد إليه يُحسب <b>كاشاً معك</b> إلا إذا علّمت «أُودع فعلاً في البطاقة». المصروف يُخصم من البطاقة، أو من الكاش إن علّمت «دُفع من الكاش». صفحة الحساب تعرض: المجموع · في البطاقة فعلاً · الكاش معك، مع أزرار الإيداع والسحب والضبط. اضغط «الكاش معك» لترى كل بند.</p></details>
@@ -27936,6 +27982,7 @@ const GD = {
       b: `<details><summary>📸 Scan a receipt</summary><p>In the entry form tap “Scan receipt”. Long receipts can be shot in parts. Check the amount and items before saving.</p></details>
   <details><summary>🎙️ Voice</summary><p>Tap the mic and say e.g. “spent 25,000 fuel”. A code like <code>#5</code> tells support what failed.</p></details>
   <details><summary>👆 Swipe & hold</summary><p>Swipe any row left or right for quick actions, or hold for all of them. Change them in More › Gestures.</p></details>
+  <details><summary>📎 Asset attachments</summary><p>In the asset form or its details, tap <b>Add photo</b> to take or pick a photo of the receipt, the item itself or a document (deed, contract, warranty). Pick the type before adding, or tap a photo's label to change it; tap the photo to enlarge it. Photos stay on your device, are encrypted with your passcode and go into backups. Photos of the purchase transaction show with them automatically.</p></details>
   <details><summary>📈 Compare months and years</summary><p>At the top of <b>Overview</b> and <b>Cash</b>: pick Monthly or Yearly, then the <b>Period</b> to view and what to <b>Compare with</b>. Every number shows the change ▲/▼ and its %, and the details show "was X" for each line. <b>Table</b> lists months or years side by side; tap a row to open that period. On <b>Assets</b>, today's values are compared with an earlier period. Past account balances are exact; asset values are saved every month from now on, earlier ones are estimated at today's value and marked ≈.</p></details>
   <details><summary>📊 Accounts: Overview · Cash · Assets · Khums</summary><p><b>Overview</b> adds up cash, assets, money owed to you and liabilities, with indicators, the net-worth trend and a split per family member. Tap any number to see its details and how it is worked out. <b>Cash</b> has a tab for each family member. To rename or reorder the tabs: long-press any tab, or use “Arrange & rename tabs” at the bottom of Overview.</p></details>
   <details><summary>💳 Card with cash in hand</summary><p>Edit the account (e.g. “Card”) and switch on “Card with separate cash in hand”. Every transfer into it counts as <b>cash with you</b> unless you tick “Really deposited to the card”. Spending comes off the card, or off the cash if you tick “Paid from the cash with me”. The account page shows Total · On the card · Cash with you, with put / take / set buttons. Tap “Cash with you” to see every item.</p></details>
@@ -29462,6 +29509,187 @@ hook('assets:after', () => {
       then = ids.reduce((s, id) => s + dB.val(id), 0);
     h.insertAdjacentHTML('beforeend', ` ${dl(now, then)}`);
   });
+});
+/* ================= Asset attachments: photos of the receipt, the item, documents =================
+   a.att = [{id, k, d}] — id is a key in the on-device photo store (IDB, encrypted with the passcode like
+   receipt photos), k the type (ATK), d the day it was added. Photos of the transfer that paid for the asset
+   (a.fundTx) are shown with them, read-only. Hooks: assetForm:fields/bind/save, assetView:body/bind (26). */
+Object.assign(I18N.en, {
+  atT: 'Attachments',
+  atAdd: 'Add photo',
+  atHint: 'Photos stay on this device only (encrypted with your passcode if it is on) and go into backups.',
+  atType: 'Type for new photos',
+  atTap: 'Tap the label on a photo to change its type.',
+  atRcpt: 'Receipt',
+  atItem: 'The item',
+  atDoc: 'Document',
+  atOth: 'Other',
+  atFund: 'From the purchase transaction',
+  atNone: 'No photos yet',
+  atAdded: 'Photo added',
+  atDelQ: 'Remove this photo?'
+});
+Object.assign(I18N.ar, {
+  atT: 'المرفقات',
+  atAdd: 'إضافة صورة',
+  atHint: 'الصور تبقى على هذا الجهاز فقط (مشفّرة برمز القفل إن كان مفعّلاً) وتدخل في النسخة الاحتياطية.',
+  atType: 'نوع الصور الجديدة',
+  atTap: 'اضغط على عنوان الصورة لتغيير نوعها.',
+  atRcpt: 'إيصال',
+  atItem: 'صورة الأصل',
+  atDoc: 'مستند',
+  atOth: 'أخرى',
+  atFund: 'من معاملة الشراء',
+  atNone: 'لا توجد صور بعد',
+  atAdded: 'أُضيفت الصورة',
+  atDelQ: 'حذف هذه الصورة؟'
+});
+const ATK = {rcpt: ['🧾', 'atRcpt'], item: ['🖼️', 'atItem'], doc: ['📑', 'atDoc'], oth: ['📎', 'atOth']};
+const ATKS = Object.keys(ATK);
+const asAtt = a => (a && Array.isArray(a.att) ? a.att : []);
+/* photos of the transfer that bought it */
+function asFundPh(a) {
+  const t = a && a.fundTx && S.tx.find(x => x.id === a.fundTx);
+  return t ? t.photos || [] : [];
+}
+const asAttN = a => asAtt(a).length + asFundPh(a).length;
+/* every photo id that data still uses — the start-up clean-up keeps these */
+function photoIdsUsed() {
+  return new Set([...S.tx.flatMap(t => t.photos || []), ...(S.assets || []).flatMap(a => asAtt(a).map(x => x.id))]);
+}
+/* the next type: a receipt first, then the item */
+const atNextK = l => (l.some(x => x.k === 'rcpt') ? 'item' : 'rcpt');
+async function atPick(files, k) {
+  const out = [];
+  for (const f of files) {
+    try {
+      const d = await shrinkImage(f, 1600);
+      out.push({id: await photoPut(d), k, d: todayS()});
+    } catch (err) {
+      toast('⚠️ ' + err);
+    }
+  }
+  return out;
+}
+function atThumbs(l, edit, fund) {
+  const th = (x, i) =>
+    `<div class="thumb atth" data-ph="${x.id}"><img alt="${esc(T(ATK[x.k] ? ATK[x.k][1] : 'atOth'))}"><button type="button" class="atk" data-atk="${i}">${(ATK[x.k] || ATK.oth)[0]} ${T((ATK[x.k] || ATK.oth)[1])}</button>${edit ? `<button type="button" class="x" data-atdel="${i}" aria-label="✕">✕</button>` : ''}</div>`;
+  const f = (fund || []).map(
+    id => `<div class="thumb atth" data-ph="${id}"><img alt=""><span class="atk ro">💸</span></div>`
+  );
+  return `<div class="thumbs">${l.map(th).join('')}${f.join('')}</div>${f.length ? `<div class="muted" style="font-size:12px;margin-top:4px">💸 ${T('atFund')}</div>` : ''}`;
+}
+async function atLoad(el) {
+  if (!el) return;
+  for (const b of el.querySelectorAll('[data-ph]')) {
+    const src = await photoGet(b.dataset.ph);
+    const im = b.querySelector('img');
+    if (im && src) im.src = src;
+  }
+}
+/* taps inside a thumbs box: the label cycles the type, ✕ removes, the photo opens */
+function atBind(el, l, ch) {
+  el.onclick = e => {
+    const k = e.target.closest('[data-atk]');
+    if (k) {
+      const x = l[+k.dataset.atk];
+      x.k = ATKS[(ATKS.indexOf(x.k) + 1) % ATKS.length];
+      haptic('light');
+      return ch();
+    }
+    const d = e.target.closest('[data-atdel]');
+    if (d) {
+      if (GS().confirm && !confirm(T('atDelQ'))) return;
+      l.splice(+d.dataset.atdel, 1);
+      return ch();
+    }
+    const th = e.target.closest('[data-ph]');
+    if (th && th.querySelector('img').src) viewPhoto(th.querySelector('img').src);
+  };
+}
+const atAddBtn = id =>
+  `<label class="btn ghost sm atadd">📷 ${T('atAdd')}<input type="file" accept="image/*" id="${id}" multiple hidden></label>`;
+
+/* ---------- the asset form ---------- */
+let AF = null;
+hook('assetForm:fields', a => {
+  return `<div class="f atbox" id="atF"><span class="muted" style="font-weight:600">📎 ${T('atT')}</span>
+   <div class="muted" style="font-size:12.5px;margin:6px 0 4px">${T('atType')}</div><div class="chips" id="atK">${ATKS.map(k => `<span class="chip" data-atkn="${k}">${ATK[k][0]} ${T(ATK[k][1])}</span>`).join('')}</div>
+   <div id="atTh"></div>${atAddBtn('atIn')}<div class="muted" style="font-size:12px;margin-top:6px">${T('atHint')}</div></div>`;
+});
+hook('assetForm:bind', a => {
+  AF = {l: JSON.parse(JSON.stringify(asAtt(a))), k: ''};
+  AF.k = atNextK(AF.l);
+  const draw = () => {
+    $('atK')
+      .querySelectorAll('[data-atkn]')
+      .forEach(c => c.classList.toggle('on', c.dataset.atkn === AF.k));
+    $('atTh').innerHTML = AF.l.length || asFundPh(a).length ? atThumbs(AF.l, 1, asFundPh(a)) : '';
+    if (AF.l.length)
+      $('atTh').insertAdjacentHTML('beforeend', `<div class="muted" style="font-size:12px">${T('atTap')}</div>`);
+    atLoad($('atTh'));
+  };
+  $('atK').onclick = e => {
+    const c = e.target.closest('[data-atkn]');
+    if (!c) return;
+    AF.k = c.dataset.atkn;
+    draw();
+  };
+  atBind($('atTh'), AF.l, draw);
+  $('atIn').onchange = async e => {
+    const fs = [...e.target.files];
+    e.target.value = '';
+    AF.l.push(...(await atPick(fs, AF.k)));
+    AF.k = AF.k === 'rcpt' ? atNextK(AF.l) : AF.k;
+    draw();
+  };
+  draw();
+});
+hook('assetForm:save', o => {
+  if (!AF) return;
+  if (AF.l.length) o.att = AF.l;
+  else delete o.att;
+  AF = null;
+});
+
+/* ---------- the details sheet ---------- */
+function atViewHTML(a) {
+  const l = asAtt(a),
+    f = asFundPh(a);
+  return `<h3 style="margin:14px 0 4px;font-size:15px">📎 ${T('atT')}${l.length + f.length ? ` · ${l.length + f.length}` : ''}</h3>
+   <div id="atV">${l.length + f.length ? atThumbs(l, 0, f) : `<div class="muted">${T('atNone')}</div>`}</div>${atAddBtn('atVIn')}`;
+}
+hook('assetView:body', a => `<div id="atVW">${atViewHTML(a)}</div>`);
+hook('assetView:bind', a => {
+  const bind = () => {
+    if (!$('atVW')) return;
+    a.att = asAtt(a);
+    atBind($('atV'), a.att, () => {
+      a.mt = Date.now();
+      if (!a.att.length) delete a.att;
+      save();
+      redraw();
+    });
+    $('atVIn').onchange = async e => {
+      const fs = [...e.target.files];
+      e.target.value = '';
+      const add = await atPick(fs, atNextK(asAtt(a)));
+      if (!add.length) return;
+      a.att = [...asAtt(a), ...add];
+      a.mt = Date.now();
+      save();
+      toast(T('atAdded'));
+      redraw();
+      render();
+    };
+    atLoad($('atV'));
+  };
+  const redraw = () => {
+    if (!$('atVW')) return;
+    $('atVW').innerHTML = atViewHTML(a);
+    bind();
+  };
+  bind();
 });
 /* ================= Boot ================= */
 /* Walletti app icons: 10 motifs × 20 palettes = 100 (index 0 = the original icon) */

@@ -5792,3 +5792,43 @@ input.i.sm,
   font-size: 14.5px;
   text-overflow: ellipsis;
 }
+
+/* ---------- asset attachments (29d-asset-files.js) ---------- */
+.atbox {
+  margin-bottom: 12px;
+}
+.atth {
+  width: 96px;
+  height: 96px;
+}
+.atth .atk {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.66);
+  color: #fff;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  min-height: 24px;
+}
+.atth .atk.ro {
+  cursor: default;
+  inset-inline: auto 0;
+  border-radius: 8px 0 0 0;
+  padding: 3px 6px;
+}
+.atth .x {
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+}
+.atadd {
+  margin-top: 8px;
+}

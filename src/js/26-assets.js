@@ -674,6 +674,7 @@ function assetView(id) {
    }
    ${hv.length > 1 ? `<div class="muted" style="margin-top:10px">${T('asHist')}</div>${nwSpark(hv, 300, 50, K[2])}` : ''}
    <h3 style="margin:14px 0 4px;font-size:15px">${T('asDetails')}</h3><table class="t astab">${rows.join('')}</table>
+   ${hookHTML('assetView:body', a)}
    <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" id="avEdit">${T('asEdit')}</button>${!a.sold && ['prop', 'land', 'car', 'inv', 'other'].includes(a.kind) ? `<button class="btn ghost" id="avUpd">${T('asUpd')}</button>` : ''}${a.sold ? '' : `<button class="btn ghost" id="avSell">${T('asSell')}</button>`}<button class="btn ghost danger" id="avDel">${T('asDel')}</button></div>`);
   $('avEdit').onclick = () => {
     closeModal();
@@ -693,6 +694,7 @@ function assetView(id) {
     closeModal();
     assetAct(a.id, 'del', 1);
   };
+  runHooks('assetView:bind', a);
 }
 /* the actions behind swipe, hold-menu and the details sheet */
 function assetAct(id, act, asked) {
@@ -850,6 +852,7 @@ function assetForm(id, fund) {
    <div data-for="prop land inv other car">${F('asRn', T('asRent'), a.rent, {num: 1, money: 1})}</div>
    ${F('asL', T('asLoc'), a.loc)}${F('asR', T('asRef'), a.ref)}
    <label class="f"><span>${T('asNotes')}</span><textarea class="i" id="asNo" rows="2">${esc(a.notes)}</textarea></label>
+   ${hookHTML('assetForm:fields', a)}
    ${
      typeof khStL !== 'undefined'
        ? `<span class="muted" style="font-weight:600">🕌 ${T('khStH')}</span><div class="seg" id="asKs" style="margin:6px 0 4px">${['used', 'unused'].map(s => `<button type="button" data-ks="${s}">${T(khStL[s])}</button>`).join('')}</div>
@@ -910,6 +913,7 @@ function assetForm(id, fund) {
       .forEach(el => (el.style.display = el.dataset.for.split(' ').includes(kind) ? '' : 'none'));
   };
   sh();
+  runHooks('assetForm:bind', a);
   $('asK')
     .querySelectorAll('[data-ak]')
     .forEach(
@@ -999,6 +1003,7 @@ function assetForm(id, fund) {
       if (!ensureRate(o.cur)) return;
     }
     if (o.cost && !ensureRate(o.costCur)) return;
+    runHooks('assetForm:save', o);
     S.assets = S.assets || [];
     const i = S.assets.findIndex(x => x.id === o.id);
     if (i >= 0) S.assets[i] = o;
@@ -1411,7 +1416,7 @@ function asRowHTML(a) {
   const k = AKIND[a.kind] ? a.kind : 'other',
     v = assetVal(a),
     np = asNeedPrice(a);
-  return `<div class="li click" data-asset="${a.id}"><div class="ic" style="${chipBg(AKIND[k][2])}">${AKIND[k][0]}</div><div class="grow" style="min-width:0"><b>${esc(asName(a))}</b><div class="muted">${asSub(a)}${+a.rent > 0 ? ' · ' + T('asRentY', fmt(+a.rent, a.cur || MAIN())) : ''}${a.accId && acc(a.accId) ? ' · 🏦 ' + esc(nm(acc(a.accId))) : ''}</div></div>
+  return `<div class="li click" data-asset="${a.id}"><div class="ic" style="${chipBg(AKIND[k][2])}">${AKIND[k][0]}</div><div class="grow" style="min-width:0"><b>${esc(asName(a))}</b>${typeof asAttN === 'function' && asAttN(a) ? `<span class="badge">📎${asAttN(a) > 1 ? asAttN(a) : ''}</span>` : ''}<div class="muted">${asSub(a)}${+a.rent > 0 ? ' · ' + T('asRentY', fmt(+a.rent, a.cur || MAIN())) : ''}${a.accId && acc(a.accId) ? ' · 🏦 ' + esc(nm(acc(a.accId))) : ''}</div></div>
    <div style="text-align:end" class="${a.excl ? 'faded' : ''}"><b>${np ? '—' : fmt(v)}</b><div>${np ? `<span class="muted">${T('asNoPrice', T(k === 'gold' ? 'asGold' : 'asSilver'))}</span>` : glHTML(v, assetCost(a))}</div></div></div>`;
 }
 function asGroupsHTML(live0) {

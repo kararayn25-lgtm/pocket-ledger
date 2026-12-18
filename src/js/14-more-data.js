@@ -514,11 +514,11 @@ function exportXLS() {
 }
 async function buildBackup(enc) {
   const photos = {};
-  for (const t of S.tx)
-    for (const id of t.photos || []) {
-      const v = await photoGet(id);
-      if (v) photos[id] = v;
-    }
+  const ids = typeof photoIdsUsed === 'function' ? photoIdsUsed() : S.tx.flatMap(t => t.photos || []);
+  for (const id of ids) {
+    const v = await photoGet(id);
+    if (v) photos[id] = v;
+  }
   const txt = JSON.stringify({app: 'pocket-ledger', v: 3, date: new Date().toISOString(), data: S, photos});
   if (!enc) return txt;
   const o = await encStr(txt, enc.key);
