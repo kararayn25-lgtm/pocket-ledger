@@ -5195,7 +5195,13 @@ mark.gdh {
   border: 1px solid var(--border);
 }
 .assort {
-  padding: 10px 12px 4px;
+  padding: 10px 12px;
+}
+.assp {
+  margin-top: 10px;
+}
+.assort .assp .smchips:last-child {
+  margin-bottom: 0;
 }
 .assort .assl {
   font-size: 12px;
@@ -5214,7 +5220,7 @@ mark.gdh {
   font-weight: 500;
 }
 .asqrow {
-  margin: 0 0 8px;
+  margin: 0;
   display: flex;
   gap: 6px;
   align-items: stretch;
@@ -5268,7 +5274,7 @@ mark.gdh {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   gap: 6px;
-  margin-bottom: 8px;
+  margin-top: 10px;
 }
 .asfl {
   display: flex;

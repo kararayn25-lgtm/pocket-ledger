@@ -1262,6 +1262,7 @@ function asBreak(kind) {
 Object.assign(I18N.en, {
   asGrp: 'Group by',
   asSrt: 'Sort by',
+  asSrtB: 'Sort',
   asGK: 'Type',
   asGA: 'Account',
   asGO: 'Owner',
@@ -1283,6 +1284,7 @@ Object.assign(I18N.en, {
 Object.assign(I18N.ar, {
   asGrp: 'التجميع حسب',
   asSrt: 'الترتيب حسب',
+  asSrtB: 'ترتيب',
   asGK: 'النوع',
   asGA: 'الحساب',
   asGO: 'المالك',
@@ -1412,8 +1414,8 @@ function asGroupsHTML(live0) {
 function asSortBar(live) {
   const c = asSortCfg();
   const ar = c.d === 'a' ? '↑' : '↓';
-  return `<div class="card cpad assort">${asFiltHTML(live)}<div class="assl">${T('asGrp')}</div><div class="smchips">${ASG.map(([k, t]) => `<span class="chip ${c.g === k ? 'on' : ''}" data-asgb="${k}">${T(t)}</span>`).join('')}</div>
-   <div class="assl">${T('asSrt')}</div><div class="smchips">${ASS.map(([k, t]) => `<span class="chip ${c.s === k ? 'on' : ''}" data-assb="${k}">${T(t)}${c.s === k ? ' ' + ar : ''}</span>`).join('')}<span class="chip" id="asDir" title="${T(c.d === 'a' ? 'asDirA' : 'asDirD')}">⇅ ${T(c.d === 'a' ? 'asDirA' : 'asDirD')}</span></div></div>`;
+  return `<div class="card cpad assort">${asFiltHTML(live)}<div id="asSP" class="assp"${U.asSOpen ? '' : ' hidden'}><div class="assl">${T('asGrp')}</div><div class="smchips">${ASG.map(([k, t]) => `<span class="chip ${c.g === k ? 'on' : ''}" data-asgb="${k}">${T(t)}</span>`).join('')}</div>
+   <div class="assl">${T('asSrt')}</div><div class="smchips">${ASS.map(([k, t]) => `<span class="chip ${c.s === k ? 'on' : ''}" data-assb="${k}">${T(t)}${c.s === k ? ' ' + ar : ''}</span>`).join('')}<span class="chip" id="asDir" title="${T(c.d === 'a' ? 'asDirA' : 'asDirD')}">⇅ ${T(c.d === 'a' ? 'asDirA' : 'asDirD')}</span></div></div></div>`;
 }
 function asSortSet(p) {
   S.settings.asSort = Object.assign(asSortCfg(), p);
@@ -1423,6 +1425,21 @@ function asSortSet(p) {
 }
 function asSortBind() {
   const m = $('main');
+  const sb = $('asSBtn'),
+    sp = $('asSP');
+  if (sb && sp)
+    sb.onclick = () => {
+      U.asSOpen = !U.asSOpen;
+      haptic('light');
+      sp.hidden = !U.asSOpen;
+      sb.classList.toggle('on', !!U.asSOpen);
+      sb.setAttribute('aria-expanded', U.asSOpen ? 'true' : 'false');
+      if (U.asSOpen) {
+        sp.classList.remove('asfin');
+        void sp.offsetWidth;
+        sp.classList.add('asfin');
+      }
+    };
   m.querySelectorAll('[data-asgb]').forEach(el => (el.onclick = () => asSortSet({g: el.dataset.asgb})));
   m.querySelectorAll('[data-assb]').forEach(
     el =>
@@ -1526,7 +1543,7 @@ function asFiltHTML(live) {
   const sel = (id, lbl, opts, cur) =>
     `<label class="asfl"><span>${T(lbl)}</span><select class="i sm" id="${id}" data-asf="${id.slice(3).toLowerCase()}">${opt('', T('asFAll'), cur)}${opts}</select></label>`;
   const nf = ['kind', 'acc', 'own', 'kh', 'gl'].filter(k => f[k]).length;
-  return `<div class="asqrow"><input class="i" id="asQ" type="search" placeholder="${esc(T('asQ'))}" value="${esc(f.q)}" autocomplete="off"><button class="btn ghost asfbtn${U.asFOpen ? ' on' : ''}" id="asFBtn" aria-expanded="${U.asFOpen ? 'true' : 'false'}">⚙️ ${T('asFlt')}<b id="asFN"${nf ? '' : ' hidden'}>${nf}</b></button></div>
+  return `<div class="asqrow"><input class="i" id="asQ" type="search" placeholder="${esc(T('asQ'))}" value="${esc(f.q)}" autocomplete="off"><button class="btn ghost asfbtn${U.asFOpen ? ' on' : ''}" id="asFBtn" aria-expanded="${U.asFOpen ? 'true' : 'false'}">⚙️ ${T('asFlt')}<b id="asFN"${nf ? '' : ' hidden'}>${nf}</b></button><button class="btn ghost asfbtn${U.asSOpen ? ' on' : ''}" id="asSBtn" aria-expanded="${U.asSOpen ? 'true' : 'false'}" title="${T('asSrt')}">⇅ ${T('asSrtB')}</button></div>
    <div class="asfgrid" id="asFP"${U.asFOpen ? '' : ' hidden'}>${sel('asFKind', 'asFKind', kinds.map(k => opt(k, AKIND[k][0] + ' ' + T(AKIND[k][1]), f.kind)).join(''), f.kind)}
    ${sel('asFAcc', 'asFAcc', accs.map(x => opt(x.id, nm(x), f.acc)).join('') + (noAcc ? opt('_', T('asNoAcc'), f.acc) : ''), f.acc)}
    ${

@@ -132,7 +132,8 @@ function acctForm(a, gid) {
    <label class="f"><span>${T('name')}</span><input class="i" id="aName" value="${esc(nm(a))}"></label>
    <div class="grid2"><label class="f"><span>${T('group')}</span><select class="i" id="aGroup">${groupsSel.map(g => `<option value="${g.id}" ${g.id === a.groupId ? 'selected' : ''}>${g.icon} ${esc(nm(g))}</option>`).join('')}</select></label>
    <label class="f"><span>${T('defCur')}</span><select class="i" id="aCur">${curOpts(a.cur)}</select></label>
-   <label class="f" style="grid-column:1/-1"><span>${T('opening')} (<b id="aCurL">${a.cur}</b>)</span><input type="text" inputmode="decimal" data-money class="i" id="aInit" value="${a.initial}"></label></div>
+   <label class="f" style="grid-column:1/-1"><span>${T('opening')} (<b id="aCurL">${a.cur}</b>)</span><input type="text" inputmode="decimal" data-money class="i" id="aInit" value="${a.initial}"></label>
+   <label class="f" style="grid-column:1/-1"><span>${T('curBal')} (<b id="aCurL2">${a.cur}</b>)</span><input type="text" inputmode="decimal" data-money class="i" id="aNow" style="font-weight:700"><small class="muted">${T('curBalH')}</small></label></div>
    <div class="f" style="margin-bottom:12px"><span class="muted" style="font-weight:600">${T('otherOpen')}</span><div id="aInits"></div><button type="button" class="btn ghost sm" id="aAddCur" style="margin-top:6px">${T('addCurBal')}</button></div>
    <label class="f" id="limWrap"><span>${T('limit')}</span><input type="text" inputmode="decimal" data-money class="i" id="aLimit" value="${a.limit || 0}"></label>
    ${hookHTML('acctForm:fields', a)}
@@ -191,12 +192,31 @@ function acctForm(a, gid) {
     inits.push({c, v: ''});
     drawInits();
   };
+  /* current balance ⇄ opening balance: opening = what you have now − the transactions' effect in that currency */
+  const txNet = c => {
+    if (isNew) return 0;
+    const m = balances(a.id);
+    return (m[c] || 0) - (c === (a.cur || MAIN()) ? +a.initial || 0 : +(a.inits || {})[c] || 0);
+  };
+  const syncNow = () => {
+    const c = $('aCur').value;
+    $('aNow').value = rnd((+$('aInit').value || 0) + txNet(c), c);
+  };
+  syncNow();
+  $('aInit').addEventListener('input', syncNow);
+  $('aNow').addEventListener('input', () => {
+    const c = $('aCur').value;
+    const v = $('aNow').value;
+    if (v === '' || v === '-' || isNaN(+v)) return;
+    $('aInit').value = rnd(+v - txNet(c), c);
+  });
   $('aCur').onchange = () => {
     if (!ensureRate($('aCur').value)) {
       $('aCur').value = a.cur;
       return;
     }
-    $('aCurL').textContent = $('aCur').value;
+    $('aCurL').textContent = $('aCurL2').textContent = $('aCur').value;
+    syncNow();
   };
   $('aSave').onclick = () => {
     const name = $('aName').value.trim();

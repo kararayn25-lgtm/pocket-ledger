@@ -61,5 +61,12 @@ ok(await p.evaluate(()=>/البطاقة والكاش/.test($('cdBox').innerText)
 ok(await p.evaluate(()=>{const b=$('cdBox').getBoundingClientRect();return [...$('cdBox').querySelectorAll('.cdk,.btn')].every(e=>{const r=e.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&e.scrollWidth<=e.clientWidth+1})}),'card box fits at 390px (nothing overflows)');
 await p.evaluate(()=>{acctForm(acc('cd'))});await p.waitForTimeout(200);await p.click('#aSplit');await p.click('#aSave');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>!acc('cd').split&&!$('cdBox')),'switch off → plain account again');
+/* 10 · current balance typed by hand → opening balance worked out */
+await p.evaluate(()=>{S.settings.lang='en';acctForm(acc('bk'))});await p.waitForTimeout(200);
+let nb=await p.evaluate(()=>[calc($('aInit').value),calc($('aNow').value),balance('bk')]);ok(nb[0]===2000000&&nb[1]===nb[2],'current balance field shows the real balance '+nb);
+await p.fill('#aNow','500000');await p.waitForTimeout(100);
+nb=await p.evaluate(()=>[calc($('aInit').value),2000000-(balance('bk')-500000)]);ok(nb[0]===nb[1],'typing the current balance updates the opening '+nb);
+await p.click('#aSave');await p.waitForTimeout(200);ok(await p.evaluate(()=>balance('bk')===500000),'saved: balance is exactly what was typed');
+await p.evaluate(()=>acctForm());await p.waitForTimeout(200);await p.fill('#aNow','-250000');await p.waitForTimeout(100);ok(await p.evaluate(()=>calc($('aInit').value)===-250000),'new account: opening = current (negative works)');await p.evaluate(()=>closeModal());
 ok(errs.length===0,'no page errors '+errs.join(' | '));
 await b.close();srv.close();console.log(F?F+' FAILED':'ALL PASS');process.exit(F?1:0)})();

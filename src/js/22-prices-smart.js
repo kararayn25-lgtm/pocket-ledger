@@ -365,10 +365,12 @@ function smartData() {
     next = ymd(d < parseD(today) ? parseD(today) : d);
   }
   const toTrip = next ? Math.round((parseD(next) - t0) / DAY) : 3;
+  /* shopping today: buy what runs out before the trip after this one */
+  const horizon = toTrip === 0 ? Math.max(1, (usualDay >= 0 ? 7 : tripGap || 7) - 1) : toTrip;
   const usualShop = Object.entries(shopN).sort((a, b) => b[1] - a[1])[0];
   const bv = Object.values(basket);
   out.forEach(x => {
-    x.grp = x.left < 0 ? 'over' : x.left === 0 ? 'now' : x.left <= toTrip ? 'trip' : x.left <= 7 ? 'week' : 'later';
+    x.grp = x.left < 0 ? 'over' : x.left === 0 ? 'now' : x.left <= horizon ? 'trip' : x.left <= 7 ? 'week' : 'later';
   });
   out.sort((a, b) => a.left - b.left || b.conf - a.conf);
   return {

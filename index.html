@@ -5213,7 +5213,13 @@ mark.gdh {
   border: 1px solid var(--border);
 }
 .assort {
-  padding: 10px 12px 4px;
+  padding: 10px 12px;
+}
+.assp {
+  margin-top: 10px;
+}
+.assort .assp .smchips:last-child {
+  margin-bottom: 0;
 }
 .assort .assl {
   font-size: 12px;
@@ -5232,7 +5238,7 @@ mark.gdh {
   font-weight: 500;
 }
 .asqrow {
-  margin: 0 0 8px;
+  margin: 0;
   display: flex;
   gap: 6px;
   align-items: stretch;
@@ -5286,7 +5292,7 @@ mark.gdh {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   gap: 6px;
-  margin-bottom: 8px;
+  margin-top: 10px;
 }
 .asfl {
   display: flex;
@@ -5605,6 +5611,8 @@ const I18N = {
     name: 'Name',
     group: 'Group',
     opening: 'Opening balance',
+    curBal: 'Current balance',
+    curBalH: 'Type what the account has now; the opening balance is worked out from your transactions.',
     limit: 'Credit limit',
     excl: 'Exclude from budget totals',
     save: 'Save',
@@ -6559,6 +6567,8 @@ const I18N = {
     name: 'الاسم',
     group: 'المجموعة',
     opening: 'الرصيد الافتتاحي',
+    curBal: 'الرصيد الحالي',
+    curBalH: 'اكتب ما في الحساب الآن، ويُحسب الرصيد الافتتاحي تلقائياً من معاملاتك.',
     limit: 'حد الائتمان',
     excl: 'استثناء من حسابات الميزانية',
     save: 'حفظ',
@@ -7651,7 +7661,7 @@ function migrate() {
     })
   );
 }
-const APPV = '6.4';
+const APPV = '6.5';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS = {
@@ -10525,7 +10535,8 @@ function acctForm(a, gid) {
    <label class="f"><span>${T('name')}</span><input class="i" id="aName" value="${esc(nm(a))}"></label>
    <div class="grid2"><label class="f"><span>${T('group')}</span><select class="i" id="aGroup">${groupsSel.map(g => `<option value="${g.id}" ${g.id === a.groupId ? 'selected' : ''}>${g.icon} ${esc(nm(g))}</option>`).join('')}</select></label>
    <label class="f"><span>${T('defCur')}</span><select class="i" id="aCur">${curOpts(a.cur)}</select></label>
-   <label class="f" style="grid-column:1/-1"><span>${T('opening')} (<b id="aCurL">${a.cur}</b>)</span><input type="text" inputmode="decimal" data-money class="i" id="aInit" value="${a.initial}"></label></div>
+   <label class="f" style="grid-column:1/-1"><span>${T('opening')} (<b id="aCurL">${a.cur}</b>)</span><input type="text" inputmode="decimal" data-money class="i" id="aInit" value="${a.initial}"></label>
+   <label class="f" style="grid-column:1/-1"><span>${T('curBal')} (<b id="aCurL2">${a.cur}</b>)</span><input type="text" inputmode="decimal" data-money class="i" id="aNow" style="font-weight:700"><small class="muted">${T('curBalH')}</small></label></div>
    <div class="f" style="margin-bottom:12px"><span class="muted" style="font-weight:600">${T('otherOpen')}</span><div id="aInits"></div><button type="button" class="btn ghost sm" id="aAddCur" style="margin-top:6px">${T('addCurBal')}</button></div>
    <label class="f" id="limWrap"><span>${T('limit')}</span><input type="text" inputmode="decimal" data-money class="i" id="aLimit" value="${a.limit || 0}"></label>
    ${hookHTML('acctForm:fields', a)}
@@ -10584,12 +10595,31 @@ function acctForm(a, gid) {
     inits.push({c, v: ''});
     drawInits();
   };
+  /* current balance ⇄ opening balance: opening = what you have now − the transactions' effect in that currency */
+  const txNet = c => {
+    if (isNew) return 0;
+    const m = balances(a.id);
+    return (m[c] || 0) - (c === (a.cur || MAIN()) ? +a.initial || 0 : +(a.inits || {})[c] || 0);
+  };
+  const syncNow = () => {
+    const c = $('aCur').value;
+    $('aNow').value = rnd((+$('aInit').value || 0) + txNet(c), c);
+  };
+  syncNow();
+  $('aInit').addEventListener('input', syncNow);
+  $('aNow').addEventListener('input', () => {
+    const c = $('aCur').value;
+    const v = $('aNow').value;
+    if (v === '' || v === '-' || isNaN(+v)) return;
+    $('aInit').value = rnd(+v - txNet(c), c);
+  });
   $('aCur').onchange = () => {
     if (!ensureRate($('aCur').value)) {
       $('aCur').value = a.cur;
       return;
     }
-    $('aCurL').textContent = $('aCur').value;
+    $('aCurL').textContent = $('aCurL2').textContent = $('aCur').value;
+    syncNow();
   };
   $('aSave').onclick = () => {
     const name = $('aName').value.trim();
@@ -21082,10 +21112,12 @@ function smartData() {
     next = ymd(d < parseD(today) ? parseD(today) : d);
   }
   const toTrip = next ? Math.round((parseD(next) - t0) / DAY) : 3;
+  /* shopping today: buy what runs out before the trip after this one */
+  const horizon = toTrip === 0 ? Math.max(1, (usualDay >= 0 ? 7 : tripGap || 7) - 1) : toTrip;
   const usualShop = Object.entries(shopN).sort((a, b) => b[1] - a[1])[0];
   const bv = Object.values(basket);
   out.forEach(x => {
-    x.grp = x.left < 0 ? 'over' : x.left === 0 ? 'now' : x.left <= toTrip ? 'trip' : x.left <= 7 ? 'week' : 'later';
+    x.grp = x.left < 0 ? 'over' : x.left === 0 ? 'now' : x.left <= horizon ? 'trip' : x.left <= 7 ? 'week' : 'later';
   });
   out.sort((a, b) => a.left - b.left || b.conf - a.conf);
   return {
@@ -25819,6 +25851,7 @@ function asBreak(kind) {
 Object.assign(I18N.en, {
   asGrp: 'Group by',
   asSrt: 'Sort by',
+  asSrtB: 'Sort',
   asGK: 'Type',
   asGA: 'Account',
   asGO: 'Owner',
@@ -25840,6 +25873,7 @@ Object.assign(I18N.en, {
 Object.assign(I18N.ar, {
   asGrp: 'التجميع حسب',
   asSrt: 'الترتيب حسب',
+  asSrtB: 'ترتيب',
   asGK: 'النوع',
   asGA: 'الحساب',
   asGO: 'المالك',
@@ -25969,8 +26003,8 @@ function asGroupsHTML(live0) {
 function asSortBar(live) {
   const c = asSortCfg();
   const ar = c.d === 'a' ? '↑' : '↓';
-  return `<div class="card cpad assort">${asFiltHTML(live)}<div class="assl">${T('asGrp')}</div><div class="smchips">${ASG.map(([k, t]) => `<span class="chip ${c.g === k ? 'on' : ''}" data-asgb="${k}">${T(t)}</span>`).join('')}</div>
-   <div class="assl">${T('asSrt')}</div><div class="smchips">${ASS.map(([k, t]) => `<span class="chip ${c.s === k ? 'on' : ''}" data-assb="${k}">${T(t)}${c.s === k ? ' ' + ar : ''}</span>`).join('')}<span class="chip" id="asDir" title="${T(c.d === 'a' ? 'asDirA' : 'asDirD')}">⇅ ${T(c.d === 'a' ? 'asDirA' : 'asDirD')}</span></div></div>`;
+  return `<div class="card cpad assort">${asFiltHTML(live)}<div id="asSP" class="assp"${U.asSOpen ? '' : ' hidden'}><div class="assl">${T('asGrp')}</div><div class="smchips">${ASG.map(([k, t]) => `<span class="chip ${c.g === k ? 'on' : ''}" data-asgb="${k}">${T(t)}</span>`).join('')}</div>
+   <div class="assl">${T('asSrt')}</div><div class="smchips">${ASS.map(([k, t]) => `<span class="chip ${c.s === k ? 'on' : ''}" data-assb="${k}">${T(t)}${c.s === k ? ' ' + ar : ''}</span>`).join('')}<span class="chip" id="asDir" title="${T(c.d === 'a' ? 'asDirA' : 'asDirD')}">⇅ ${T(c.d === 'a' ? 'asDirA' : 'asDirD')}</span></div></div></div>`;
 }
 function asSortSet(p) {
   S.settings.asSort = Object.assign(asSortCfg(), p);
@@ -25980,6 +26014,21 @@ function asSortSet(p) {
 }
 function asSortBind() {
   const m = $('main');
+  const sb = $('asSBtn'),
+    sp = $('asSP');
+  if (sb && sp)
+    sb.onclick = () => {
+      U.asSOpen = !U.asSOpen;
+      haptic('light');
+      sp.hidden = !U.asSOpen;
+      sb.classList.toggle('on', !!U.asSOpen);
+      sb.setAttribute('aria-expanded', U.asSOpen ? 'true' : 'false');
+      if (U.asSOpen) {
+        sp.classList.remove('asfin');
+        void sp.offsetWidth;
+        sp.classList.add('asfin');
+      }
+    };
   m.querySelectorAll('[data-asgb]').forEach(el => (el.onclick = () => asSortSet({g: el.dataset.asgb})));
   m.querySelectorAll('[data-assb]').forEach(
     el =>
@@ -26083,7 +26132,7 @@ function asFiltHTML(live) {
   const sel = (id, lbl, opts, cur) =>
     `<label class="asfl"><span>${T(lbl)}</span><select class="i sm" id="${id}" data-asf="${id.slice(3).toLowerCase()}">${opt('', T('asFAll'), cur)}${opts}</select></label>`;
   const nf = ['kind', 'acc', 'own', 'kh', 'gl'].filter(k => f[k]).length;
-  return `<div class="asqrow"><input class="i" id="asQ" type="search" placeholder="${esc(T('asQ'))}" value="${esc(f.q)}" autocomplete="off"><button class="btn ghost asfbtn${U.asFOpen ? ' on' : ''}" id="asFBtn" aria-expanded="${U.asFOpen ? 'true' : 'false'}">⚙️ ${T('asFlt')}<b id="asFN"${nf ? '' : ' hidden'}>${nf}</b></button></div>
+  return `<div class="asqrow"><input class="i" id="asQ" type="search" placeholder="${esc(T('asQ'))}" value="${esc(f.q)}" autocomplete="off"><button class="btn ghost asfbtn${U.asFOpen ? ' on' : ''}" id="asFBtn" aria-expanded="${U.asFOpen ? 'true' : 'false'}">⚙️ ${T('asFlt')}<b id="asFN"${nf ? '' : ' hidden'}>${nf}</b></button><button class="btn ghost asfbtn${U.asSOpen ? ' on' : ''}" id="asSBtn" aria-expanded="${U.asSOpen ? 'true' : 'false'}" title="${T('asSrt')}">⇅ ${T('asSrtB')}</button></div>
    <div class="asfgrid" id="asFP"${U.asFOpen ? '' : ' hidden'}>${sel('asFKind', 'asFKind', kinds.map(k => opt(k, AKIND[k][0] + ' ' + T(AKIND[k][1]), f.kind)).join(''), f.kind)}
    ${sel('asFAcc', 'asFAcc', accs.map(x => opt(x.id, nm(x), f.acc)).join('') + (noAcc ? opt('_', T('asNoAcc'), f.acc) : ''), f.acc)}
    ${

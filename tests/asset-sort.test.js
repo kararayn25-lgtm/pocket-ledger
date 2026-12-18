@@ -11,6 +11,7 @@ await p.evaluate(()=>{S.settings.lang='en';const a1=S.accounts[0].id;S.accounts.
    {id:'x5',kind:'land',name:'Plot E',cost:10e6,value:40e6,buy:'2022-07-01',accId:'ac2',khUse:'unused',khSrc:'k'}];
   U.tab='accounts';U.accSub='assets';save();render()});
 await p.waitForTimeout(300);
+ok(await p.evaluate(()=>$('asSP').hidden&&!!$('asSBtn')),'group/sort hidden behind the Sort button');await p.click('#asSBtn');await p.waitForTimeout(150);ok(await p.evaluate(()=>!$('asSP').hidden&&U.asSOpen===true&&$('asSBtn').getAttribute('aria-expanded')==='true'),'Sort button shows group/sort');
 const names=()=>p.evaluate(()=>[...document.querySelectorAll('.asgrp')].map(g=>[g.querySelector('h3 span').innerText.trim(),[...g.querySelectorAll('[data-asset]')].map(r=>r.dataset.asset).join(',')]));
 ok(await p.evaluate(()=>!!document.querySelector('.assort')&&document.querySelectorAll('[data-asgb]').length===6&&document.querySelectorAll('[data-assb]').length===6),'sort bar: 6 groupings, 6 sorts');
 let g=await names();ok(g.length===4&&g.find(x=>x[1]==='x1,x5'),'default: by type, land sorted by value high→low '+JSON.stringify(g));
@@ -28,7 +29,7 @@ await p.evaluate(()=>{S.khP=[{id:'me',me:1,name:'',heads:{}},{id:'w1',name:'Zain
 await p.click('[data-asgb="owner"]');await p.waitForTimeout(200);g=await names();ok(g.length===2&&g.some(x=>/Zainab/.test(x[0])&&x[1]==='x3'),'by owner (family member) '+JSON.stringify(g));
 await p.click('#asDir');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>S.settings.asSort.g==='owner'&&S.settings.asSort.s==='cost'&&S.settings.asSort.d==='a'),'choice saved');
-await p.reload();await p.waitForTimeout(800);await p.evaluate(()=>{U.tab='accounts';U.accSub='assets';render()});await p.waitForTimeout(300);
+await p.reload();await p.waitForTimeout(800);await p.evaluate(()=>{U.tab='accounts';U.accSub='assets';U.asSOpen=true;render()});await p.waitForTimeout(300);
 ok(await p.evaluate(()=>document.querySelector('[data-asgb="owner"]').classList.contains('on')&&document.querySelector('[data-assb="cost"]').classList.contains('on')),'choice kept after reload');
 await p.evaluate(()=>{S.settings.lang='ar';render()});await p.waitForTimeout(200);ok(await p.evaluate(()=>/الترتيب حسب/.test($('main').innerText)&&/التجميع حسب/.test($('main').innerText)),'Arabic labels');
 await p.click('[data-asset="x3"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>!!document.querySelector('.sheet,.modal,#sheet')),'tapping a row still opens the asset');
