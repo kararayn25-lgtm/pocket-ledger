@@ -42,6 +42,7 @@
 | `26-assets.js` | Assets sub-tab: records, valuation, rates, breakdowns, group/sort/search/filter |
 | `27-khums.js` | Khums sub-tab (Sistani rules by default): Hijri year, per-person calculation, payments, PDF |
 | `28-guide.js` | App guide in More (chapters, search) |
+| `29b-wealth.js` | Accounts › Overview (`wData()`, `wx()` details sheets), Cash per family member (`accScope()`), sub-tab editor |
 | `29-card.js` | card account with cash in hand: total · on the card · cash with you (`cardSplit()`) |
 | `30-app-icons.js` | the 100 home-screen icon variants |
 | `99-boot.js` | `startApp()` — runs last |
@@ -90,6 +91,7 @@ addSubView('budget', {id: 'env', label: 'bEnv', render: () => renderEnv()}, 'goa
 | `today:top` *(HTML)* | `renderToday` (23), top | `d` | "last month's report" banner (25) |
 | `today:beforeList` *(HTML)* | `renderToday`, before today's list | `d` | "ask" card (25) |
 | `today:bind` | `bindToday` (23), end | `d` | ask card, banner taps (25) |
+| `accounts:top` *(HTML)* | `renderAccounts` (12), before the hero | — | family-member bar of the Cash tab (29b) |
 | `accounts:after` | `renderAccounts` (12), end | — | net worth incl. assets (26); 💳/💵 line under card accounts (29) |
 | `account:after` | `renderAccountDetail` (12), end | account | the account's assets card (26); card/cash box (29) |
 | `explain:after` | `explain` (03), before the count-up | `kind`, modal | assets in net-worth explanation (26) |
@@ -103,7 +105,9 @@ addSubView('budget', {id: 'env', label: 'bEnv', render: () => renderEnv()}, 'goa
 
 | Sub-views | Tab | Added by |
 |---|---|---|
-| `assets`, `khums` | accounts | 26, 27 |
+| `overview` (first), `assets`, `khums` | accounts | 29b, 26, 27 |
+
+Users can rename and reorder sub-tabs (`S.settings.subCfg[tab] = {order, names}`); always build bars with `subBarHTML()` and pick the default with `subFirst(tab)`.
 | `env`, `bills` | budget (before `goals`) | 25 |
 
 To extend a screen that has no hook yet: add one `runHooks('screen:place', …)` line to the old function,

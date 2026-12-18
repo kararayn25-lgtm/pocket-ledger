@@ -170,7 +170,8 @@ const SUBI = {
   schedule: '🗓️',
   payments: '💳',
   balanceChart: '📈',
-  accounts: '🏦',
+  overview: '📊',
+  accounts: '💰',
   assets: '💎',
   khums: '🕌',
   env: '✉️',
@@ -222,9 +223,18 @@ function addSubView(tab, view, beforeId) {
   else l.splice(i, 0, view);
   if (SUBS[tab]) SUBS[tab] = l.map(x => x.id);
 }
+/* the user can rename and reorder sub-tabs: S.settings.subCfg[tab] = {order: [ids], names: {id: text}} */
+const subCfg = tab => ((S.settings.subCfg = S.settings.subCfg || {})[tab] = S.settings.subCfg[tab] || {});
+function subOrder(tab) {
+  const o = subCfg(tab).order || [];
+  const at = id => (o.indexOf(id) < 0 ? 99 + SUBVIEWS[tab].findIndex(v => v.id === id) : o.indexOf(id));
+  return SUBVIEWS[tab].slice().sort((a, b) => at(a.id) - at(b.id));
+}
+const subLabel = (tab, v) => (subCfg(tab).names || {})[v.id] || T(v.label);
+const subFirst = tab => subOrder(tab)[0].id;
 function subBarHTML(tab, cur, attr) {
-  return SUBVIEWS[tab]
-    .map(v => `<button class="${cur === v.id ? 'on' : ''}" data-${attr}="${v.id}">${T(v.label)}</button>`)
+  return subOrder(tab)
+    .map(v => `<button class="${cur === v.id ? 'on' : ''}" data-${attr}="${v.id}">${esc(subLabel(tab, v))}</button>`)
     .join('');
 }
 const subViewOf = (tab, cur) => SUBVIEWS[tab].find(v => v.id === cur && v.render);
@@ -432,7 +442,10 @@ function explain(kind) {
     cls = '';
   if (kind === 'nw' || kind === 'assets' || kind === 'liab' || kind.startsWith('grp:')) {
     const gid = kind.startsWith('grp:') ? kind.slice(4) : null;
-    let accs = S.accounts.filter(a => !gid || a.groupId === gid).map(a => ({a, v: balance(a.id, null, MAIN())}));
+    const sc = typeof accScope === 'function' ? accScope() : null;
+    let accs = S.accounts
+      .filter(a => (!gid || a.groupId === gid) && (!sc || sc(a)))
+      .map(a => ({a, v: balance(a.id, null, MAIN())}));
     const ex = accs.filter(x => isExcl(x.a) && Math.abs(x.v) > 0.005);
     let inc = accs.filter(x => !isExcl(x.a));
     if (gid && !inc.length) inc = accs;

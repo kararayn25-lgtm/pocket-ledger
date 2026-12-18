@@ -1,6 +1,6 @@
 /* ================= Assets: their own sub-tab under Accounts, detailed records, net worth, prices & rates ================= */
 Object.assign(I18N.en, {
-  acSubA: 'Accounts',
+  acSubA: 'Cash',
   acSubS: 'Assets',
   nwAll: 'Total net worth',
   nwAcc: 'Accounts',
@@ -119,7 +119,7 @@ Object.assign(I18N.en, {
   axMix: 'By type'
 });
 Object.assign(I18N.ar, {
-  acSubA: 'الحسابات',
+  acSubA: 'النقد',
   acSubS: 'الأصول',
   nwAll: 'صافي الثروة الكلي',
   nwAcc: 'الحسابات',
@@ -1027,40 +1027,10 @@ const accTitled = fn => () => {
   return fn();
 };
 addSubView('accounts', {id: 'assets', label: 'acSubS', render: accTitled(() => renderAssets())});
-/* the Accounts hero's net worth includes your assets */
-hook('accounts:after', () => {
-  const at = assetsTotal();
-  if (!(at > 0)) return;
-  const an = accNet();
-  const big = $('main').querySelector('.hero [data-explain="nw"] .big');
-  if (big) {
-    big.dataset.count = an + at;
-    big.textContent = fmt(an + at);
-    big.insertAdjacentHTML(
-      'afterend',
-      `<div class="nwinc"><span data-asgo="1">${T('nwInc', fmt(at))} ›</span><span class="nwcash">${T('nwCash', fmt(an))}</span></div>`
-    );
-  }
-  const ab = $('main').querySelector('.hero [data-explain="assets"] b');
-  if (ab) {
-    const pos = S.accounts.reduce((s, a) => {
-      if (isExcl(a)) return s;
-      const b = balance(a.id, null, MAIN());
-      return b > 0 ? s + b : s;
-    }, 0);
-    ab.textContent = fmt(pos + at);
-  }
-  const g = $('main').querySelector('[data-asgo]');
-  if (g)
-    g.onclick = e => {
-      e.stopPropagation();
-      U.accSub = 'assets';
-      render();
-    };
-});
 /* tapping "Net worth" lists your assets too */
 hook('explain:after', (kind, m) => {
   if (kind !== 'nw' && kind !== 'assets') return;
+  if (U.tab === 'accounts' && !U.acctView && (U.accSub || subFirst('accounts')) === 'accounts') return; // the Cash tab is cash only
   const live = assetsLive().filter(a => !a.excl && assetVal(a) > 0);
   if (!live.length) return;
   const tot = live.reduce((s, a) => s + assetVal(a), 0);

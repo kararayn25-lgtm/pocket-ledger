@@ -8,7 +8,7 @@ let st=await p.evaluate(()=>{const h=toH('2026-02-18');const g=gFromH(h.y,h.m,h.
 ok(st.h.y===1447&&st.h.m===9&&st.g==='2026-02-18'&&st.r.every(Boolean),'Hijri ⇄ Gregorian round trip '+JSON.stringify(st));
 /* setup */
 await p.evaluate(()=>{U.tab='accounts';U.accSub='khums';render()});await p.waitForTimeout(300);
-ok(await p.evaluate(()=>document.querySelectorAll('[data-asub]').length===3&&!!$('ksGo')),'Khums sub-tab with setup card');
+ok(await p.evaluate(()=>document.querySelectorAll('[data-asub]').length===4&&!!$('ksGo')),'Khums sub-tab with setup card');
 await p.selectOption('#ksD','15');await p.selectOption('#ksM','9');await p.fill('#ksB','1000000');await p.waitForTimeout(100);
 st=await p.evaluate(()=>({g:$('ksG').value,h:$('ksH').textContent}));ok(/^\d{4}-\d\d-\d\d$/.test(st.g)&&/رمضان/.test(st.h),'next year head suggested '+JSON.stringify(st));
 await p.evaluate(()=>$('ksGo').click());await p.waitForTimeout(300);
@@ -73,7 +73,7 @@ st=await p.evaluate(()=>({n:khYs().length,base:khPer('me').base,g:S.assets.find(
 /* account form has the owner; hero shows cash */
 await p.evaluate(()=>acctForm(S.accounts[0]));await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('aKhO')&&$('aKhO').querySelectorAll('option').length===3),'account form: owner (me / wife / not mine)');
 await p.selectOption('#aKhO','wife');await p.evaluate(()=>$('aSave').click());await p.waitForTimeout(300);ok(await p.evaluate(()=>S.accounts[0].khOwner==='wife'),'owner saved');
-await p.evaluate(()=>{U.accSub='accounts';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>!!document.querySelector('.nwinc .nwcash')&&/النقد/.test(document.querySelector('.nwinc').innerText)),'hero: incl. assets · cash');
+await p.evaluate(()=>{U.accSub='accounts';render()});await p.waitForTimeout(300);ok(await p.evaluate(()=>/مجموع النقد|نقد/.test(document.querySelector('.hero').innerText)),'Cash tab hero: cash (Arabic)');
 await p.evaluate(()=>assetForm('g1'));await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('asKs')&&!!$('asKhO')),'asset form: khums status + owner');
 await p.evaluate(()=>document.querySelector('#asKs [data-ks="used"]').click());await p.evaluate(()=>$('asSave').click());await p.waitForTimeout(300);ok(await p.evaluate(()=>S.assets.find(a=>a.id==='g1').khUse==='used'),'asset status saved from the form');
 ok(await p.evaluate(()=>SYNC_ARR.includes('khP')&&SYNC_ARR.includes('khY')),'khums data syncs');

@@ -41,7 +41,7 @@ ok(await p.evaluate(()=>{const s=spark([1,3,2]);return /width="110"/.test(s)&&!/
   const subs=[...document.querySelectorAll('[data-asub]')].map(b=>b.dataset.asub).join();U.tab='budget';U.budSub='budget';render();const bs=[...document.querySelectorAll('[data-bsub]')].map(b=>b.dataset.bsub).join();return {ok1,subs,bs,sb:SUBS.budget.join()}});
  await p.waitForTimeout(100);const he=errs.findIndex(e=>/test-hook/.test(e));if(he>=0)errs.splice(he,1);
  ok(r.ok1&&he>=0,'a failing hook is reported, the Accounts screen still draws');
- ok(r.subs==='accounts,assets,khums'&&r.bs==='budget,env,bills,goals'&&r.sb===r.bs,'sub-tabs come from the registry, in order '+JSON.stringify(r));}
+ ok(r.subs==='overview,accounts,assets,khums'&&r.bs==='budget,env,bills,goals'&&r.sb===r.bs,'sub-tabs come from the registry, in order '+JSON.stringify(r));}
 ok(!errs.length,'no page errors '+errs.join('|'));
 /* v6.2 · search & filter */
 await p.evaluate(()=>closeModal());await p.waitForTimeout(400);

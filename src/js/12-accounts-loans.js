@@ -2,23 +2,27 @@
 function renderAccounts() {
   $('title').textContent = T('titleAcc');
   if (U.acctView) return renderAccountDetail();
-  const sub = U.accSub || 'accounts';
+  const sub = U.accSub || subFirst('accounts');
   if (SUBVIEWS.accounts.length > 1) $('subtabs').innerHTML = subBarHTML('accounts', sub, 'asub');
   const view = subViewOf('accounts', sub);
   if (view) return view.render();
   let assets = 0,
     liab = 0;
   const bal = {};
-  S.accounts.forEach(a => {
+  const sc = typeof accScope === 'function' ? accScope() : null;
+  const inSc = a => !sc || sc(a);
+  S.accounts.filter(inSc).forEach(a => {
     const m = balance(a.id, null, MAIN());
     bal[a.id] = m;
     if (isExcl(a)) return;
     if (m >= 0) assets += m;
     else liab += m;
   });
-  let h = `<div class="hero"><div data-explain="nw"><div class="lbl xp" title="${T('netWorth')}"><span class="w">${T('netWorth')}</span></div><div class="big" data-count="${assets + liab}">${fmt(assets + liab)}</div></div><div class="two"><div data-explain="assets"><span class="lbl xp" title="${T('assets')}"><span class="w">${T('assets')}</span></span><b>${fmt(assets)}</b></div><div data-explain="liab"><span class="lbl xp" title="${T('liab')}"><span class="w">${T('liab')}</span></span><b>${fmt(liab)}</b></div></div></div>`;
+  const hl = typeof cashHeroLbl === 'function' ? cashHeroLbl() : T('netWorth');
+  let h = hookHTML('accounts:top');
+  h += `<div class="hero"><div data-explain="nw"><div class="lbl xp" title="${hl}"><span class="w">${hl}</span></div><div class="big" data-count="${assets + liab}">${fmt(assets + liab)}</div></div><div class="two"><div data-explain="assets"><span class="lbl xp" title="${T('assets')}"><span class="w">${T('assets')}</span></span><b>${fmt(assets)}</b></div><div data-explain="liab"><span class="lbl xp" title="${T('liab')}"><span class="w">${T('liab')}</span></span><b>${fmt(liab)}</b></div></div></div>`;
   for (const g of S.groups) {
-    const l = S.accounts.filter(a => a.groupId === g.id);
+    const l = S.accounts.filter(a => a.groupId === g.id && inSc(a));
     if (!l.length) continue;
     const inc = l.filter(a => !isExcl(a));
     const allEx = !inc.length;
