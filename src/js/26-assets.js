@@ -325,6 +325,7 @@ function nwSnap(total) {
     const ks = Object.keys(S.nwHist).sort();
     while (ks.length > 36) delete S.nwHist[ks.shift()];
   }
+  if (typeof wSnapAssets === 'function') wSnapAssets();
 }
 function nwSpark(v, W, H, col) {
   if (v.length < 2) return '';
@@ -608,6 +609,7 @@ function renderAssets() {
     .forEach(r => (r.onclick = () => rateForm(r.dataset.rt)));
   asSortBind();
   asFiltBind();
+  runHooks('assets:after');
   if ($('rtNow'))
     $('rtNow').onclick = async e => {
       e.stopPropagation();
@@ -1609,6 +1611,7 @@ function asListUpd() {
     n.textContent = nf;
     n.hidden = !nf;
   }
+  runHooks('assets:after');
 }
 function asFClear() {
   U.asF = null;

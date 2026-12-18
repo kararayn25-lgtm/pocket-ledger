@@ -445,7 +445,7 @@ function explain(kind) {
     const sc = typeof accScope === 'function' ? accScope() : null;
     let accs = S.accounts
       .filter(a => (!gid || a.groupId === gid) && (!sc || sc(a)))
-      .map(a => ({a, v: balance(a.id, null, MAIN())}));
+      .map(a => ({a, v: balance(a.id, typeof cashEnd === 'function' ? cashEnd() : null, MAIN())}));
     const ex = accs.filter(x => isExcl(x.a) && Math.abs(x.v) > 0.005);
     let inc = accs.filter(x => !isExcl(x.a));
     if (gid && !inc.length) inc = accs;

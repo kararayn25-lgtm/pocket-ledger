@@ -140,7 +140,7 @@ function migrate() {
     })
   );
 }
-const APPV = '6.7';
+const APPV = '6.8';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS = {

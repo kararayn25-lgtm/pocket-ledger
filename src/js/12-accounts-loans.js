@@ -11,8 +11,9 @@ function renderAccounts() {
   const bal = {};
   const sc = typeof accScope === 'function' ? accScope() : null;
   const inSc = a => !sc || sc(a);
+  const E0 = typeof cashEnd === 'function' ? cashEnd() : null;
   S.accounts.filter(inSc).forEach(a => {
-    const m = balance(a.id, null, MAIN());
+    const m = balance(a.id, E0, MAIN());
     bal[a.id] = m;
     if (isExcl(a)) return;
     if (m >= 0) assets += m;

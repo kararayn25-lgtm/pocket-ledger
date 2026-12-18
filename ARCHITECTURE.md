@@ -42,7 +42,8 @@
 | `26-assets.js` | Assets sub-tab: records, valuation, rates, breakdowns, group/sort/search/filter |
 | `27-khums.js` | Khums sub-tab (Sistani rules by default): Hijri year, per-person calculation, payments, PDF |
 | `28-guide.js` | App guide in More (chapters, search) |
-| `29b-wealth.js` | Accounts › Overview (`wData()`, `wx()` details sheets), Cash per family member (`accScope()`), sub-tab editor |
+| `29b-wealth.js` | Accounts › Overview (`wData(who, E)` at any day, `wx()` details sheets), Cash per family member (`accScope()`), sub-tab editor |
+| `29c-compare.js` | Compare months / years: periods (`pRange`, `pEnd`, `pList`), `U.cmp` + `cmpCtx()`, the compare bar, `dl()` change badges, the months/years table, asset snapshots `S.wSnap` + `wAssetsAt(E)`, `cashEnd()` |
 | `29-card.js` | card account with cash in hand: total · on the card · cash with you (`cardSplit()`) |
 | `30-app-icons.js` | the 100 home-screen icon variants |
 | `99-boot.js` | `startApp()` — runs last |
@@ -91,7 +92,8 @@ addSubView('budget', {id: 'env', label: 'bEnv', render: () => renderEnv()}, 'goa
 | `today:top` *(HTML)* | `renderToday` (23), top | `d` | "last month's report" banner (25) |
 | `today:beforeList` *(HTML)* | `renderToday`, before today's list | `d` | "ask" card (25) |
 | `today:bind` | `bindToday` (23), end | `d` | ask card, banner taps (25) |
-| `accounts:top` *(HTML)* | `renderAccounts` (12), before the hero | — | family-member bar of the Cash tab (29b) |
+| `accounts:top` *(HTML)* | `renderAccounts` (12), before the hero | — | family-member bar + compare bar of the Cash tab (29b) |
+| `assets:after` | `renderAssets` / `asListUpd` (26), end | — | compare bar and change badges on the Assets tab (29c) |
 | `accounts:after` | `renderAccounts` (12), end | — | net worth incl. assets (26); 💳/💵 line under card accounts (29) |
 | `account:after` | `renderAccountDetail` (12), end | account | the account's assets card (26); card/cash box (29) |
 | `explain:after` | `explain` (03), before the count-up | `kind`, modal | assets in net-worth explanation (26) |
@@ -138,3 +140,9 @@ python3 tools/bump.py 6.4   # set the version everywhere it appears
 2. `npm test` — must end with every suite ✓
 3. build the site file (`python3 build.py`), and the APK / iOS project from it
 4. commit, push
+
+## Comparing periods (v6.8)
+
+- Balances at a past day are exact: `balance(id, E)` with `E = pEnd(t, k)`; Cash uses `cashEnd()`.
+- Asset values have no history in the data, so `wSnapAssets()` saves each asset's value once a month into `S.wSnap[YYYY-MM]` (kept 60 months). Before the first snapshot, `wAssetsAt(E)` uses today's value for assets bought by `E` and marks the result `est` (shown as ≈).
+- Account opening balances count from the start: an account added later still shows its opening balance in earlier periods.

@@ -5665,3 +5665,130 @@ input.i.sm,
   font-size: 18px;
   flex: none;
 }
+
+/* ---------- compare months and years (29c-compare.js) ---------- */
+.wcmp {
+  padding: 10px 12px;
+}
+.wcmpr {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.wcmpr .seg {
+  flex: 1;
+  margin: 0;
+}
+.wcmp .grid2 {
+  gap: 8px;
+}
+.wcmp .f {
+  margin: 0;
+}
+.wcmpn {
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.wdl {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 1px 7px;
+  border-radius: 99px;
+  margin-top: 3px;
+}
+.wdl.up {
+  color: var(--good-ink);
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+}
+.wdl.down {
+  color: var(--crit);
+  background: color-mix(in srgb, var(--crit) 12%, transparent);
+}
+.wdl.eq {
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+.hero .wdl {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+}
+.hero .two .wdl {
+  display: table;
+}
+.wkpis .wk .wdl {
+  align-self: flex-start;
+}
+.wend {
+  text-align: end;
+  white-space: nowrap;
+}
+.wend .wdl {
+  display: block;
+  width: fit-content;
+  margin-inline-start: auto;
+}
+.wst .wdl {
+  align-self: flex-start;
+}
+.wper {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  margin: -4px 0 4px;
+}
+.wbigc {
+  font-size: 13px;
+  color: var(--text-2);
+  margin: -4px 0 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.wrc {
+  margin-top: 4px;
+  align-items: center;
+}
+.wtabw {
+  overflow-x: auto;
+  margin: 0 -4px;
+}
+.wtab {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 640px;
+  width: 100%;
+}
+.wtab th,
+.wtab td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.wtab thead th {
+  color: var(--text-2);
+  font-size: 12px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.wtab tbody tr {
+  cursor: pointer;
+}
+.wtab tbody tr.on {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.wtab tbody th {
+  font-weight: 700;
+}
+.wcmp select.i {
+  font-size: 14.5px;
+  text-overflow: ellipsis;
+}
