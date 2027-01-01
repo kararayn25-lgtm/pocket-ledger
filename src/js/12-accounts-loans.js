@@ -339,8 +339,7 @@ function groupManager() {
 function renderLoans() {
   $('title').textContent = T('titleLoans');
   if (U.loanView) return renderLoanDetail();
-  $('subtabs').innerHTML =
-    `<button class="${U.loanFilter === 'active' ? 'on' : ''}" data-lfilter="active">${T('active')}</button><button class="${U.loanFilter === 'closed' ? 'on' : ''}" data-lfilter="closed">${T('closed')}</button>`;
+  $('subtabs').innerHTML = subBarHTML('loans', U.loanFilter, 'lfilter');
   const all = S.loans.map(l => ({l, st: loanState(l)}));
   let owe = 0,
     owed = 0,
@@ -404,9 +403,7 @@ function renderLoanDetail() {
   const st = loanState(Ln);
   const P = +Ln.principal;
   const F = v => fmt(v, Ln.cur);
-  $('subtabs').innerHTML = ['schedule', 'payments', 'balanceChart']
-    .map(k => `<button class="${U.loanSub === k ? 'on' : ''}" data-lsub="${k}">${T(k)}</button>`)
-    .join('');
+  $('subtabs').innerHTML = subBarHTML('loan', U.loanSub, 'lsub');
   let h = `<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="lBack">${backArrow()} ${T('back')}</button>${!st.done ? `<button class="btn" data-loanpay="${Ln.id}">💵 ${Ln.kind === 'borrowed' ? T('recordPay') : T('recordRecv')}</button>` : ''}<button class="btn ghost" id="lEdit">${T('editLoan')}</button></div>
   <div class="card"><div class="loanhead">${ring(st.pct)}<div style="min-width:0;flex:1"><div class="row" style="gap:6px"><span class="badge" style="margin:0">${Ln.kind === 'borrowed' ? T('kBorrowed') : T('kLent')}</span><span class="status ${st.status.cls}">${st.status.label}</span></div>
    <div class="muted" style="margin-top:6px">${esc(Ln.party || '')}</div><div class="muted" style="margin-top:8px">${T('remaining')}</div><div style="font-size:22px;font-weight:800" class="${Ln.kind === 'borrowed' ? 'exp' : 'inc'}" data-count="${st.remaining}">${F(st.remaining)}</div>

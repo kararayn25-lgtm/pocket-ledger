@@ -740,7 +740,7 @@ hook('accounts:after', () => {
 });
 
 /* ---------- rename and reorder sub-tabs ---------- */
-function subTabsEditor(tab) {
+function subTabsEditor(tab, back) {
   const c = subCfg(tab);
   let l = subOrder(tab).map(v => ({id: v.id, def: T(v.label), name: (c.names || {})[v.id] || ''}));
   let first = true;
@@ -783,24 +783,27 @@ function subTabsEditor(tab) {
       closeModal();
       render();
       toast(T('saved'));
+      if (back) setTimeout(back, 250);
     };
     $('wtReset').onclick = () => {
       delete S.settings.subCfg[tab];
       save();
       closeModal();
       render();
+      if (back) setTimeout(back, 250);
     };
   };
   draw();
 }
-/* long-press a sub-tab of Accounts or Budget to edit them */
+/* long-press any sub-tab to move and rename them */
 (() => {
   let tm = null;
-  const can = () => U.tab === 'accounts' || U.tab === 'budget';
+  const which = () => (U.tab === 'loans' ? (U.loanView ? 'loan' : 'loans') : U.tab);
+  const can = () => U.search === null && !U.acctView && !!SUBVIEWS[which()] && SUBVIEWS[which()].length > 1;
   const go = () => {
     tm = null;
     haptic('heavy');
-    subTabsEditor(U.tab);
+    subTabsEditor(which());
   };
   document.addEventListener('contextmenu', e => {
     if (can() && e.target.closest && e.target.closest('#subtabs button')) {

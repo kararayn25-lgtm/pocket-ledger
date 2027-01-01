@@ -5850,6 +5850,33 @@ input.i.sm,
 .atadd {
   margin-top: 8px;
 }
+
+/* ---------- Settings › Tabs order (29e-tab-order.js) ---------- */
+.torow {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 10px 4px;
+  margin-bottom: 8px;
+  background: var(--surface-2);
+}
+.torow .wtrow {
+  margin-bottom: 4px;
+}
+.tosub {
+  display: block;
+  width: 100%;
+  text-align: start;
+  border: none;
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
 </style>
 </head>
 <body>
@@ -8017,7 +8044,7 @@ function migrate() {
     })
   );
 }
-const APPV = '7.0';
+const APPV = '7.1';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS = {
@@ -9079,6 +9106,12 @@ const TABS = [
   ['budget', '🎯', 'tabBudget'],
   ['more', '⚙️', 'tabMore']
 ];
+/* the bottom tabs in the order chosen in Settings › Tabs order (S.settings.tabOrder) */
+function tabsOrd() {
+  const o = (S && S.settings && S.settings.tabOrder) || [];
+  const at = k => (o.indexOf(k) < 0 ? 99 + TABS.findIndex(t => t[0] === k) : o.indexOf(k));
+  return TABS.slice().sort((a, b) => at(a[0]) - at(b[0]));
+}
 const $ = id => document.getElementById(id);
 const isYearly = () =>
   (U.tab === 'stats' && U.statSub === 'cats' && U.statRange === 'year') || (U.tab === 'tx' && U.sub === 'monthly');
@@ -9115,14 +9148,21 @@ function render() {
   $('langBtn').title = T('language');
   $('searchBtn').title = T('titleSearch');
   $('themeBtn').title = T('theme');
-  if ($('tabs').dataset.lang !== L()) {
-    $('tabs').dataset.lang = L();
+  const tk =
+    L() +
+    tabsOrd()
+      .map(t => t[0])
+      .join();
+  if ($('tabs').dataset.lang !== tk) {
+    $('tabs').dataset.lang = tk;
     $('tabs').innerHTML =
       '<span class="pill"></span>' +
-      TABS.map(
-        ([k, e, l]) =>
-          `<button data-tab="${k}" title="${T(l)}" aria-label="${T(l)}"><span class="e">${e}</span><span class="tl">${T(l)}</span></button>`
-      ).join('');
+      tabsOrd()
+        .map(
+          ([k, e, l]) =>
+            `<button data-tab="${k}" title="${T(l)}" aria-label="${T(l)}"><span class="e">${e}</span><span class="tl">${T(l)}</span></button>`
+        )
+        .join('');
   }
   $('tabs')
     .querySelectorAll('[data-tab]')
@@ -9262,7 +9302,20 @@ function hookHTML(name, ...args) {
     }
   return h;
 }
+const sv = (...l) => l.map(([id, label]) => ({id, label: label || id}));
 const SUBVIEWS = {
+  tx: sv(['today'], ['daily'], ['calendar'], ['weekly'], ['monthly'], ['notes']),
+  stats: sv(
+    ['cats', 'sCats'],
+    ['insights', 'sInsights'],
+    ['compare', 'sCmp'],
+    ['smart', 'sSmart'],
+    ['prices', 'sPrices'],
+    ['report', 'sReport'],
+    ['forecast', 'sForecast']
+  ),
+  loans: sv(['active'], ['closed']),
+  loan: sv(['schedule'], ['payments'], ['balanceChart']),
   accounts: [{id: 'accounts', label: 'acSubA'}],
   budget: [
     {id: 'budget', label: 'bBudget'},
@@ -9274,7 +9327,6 @@ function addSubView(tab, view, beforeId) {
     i = beforeId ? l.findIndex(x => x.id === beforeId) : -1;
   if (i < 0) l.push(view);
   else l.splice(i, 0, view);
-  if (SUBS[tab]) SUBS[tab] = l.map(x => x.id);
 }
 /* the user can rename and reorder sub-tabs: S.settings.subCfg[tab] = {order: [ids], names: {id: text}} */
 const subCfg = tab => ((S.settings.subCfg = S.settings.subCfg || {})[tab] = S.settings.subCfg[tab] || {});
@@ -9291,12 +9343,24 @@ function subBarHTML(tab, cur, attr) {
     .join('');
 }
 const subViewOf = (tab, cur) => SUBVIEWS[tab].find(v => v.id === cur && v.render);
+/* sub-tab ids in the order the user chose (swipe direction follows it) */
+const subIds = tab => subOrder(tab).map(v => v.id);
 const SUBS = {
-  tx: ['daily', 'calendar', 'weekly', 'monthly', 'notes'],
-  stats: ['cats', 'insights', 'compare', 'smart', 'prices', 'report', 'forecast'],
-  budget: ['budget', 'goals'],
-  lsub: ['schedule', 'payments', 'balanceChart'],
-  lf: ['active', 'closed']
+  get tx() {
+    return subIds('tx');
+  },
+  get stats() {
+    return subIds('stats');
+  },
+  get budget() {
+    return subIds('budget');
+  },
+  get lsub() {
+    return subIds('loan');
+  },
+  get lf() {
+    return subIds('loans');
+  }
 };
 function navKey() {
   const t = U.tab;
@@ -9318,7 +9382,7 @@ function navKey() {
   }
   return {
     tab: t,
-    ti: TABS.findIndex(x => x[0] === t),
+    ti: tabsOrd().findIndex(x => x[0] === t),
     sub,
     si,
     view: U.acctView || U.loanView || (t === 'more' ? U.moreSec || '' : ''),
@@ -9793,9 +9857,7 @@ function dueBannersHTML() {
 function renderTx() {
   $('title').textContent = T('titleTx');
   if (U.search !== null) return renderSearch();
-  $('subtabs').innerHTML = ['today', 'daily', 'calendar', 'weekly', 'monthly', 'notes']
-    .map(k => `<button class="${U.sub === k ? 'on' : ''}" data-sub="${k}">${T(k)}</button>`)
-    .join('');
+  $('subtabs').innerHTML = subBarHTML('tx', U.sub, 'sub');
   if (U.sub === 'today') {
     const r = renderToday();
     setSummary(totals(r.d.tl), T('today'), r.d.tl, null);
@@ -9962,17 +10024,7 @@ function renderSearch() {
 /* ================= Stats tab ================= */
 function renderStats() {
   $('title').textContent = T('titleStats');
-  $('subtabs').innerHTML = [
-    ['cats', 'sCats'],
-    ['insights', 'sInsights'],
-    ['compare', 'sCmp'],
-    ['smart', 'sSmart'],
-    ['prices', 'sPrices'],
-    ['report', 'sReport'],
-    ['forecast', 'sForecast']
-  ]
-    .map(([k, l]) => `<button class="${U.statSub === k ? 'on' : ''}" data-ssub="${k}">${T(l)}</button>`)
-    .join('');
+  $('subtabs').innerHTML = subBarHTML('stats', U.statSub, 'ssub');
   if (U.statSub === 'compare') return renderCompare();
   if (U.statSub === 'report') return renderReport();
   if (U.statSub === 'forecast') return renderForecast();
@@ -11114,8 +11166,7 @@ function groupManager() {
 function renderLoans() {
   $('title').textContent = T('titleLoans');
   if (U.loanView) return renderLoanDetail();
-  $('subtabs').innerHTML =
-    `<button class="${U.loanFilter === 'active' ? 'on' : ''}" data-lfilter="active">${T('active')}</button><button class="${U.loanFilter === 'closed' ? 'on' : ''}" data-lfilter="closed">${T('closed')}</button>`;
+  $('subtabs').innerHTML = subBarHTML('loans', U.loanFilter, 'lfilter');
   const all = S.loans.map(l => ({l, st: loanState(l)}));
   let owe = 0,
     owed = 0,
@@ -11179,9 +11230,7 @@ function renderLoanDetail() {
   const st = loanState(Ln);
   const P = +Ln.principal;
   const F = v => fmt(v, Ln.cur);
-  $('subtabs').innerHTML = ['schedule', 'payments', 'balanceChart']
-    .map(k => `<button class="${U.loanSub === k ? 'on' : ''}" data-lsub="${k}">${T(k)}</button>`)
-    .join('');
+  $('subtabs').innerHTML = subBarHTML('loan', U.loanSub, 'lsub');
   let h = `<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="lBack">${backArrow()} ${T('back')}</button>${!st.done ? `<button class="btn" data-loanpay="${Ln.id}">💵 ${Ln.kind === 'borrowed' ? T('recordPay') : T('recordRecv')}</button>` : ''}<button class="btn ghost" id="lEdit">${T('editLoan')}</button></div>
   <div class="card"><div class="loanhead">${ring(st.pct)}<div style="min-width:0;flex:1"><div class="row" style="gap:6px"><span class="badge" style="margin:0">${Ln.kind === 'borrowed' ? T('kBorrowed') : T('kLent')}</span><span class="status ${st.status.cls}">${st.status.label}</span></div>
    <div class="muted" style="margin-top:6px">${esc(Ln.party || '')}</div><div class="muted" style="margin-top:8px">${T('remaining')}</div><div style="font-size:22px;font-weight:800" class="${Ln.kind === 'borrowed' ? 'exp' : 'inc'}" data-count="${st.remaining}">${F(st.remaining)}</div>
@@ -12618,6 +12667,7 @@ function renderMore() {
    <label class="f"><span>${T('theme')}</span><select class="i" id="sTheme"><option value="auto">${T('tAuto')}</option><option value="light">${T('tLight')}</option><option value="dark">${T('tDark')}</option></select></label>
    <label class="f"><span>${T('icsT')}</span><select class="i" id="sIcs"><option value="line" ${s.icStyle !== 'emoji' ? 'selected' : ''}>${T('icsLine')}</option><option value="emoji" ${s.icStyle === 'emoji' ? 'selected' : ''}>${T('icsEmoji')}</option></select></label></div>
    <button type="button" class="icrow noic" id="sIcon">${PLI.svg(icCur(), 'icon', 'sr')}<div class="grow"><b>${T('icT')}</b><small>${esc(PLI.name(icCur(), L()))} · ${T('icSub', PLI.N)}</small></div><span class="muted">${backArrow() === '‹' ? '›' : '‹'}</span></button>
+   <button type="button" class="icrow" id="sTabsO"><span class="e" style="font-size:22px">🔀</span><div class="grow"><b>${T('toT')}</b><small>${T('toSub')}</small></div><span class="muted">${backArrow() === '‹' ? '›' : '‹'}</span></button>
    <span class="muted" style="font-weight:600">${T('accent')}</span><div class="swatches" style="margin-top:6px">${Object.entries(
      ACCENTS
    )
@@ -12707,6 +12757,7 @@ function renderMore() {
     render();
   };
   if ($('sIcon')) $('sIcon').onclick = icPicker;
+  if ($('sTabsO')) $('sTabsO').onclick = () => tabsOrderEditor();
   if ($('errLog')) $('errLog').onclick = errLogView;
   bankBind();
   syncBind();
@@ -15974,13 +16025,14 @@ document.addEventListener(
     const dx = e.changedTouches[0].clientX - x0;
     x0 = null;
     if (Math.abs(dx) < 50 || !S) return;
-    const i = TABS.findIndex(t => t[0] === U.tab);
+    const TO = tabsOrd();
+    const i = TO.findIndex(t => t[0] === U.tab);
     const fwd = L() === 'ar' ? dx > 0 : dx < 0;
-    const j = Math.max(0, Math.min(TABS.length - 1, i + (fwd ? 1 : -1)));
+    const j = Math.max(0, Math.min(TO.length - 1, i + (fwd ? 1 : -1)));
     if (j !== i) {
       if (U.selKind) selEnd();
       U.moreSec = null;
-      U.tab = TABS[j][0];
+      U.tab = TO[j][0];
       U.reorder = false;
       U.acctView = null;
       U.loanView = null;
@@ -27893,6 +27945,7 @@ const GD = {
   <details><summary>📸 مسح إيصال</summary><p>في نموذج المعاملة اضغط «صوّر الإيصال». يمكنك تصوير الإيصال الطويل على أجزاء. راجع المبلغ والأصناف قبل الحفظ؛ التطبيق يتعلّم من تصحيحاتك.</p></details>
   <details><summary>🎙️ الإدخال الصوتي</summary><p>اضغط الميكروفون وقل مثلاً «صرفت خمسة وعشرين ألف بنزين». إن ظهر رمز مثل <code>#5</code> فهو سبب الخطأ — أرسله للدعم.</p></details>
   <details><summary>👆 السحب والضغط المطوّل</summary><p>اسحب أي معاملة أو حساب أو قرض أو أصل لليمين أو اليسار لإجراء سريع، أو اضغط مطوّلاً لكل الإجراءات. غيّر الأزرار من المزيد › الإيماءات.</p></details>
+  <details><summary>🔀 ترتيب التبويبات</summary><p>من <b>الإعدادات › المظهر › ترتيب التبويبات</b>: استخدم ▲ ▼ لوضع أي تبويب سفلي قبل أو بعد غيره، واضغط قائمة التبويبات الفرعية تحت كل تبويب لترتيبها وتغيير أسمائها. يمكنك أيضاً الضغط مطوّلاً على أي تبويب فرعي. زر «افتراضي» يعيد كل شيء كما كان.</p></details>
   <details><summary>📎 مرفقات الأصول</summary><p>في نموذج الأصل أو صفحة تفاصيله اضغط <b>إضافة صورة</b> لتصوير أو اختيار صورة الإيصال أو الأصل نفسه أو مستند (سند، عقد، ضمان). اختر نوع الصور قبل الإضافة، أو اضغط عنوان الصورة لتغييره، واضغط الصورة لتكبيرها. الصور تبقى على جهازك فقط وتُشفَّر برمز القفل وتدخل في النسخة الاحتياطية. صور معاملة الشراء تظهر معها تلقائياً.</p></details>
   <details><summary>📈 مقارنة الأشهر والسنوات</summary><p>في <b>الإحصائيات › مقارنة</b>: اختر «شهري» أو «سنوي»، ثم <b>الفترة</b> و<b>مقارنة مع</b>. يظهر بجانب كل رقم (صافي الثروة، النقد، الأصول، الالتزامات، الدخل والمصروف) الفرق ▲/▼ ونسبته، وفي التفاصيل «كان X» لكل حساب وأصل. زر <b>جدول</b> يعرض الأشهر أو السنوات جنباً إلى جنب، واضغط أي صف لفتح تلك الفترة. تبويب الحسابات يعرض الأرقام الحالية فقط. أرصدة الحسابات في الماضي دقيقة؛ قيم الأصول تُحفظ كل شهر من الآن، وما قبل ذلك تقديري بسعر اليوم ومعلَّم بـ ≈.</p></details>
   <details><summary>📊 الحسابات: الكلي · النقد · الأصول · الخمس</summary><p><b>الكلي</b> يجمع النقد والأصول والديون لك والالتزامات، مع المؤشرات وتطوّر الثروة وتوزيعها على أفراد العائلة. اضغط أي رقم لترى تفاصيله وطريقة حسابه. <b>النقد</b> فيه تبويب لكل فرد. لتغيير أسماء التبويبات وترتيبها: اضغط مطوّلاً على أي تبويب، أو زر «ترتيب وتسمية التبويبات» أسفل الكلي.</p></details>
@@ -27987,6 +28040,7 @@ const GD = {
       b: `<details><summary>📸 Scan a receipt</summary><p>In the entry form tap “Scan receipt”. Long receipts can be shot in parts. Check the amount and items before saving.</p></details>
   <details><summary>🎙️ Voice</summary><p>Tap the mic and say e.g. “spent 25,000 fuel”. A code like <code>#5</code> tells support what failed.</p></details>
   <details><summary>👆 Swipe & hold</summary><p>Swipe any row left or right for quick actions, or hold for all of them. Change them in More › Gestures.</p></details>
+  <details><summary>🔀 Tabs order</summary><p>In <b>Settings › Appearance › Tabs order</b>: use ▲ ▼ to put any bottom tab before or after another, and tap the sub-tab list under a tab to move and rename its sub-tabs. You can also long-press any sub-tab. "Default" puts everything back.</p></details>
   <details><summary>📎 Asset attachments</summary><p>In the asset form or its details, tap <b>Add photo</b> to take or pick a photo of the receipt, the item itself or a document (deed, contract, warranty). Pick the type before adding, or tap a photo's label to change it; tap the photo to enlarge it. Photos stay on your device, are encrypted with your passcode and go into backups. Photos of the purchase transaction show with them automatically.</p></details>
   <details><summary>📈 Compare months and years</summary><p>In <b>Statistics › Compare</b>: pick Monthly or Yearly, then the <b>Period</b> and what to <b>Compare with</b>. Every number (net worth, cash, assets, liabilities, income and spending) shows the change ▲/▼ and its %, and the details show "was X" for each account and asset. <b>Table</b> lists months or years side by side; tap a row to open that period. The Accounts tab shows today's figures only. Past account balances are exact; asset values are saved every month from now on, earlier ones are estimated at today's value and marked ≈.</p></details>
   <details><summary>📊 Accounts: Overview · Cash · Assets · Khums</summary><p><b>Overview</b> adds up cash, assets, money owed to you and liabilities, with indicators, the net-worth trend and a split per family member. Tap any number to see its details and how it is worked out. <b>Cash</b> has a tab for each family member. To rename or reorder the tabs: long-press any tab, or use “Arrange & rename tabs” at the bottom of Overview.</p></details>
@@ -29134,7 +29188,7 @@ hook('accounts:after', () => {
 });
 
 /* ---------- rename and reorder sub-tabs ---------- */
-function subTabsEditor(tab) {
+function subTabsEditor(tab, back) {
   const c = subCfg(tab);
   let l = subOrder(tab).map(v => ({id: v.id, def: T(v.label), name: (c.names || {})[v.id] || ''}));
   let first = true;
@@ -29177,24 +29231,27 @@ function subTabsEditor(tab) {
       closeModal();
       render();
       toast(T('saved'));
+      if (back) setTimeout(back, 250);
     };
     $('wtReset').onclick = () => {
       delete S.settings.subCfg[tab];
       save();
       closeModal();
       render();
+      if (back) setTimeout(back, 250);
     };
   };
   draw();
 }
-/* long-press a sub-tab of Accounts or Budget to edit them */
+/* long-press any sub-tab to move and rename them */
 (() => {
   let tm = null;
-  const can = () => U.tab === 'accounts' || U.tab === 'budget';
+  const which = () => (U.tab === 'loans' ? (U.loanView ? 'loan' : 'loans') : U.tab);
+  const can = () => U.search === null && !U.acctView && !!SUBVIEWS[which()] && SUBVIEWS[which()].length > 1;
   const go = () => {
     tm = null;
     haptic('heavy');
-    subTabsEditor(U.tab);
+    subTabsEditor(which());
   };
   document.addEventListener('contextmenu', e => {
     if (can() && e.target.closest && e.target.closest('#subtabs button')) {
@@ -29669,6 +29726,88 @@ hook('assetView:bind', a => {
   };
   bind();
 });
+/* ================= Settings › Tabs order =================
+   The bottom tabs: S.settings.tabOrder = [ids] (tabsOrd(), 03). The sub-tabs of each tab: S.settings.subCfg[tab]
+   (subOrder(), 03), edited with subTabsEditor (29b) — also by long-pressing a sub-tab. */
+Object.assign(I18N.en, {
+  toT: 'Tabs order',
+  toSub: 'Put a tab before or after another, and order the sub-tabs inside each.',
+  toH: 'Use ▲ ▼ to move a tab before or after another. Tap a sub-tab list to move and rename the tabs inside it. Tip: you can also long-press any sub-tab.',
+  toMain: 'Bottom tabs',
+  toLoanIn: 'Inside a loan',
+  toDone: 'Done'
+});
+Object.assign(I18N.ar, {
+  toT: 'ترتيب التبويبات',
+  toSub: 'ضع تبويباً قبل أو بعد آخر، ورتّب التبويبات الفرعية داخل كل تبويب.',
+  toH: 'استخدم ▲ ▼ لنقل التبويب قبل أو بعد غيره. اضغط قائمة التبويبات الفرعية لترتيبها وتسميتها. يمكنك أيضاً الضغط مطوّلاً على أي تبويب فرعي.',
+  toMain: 'التبويبات السفلية',
+  toLoanIn: 'داخل القرض',
+  toDone: 'تم'
+});
+/* which sub-tab lists belong to each bottom tab */
+const TO_SUBS = {tx: ['tx'], stats: ['stats'], accounts: ['accounts'], loans: ['loans', 'loan'], budget: ['budget']};
+function tabsOrderEditor() {
+  let first = true;
+  const draw = () => {
+    const l = tabsOrd();
+    const subBtn = (k, lbl) => {
+      const v = subOrder(k);
+      if (v.length < 2) return '';
+      return `<button type="button" class="tosub" data-tosub="${k}">${lbl ? `<b>${lbl}</b> ` : ''}${v.map(x => `${SUBI[x.id] || ''}&nbsp;${esc(subLabel(k, x))}`).join(' · ')} <span class="muted">${backArrow() === '‹' ? '›' : '‹'}</span></button>`;
+    };
+    openModal(
+      `<h2>🔀 ${T('toT')}<button class="iconbtn" data-close>✕</button></h2><p class="muted">${T('toH')}</p>
+    <div class="muted" style="font-weight:700;margin:6px 0">${T('toMain')}</div>
+    <div class="wted">${l
+      .map(
+        ([k, e, lb], i) =>
+          `<div class="torow"><div class="wtrow"><span class="wtic">${e}</span><b class="grow">${T(lb)}</b><button class="iconbtn" data-tom="${i}|-1" ${i ? '' : 'disabled'} aria-label="▲">▲</button><button class="iconbtn" data-tom="${i}|1" ${i < l.length - 1 ? '' : 'disabled'} aria-label="▼">▼</button></div>${(
+            TO_SUBS[k] || []
+          )
+            .map(s => subBtn(s, s === 'loan' ? T('toLoanIn') + ':' : ''))
+            .join('')}</div>`
+      )
+      .join('')}</div>
+    <div class="row"><button class="btn grow" data-close>✓ ${T('toDone')}</button><button class="btn ghost" id="toReset">↩️ ${T('wReset')}</button></div>`,
+      !first
+    );
+    first = false;
+    $('modal')
+      .querySelectorAll('[data-tom]')
+      .forEach(
+        b =>
+          (b.onclick = () => {
+            const [i, d] = b.dataset.tom.split('|').map(Number);
+            const o = l.map(t => t[0]);
+            [o[i], o[i + d]] = [o[i + d], o[i]];
+            S.settings.tabOrder = o;
+            save();
+            haptic('light');
+            render();
+            draw();
+          })
+      );
+    $('modal')
+      .querySelectorAll('[data-tosub]')
+      .forEach(
+        b =>
+          (b.onclick = () => {
+            closeModal();
+            setTimeout(() => subTabsEditor(b.dataset.tosub, tabsOrderEditor), 220);
+          })
+      );
+    $('toReset').onclick = () => {
+      delete S.settings.tabOrder;
+      for (const k of Object.keys(SUBVIEWS)) if (S.settings.subCfg) delete S.settings.subCfg[k];
+      save();
+      haptic('success');
+      render();
+      draw();
+    };
+  };
+  draw();
+}
 /* ================= Boot ================= */
 /* Walletti app icons: 10 motifs × 20 palettes = 100 (index 0 = the original icon) */
 var PLI = (function () {

@@ -511,13 +511,14 @@ document.addEventListener(
     const dx = e.changedTouches[0].clientX - x0;
     x0 = null;
     if (Math.abs(dx) < 50 || !S) return;
-    const i = TABS.findIndex(t => t[0] === U.tab);
+    const TO = tabsOrd();
+    const i = TO.findIndex(t => t[0] === U.tab);
     const fwd = L() === 'ar' ? dx > 0 : dx < 0;
-    const j = Math.max(0, Math.min(TABS.length - 1, i + (fwd ? 1 : -1)));
+    const j = Math.max(0, Math.min(TO.length - 1, i + (fwd ? 1 : -1)));
     if (j !== i) {
       if (U.selKind) selEnd();
       U.moreSec = null;
-      U.tab = TABS[j][0];
+      U.tab = TO[j][0];
       U.reorder = false;
       U.acctView = null;
       U.loanView = null;

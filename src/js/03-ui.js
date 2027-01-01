@@ -27,6 +27,12 @@ const TABS = [
   ['budget', '🎯', 'tabBudget'],
   ['more', '⚙️', 'tabMore']
 ];
+/* the bottom tabs in the order chosen in Settings › Tabs order (S.settings.tabOrder) */
+function tabsOrd() {
+  const o = (S && S.settings && S.settings.tabOrder) || [];
+  const at = k => (o.indexOf(k) < 0 ? 99 + TABS.findIndex(t => t[0] === k) : o.indexOf(k));
+  return TABS.slice().sort((a, b) => at(a[0]) - at(b[0]));
+}
 const $ = id => document.getElementById(id);
 const isYearly = () =>
   (U.tab === 'stats' && U.statSub === 'cats' && U.statRange === 'year') || (U.tab === 'tx' && U.sub === 'monthly');
@@ -63,14 +69,21 @@ function render() {
   $('langBtn').title = T('language');
   $('searchBtn').title = T('titleSearch');
   $('themeBtn').title = T('theme');
-  if ($('tabs').dataset.lang !== L()) {
-    $('tabs').dataset.lang = L();
+  const tk =
+    L() +
+    tabsOrd()
+      .map(t => t[0])
+      .join();
+  if ($('tabs').dataset.lang !== tk) {
+    $('tabs').dataset.lang = tk;
     $('tabs').innerHTML =
       '<span class="pill"></span>' +
-      TABS.map(
-        ([k, e, l]) =>
-          `<button data-tab="${k}" title="${T(l)}" aria-label="${T(l)}"><span class="e">${e}</span><span class="tl">${T(l)}</span></button>`
-      ).join('');
+      tabsOrd()
+        .map(
+          ([k, e, l]) =>
+            `<button data-tab="${k}" title="${T(l)}" aria-label="${T(l)}"><span class="e">${e}</span><span class="tl">${T(l)}</span></button>`
+        )
+        .join('');
   }
   $('tabs')
     .querySelectorAll('[data-tab]')
@@ -210,7 +223,20 @@ function hookHTML(name, ...args) {
     }
   return h;
 }
+const sv = (...l) => l.map(([id, label]) => ({id, label: label || id}));
 const SUBVIEWS = {
+  tx: sv(['today'], ['daily'], ['calendar'], ['weekly'], ['monthly'], ['notes']),
+  stats: sv(
+    ['cats', 'sCats'],
+    ['insights', 'sInsights'],
+    ['compare', 'sCmp'],
+    ['smart', 'sSmart'],
+    ['prices', 'sPrices'],
+    ['report', 'sReport'],
+    ['forecast', 'sForecast']
+  ),
+  loans: sv(['active'], ['closed']),
+  loan: sv(['schedule'], ['payments'], ['balanceChart']),
   accounts: [{id: 'accounts', label: 'acSubA'}],
   budget: [
     {id: 'budget', label: 'bBudget'},
@@ -222,7 +248,6 @@ function addSubView(tab, view, beforeId) {
     i = beforeId ? l.findIndex(x => x.id === beforeId) : -1;
   if (i < 0) l.push(view);
   else l.splice(i, 0, view);
-  if (SUBS[tab]) SUBS[tab] = l.map(x => x.id);
 }
 /* the user can rename and reorder sub-tabs: S.settings.subCfg[tab] = {order: [ids], names: {id: text}} */
 const subCfg = tab => ((S.settings.subCfg = S.settings.subCfg || {})[tab] = S.settings.subCfg[tab] || {});
@@ -239,12 +264,24 @@ function subBarHTML(tab, cur, attr) {
     .join('');
 }
 const subViewOf = (tab, cur) => SUBVIEWS[tab].find(v => v.id === cur && v.render);
+/* sub-tab ids in the order the user chose (swipe direction follows it) */
+const subIds = tab => subOrder(tab).map(v => v.id);
 const SUBS = {
-  tx: ['daily', 'calendar', 'weekly', 'monthly', 'notes'],
-  stats: ['cats', 'insights', 'compare', 'smart', 'prices', 'report', 'forecast'],
-  budget: ['budget', 'goals'],
-  lsub: ['schedule', 'payments', 'balanceChart'],
-  lf: ['active', 'closed']
+  get tx() {
+    return subIds('tx');
+  },
+  get stats() {
+    return subIds('stats');
+  },
+  get budget() {
+    return subIds('budget');
+  },
+  get lsub() {
+    return subIds('loan');
+  },
+  get lf() {
+    return subIds('loans');
+  }
 };
 function navKey() {
   const t = U.tab;
@@ -266,7 +303,7 @@ function navKey() {
   }
   return {
     tab: t,
-    ti: TABS.findIndex(x => x[0] === t),
+    ti: tabsOrd().findIndex(x => x[0] === t),
     sub,
     si,
     view: U.acctView || U.loanView || (t === 'more' ? U.moreSec || '' : ''),

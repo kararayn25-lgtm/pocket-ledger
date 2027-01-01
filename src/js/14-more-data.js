@@ -10,6 +10,7 @@ function renderMore() {
    <label class="f"><span>${T('theme')}</span><select class="i" id="sTheme"><option value="auto">${T('tAuto')}</option><option value="light">${T('tLight')}</option><option value="dark">${T('tDark')}</option></select></label>
    <label class="f"><span>${T('icsT')}</span><select class="i" id="sIcs"><option value="line" ${s.icStyle !== 'emoji' ? 'selected' : ''}>${T('icsLine')}</option><option value="emoji" ${s.icStyle === 'emoji' ? 'selected' : ''}>${T('icsEmoji')}</option></select></label></div>
    <button type="button" class="icrow noic" id="sIcon">${PLI.svg(icCur(), 'icon', 'sr')}<div class="grow"><b>${T('icT')}</b><small>${esc(PLI.name(icCur(), L()))} · ${T('icSub', PLI.N)}</small></div><span class="muted">${backArrow() === '‹' ? '›' : '‹'}</span></button>
+   <button type="button" class="icrow" id="sTabsO"><span class="e" style="font-size:22px">🔀</span><div class="grow"><b>${T('toT')}</b><small>${T('toSub')}</small></div><span class="muted">${backArrow() === '‹' ? '›' : '‹'}</span></button>
    <span class="muted" style="font-weight:600">${T('accent')}</span><div class="swatches" style="margin-top:6px">${Object.entries(
      ACCENTS
    )
@@ -99,6 +100,7 @@ function renderMore() {
     render();
   };
   if ($('sIcon')) $('sIcon').onclick = icPicker;
+  if ($('sTabsO')) $('sTabsO').onclick = () => tabsOrderEditor();
   if ($('errLog')) $('errLog').onclick = errLogView;
   bankBind();
   syncBind();

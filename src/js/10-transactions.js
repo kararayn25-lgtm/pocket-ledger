@@ -122,9 +122,7 @@ function dueBannersHTML() {
 function renderTx() {
   $('title').textContent = T('titleTx');
   if (U.search !== null) return renderSearch();
-  $('subtabs').innerHTML = ['today', 'daily', 'calendar', 'weekly', 'monthly', 'notes']
-    .map(k => `<button class="${U.sub === k ? 'on' : ''}" data-sub="${k}">${T(k)}</button>`)
-    .join('');
+  $('subtabs').innerHTML = subBarHTML('tx', U.sub, 'sub');
   if (U.sub === 'today') {
     const r = renderToday();
     setSummary(totals(r.d.tl), T('today'), r.d.tl, null);

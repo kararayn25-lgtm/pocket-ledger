@@ -1,17 +1,7 @@
 /* ================= Stats tab ================= */
 function renderStats() {
   $('title').textContent = T('titleStats');
-  $('subtabs').innerHTML = [
-    ['cats', 'sCats'],
-    ['insights', 'sInsights'],
-    ['compare', 'sCmp'],
-    ['smart', 'sSmart'],
-    ['prices', 'sPrices'],
-    ['report', 'sReport'],
-    ['forecast', 'sForecast']
-  ]
-    .map(([k, l]) => `<button class="${U.statSub === k ? 'on' : ''}" data-ssub="${k}">${T(l)}</button>`)
-    .join('');
+  $('subtabs').innerHTML = subBarHTML('stats', U.statSub, 'ssub');
   if (U.statSub === 'compare') return renderCompare();
   if (U.statSub === 'report') return renderReport();
   if (U.statSub === 'forecast') return renderForecast();

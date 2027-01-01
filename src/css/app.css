@@ -5832,3 +5832,30 @@ input.i.sm,
 .atadd {
   margin-top: 8px;
 }
+
+/* ---------- Settings › Tabs order (29e-tab-order.js) ---------- */
+.torow {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 10px 4px;
+  margin-bottom: 8px;
+  background: var(--surface-2);
+}
+.torow .wtrow {
+  margin-bottom: 4px;
+}
+.tosub {
+  display: block;
+  width: 100%;
+  text-align: start;
+  border: none;
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
