@@ -46,7 +46,7 @@ function txRowHTML(t) {
     if (t.note) t2 = `<bdi>${esc(t.note)}</bdi> · ` + t2;
   }
   if (t.tags && t.tags.length) t2 += t.tags.map(g => `<span class="tag">#${esc(g)}</span>`).join('');
-  return `<div class="txrow${U._flash === t.id ? ' flash' : ''}" data-edit="${t.id}"><div class="ic" style="${bg}">${ic}</div><div class="mid"><div class="t1">${t1}${t.recId ? '<span class="badge">🔁</span>' : ''}${t.splitId ? '<span class="badge">✂️</span>' : ''}${t.photos && t.photos.length ? `<span class="badge">📎${t.photos.length > 1 ? t.photos.length : ''}</span>` : ''}</div><div class="t2">${t2}</div></div><div class="amt ${cls}">${fmt(neg ? -t.amount : t.amount, tc)}${tc !== MAIN() && t.type !== 'tr' ? `<div class="muted">${T('approx', fmt(conv(t.amount, tc)))}</div>` : ''}${extraAmt}</div></div>`;
+  return `<div class="txrow${U._flash === t.id ? ' flash' : ''}" data-edit="${t.id}"><div class="ic" style="${bg}">${ic}</div><div class="mid"><div class="t1">${t1}${t.recId ? '<span class="badge">🔁</span>' : ''}${t.splitId ? '<span class="badge">✂️</span>' : ''}${t.iou ? '<span class="badge">🤝</span>' : ''}${t.photos && t.photos.length ? `<span class="badge">📎${t.photos.length > 1 ? t.photos.length : ''}</span>` : ''}</div><div class="t2">${t2}</div></div><div class="amt ${cls}">${fmt(neg ? -t.amount : t.amount, tc)}${tc !== MAIN() && t.type !== 'tr' ? `<div class="muted">${T('approx', fmt(conv(t.amount, tc)))}</div>` : ''}${extraAmt}</div></div>`;
 }
 function dayGroupsHTML(list, emptyMsg) {
   if (!list.length)

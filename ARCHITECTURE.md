@@ -43,6 +43,7 @@
 | `27-khums.js` | Khums sub-tab (Sistani rules by default): Hijri year, per-person calculation, payments, PDF |
 | `28-guide.js` | App guide in More (chapters, search) |
 | `29b-wealth.js` | Accounts › Overview (`wData(who, E)` at any day, `wx()` details sheets), Cash per family member (`accScope()`), sub-tab editor |
+| `29f-iou.js` | Loans between accounts: the transfer switch (`t.iou`), the account-page box and list line. Core in 02: `isIou`, `iouPairs(id, upTo, skip)`, `iouSum`, `accTotal(id, upTo)` = cash + lent − borrowed, used by the Cash list, Overview (`wData`), explain, `accNet*` and khums |
 | `29e-tab-order.js` | Settings › Tabs order: bottom tabs (`S.settings.tabOrder`, `tabsOrd()` in 03) and every tab's sub-tabs (`SUBVIEWS` + `subOrder()` in 03, edited with `subTabsEditor`) |
 | `29d-asset-files.js` | Asset attachments: `a.att = [{id, k, d}]` photos in the on-device photo store (encrypted like receipts), types `ATK`, `photoIdsUsed()` for backup and the start-up clean-up |
 | `29c-compare.js` | Statistics › Compare (`renderCompare`, `cmpOn()`; every other screen gets today's figures from `cmpCtx()`). Compare months / years: periods (`pRange`, `pEnd`, `pList`), `U.cmp` + `cmpCtx()`, the compare bar, `dl()` change badges, the months/years table, asset snapshots `S.wSnap` + `wAssetsAt(E)`, `cashEnd()` |

@@ -157,6 +157,35 @@ function balance(id, upTo, inCur) {
   for (const c in m) b += conv(m[c], c, inCur);
   return b;
 }
+/* ---- loans between accounts: a transfer with t.iou = money the receiving account owes back ----
+   Money sent A → B adds to what B owes A, either as a loan or as paying back what A owed B.
+   Counted in the sender's amount, so both sides always match. */
+const isIou = t =>
+  t.type === 'tr' &&
+  !!t.iou &&
+  !!t.toAccountId &&
+  !String(t.toAccountId).startsWith('as:') &&
+  t.toAccountId !== t.accountId;
+/* {otherId: value in the main currency} — positive: the other account owes this one; negative: this one owes it */
+function iouPairs(id, upTo, skip) {
+  const m = {};
+  for (const t of S.tx) {
+    if (!isIou(t) || (upTo && t.date > upTo) || t.id === skip) continue;
+    const v = conv(t.amount, txCur(t));
+    if (t.accountId === id) m[t.toAccountId] = (m[t.toAccountId] || 0) + v;
+    else if (t.toAccountId === id) m[t.accountId] = (m[t.accountId] || 0) - v;
+  }
+  for (const k in m) if (Math.abs(m[k]) < 0.005) delete m[k];
+  return m;
+}
+function iouSum(id, upTo) {
+  let lent = 0,
+    borrowed = 0;
+  for (const v of Object.values(iouPairs(id, upTo))) v > 0 ? (lent += v) : (borrowed -= v);
+  return {lent, borrowed, net: lent - borrowed};
+}
+/* an account's total money: the cash in it + what other accounts owe it − what it owes them (main currency) */
+const accTotal = (id, upTo) => balance(id, upTo, MAIN()) + iouSum(id, upTo).net;
 const isExcl = a => !!(a && a.hidden && !a.loanId);
 function curBreak(id) {
   const m = balances(id);

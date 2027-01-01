@@ -285,7 +285,7 @@ function assetsTotal() {
 function accNet() {
   let n = 0;
   S.accounts.forEach(a => {
-    if (!isExcl(a)) n += balance(a.id, null, MAIN());
+    if (!isExcl(a)) n += accTotal(a.id);
   });
   return n;
 }
@@ -301,7 +301,7 @@ function accNetScope() {
   if (!w) return accNet();
   let n = 0;
   S.accounts.forEach(a => {
-    if (!isExcl(a) && accOwner(a) === w) n += balance(a.id, null, MAIN());
+    if (!isExcl(a) && accOwner(a) === w) n += accTotal(a.id);
   });
   return n;
 }

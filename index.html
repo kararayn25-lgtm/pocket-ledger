@@ -5877,6 +5877,18 @@ input.i.sm,
   margin-bottom: 6px;
   cursor: pointer;
 }
+
+/* ---------- loans between accounts (29f-iou.js) ---------- */
+.iurow {
+  margin: 0 0 10px;
+}
+.iuli {
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+.iubox .cdks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 </style>
 </head>
 <body>
@@ -8044,7 +8056,7 @@ function migrate() {
     })
   );
 }
-const APPV = '7.1';
+const APPV = '7.2';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS = {
@@ -8730,6 +8742,35 @@ function balance(id, upTo, inCur) {
   for (const c in m) b += conv(m[c], c, inCur);
   return b;
 }
+/* ---- loans between accounts: a transfer with t.iou = money the receiving account owes back ----
+   Money sent A → B adds to what B owes A, either as a loan or as paying back what A owed B.
+   Counted in the sender's amount, so both sides always match. */
+const isIou = t =>
+  t.type === 'tr' &&
+  !!t.iou &&
+  !!t.toAccountId &&
+  !String(t.toAccountId).startsWith('as:') &&
+  t.toAccountId !== t.accountId;
+/* {otherId: value in the main currency} — positive: the other account owes this one; negative: this one owes it */
+function iouPairs(id, upTo, skip) {
+  const m = {};
+  for (const t of S.tx) {
+    if (!isIou(t) || (upTo && t.date > upTo) || t.id === skip) continue;
+    const v = conv(t.amount, txCur(t));
+    if (t.accountId === id) m[t.toAccountId] = (m[t.toAccountId] || 0) + v;
+    else if (t.toAccountId === id) m[t.accountId] = (m[t.accountId] || 0) - v;
+  }
+  for (const k in m) if (Math.abs(m[k]) < 0.005) delete m[k];
+  return m;
+}
+function iouSum(id, upTo) {
+  let lent = 0,
+    borrowed = 0;
+  for (const v of Object.values(iouPairs(id, upTo))) v > 0 ? (lent += v) : (borrowed -= v);
+  return {lent, borrowed, net: lent - borrowed};
+}
+/* an account's total money: the cash in it + what other accounts owe it − what it owes them (main currency) */
+const accTotal = (id, upTo) => balance(id, upTo, MAIN()) + iouSum(id, upTo).net;
 const isExcl = a => !!(a && a.hidden && !a.loanId);
 function curBreak(id) {
   const m = balances(id);
@@ -9562,7 +9603,7 @@ function explain(kind) {
     const sc = typeof accScope === 'function' ? accScope() : null;
     let accs = S.accounts
       .filter(a => (!gid || a.groupId === gid) && (!sc || sc(a)))
-      .map(a => ({a, v: balance(a.id, typeof cashEnd === 'function' ? cashEnd() : null, MAIN())}));
+      .map(a => ({a, v: accTotal(a.id, typeof cashEnd === 'function' ? cashEnd() : null)}));
     const ex = accs.filter(x => isExcl(x.a) && Math.abs(x.v) > 0.005);
     let inc = accs.filter(x => !isExcl(x.a));
     if (gid && !inc.length) inc = accs;
@@ -9781,7 +9822,7 @@ function txRowHTML(t) {
     if (t.note) t2 = `<bdi>${esc(t.note)}</bdi> · ` + t2;
   }
   if (t.tags && t.tags.length) t2 += t.tags.map(g => `<span class="tag">#${esc(g)}</span>`).join('');
-  return `<div class="txrow${U._flash === t.id ? ' flash' : ''}" data-edit="${t.id}"><div class="ic" style="${bg}">${ic}</div><div class="mid"><div class="t1">${t1}${t.recId ? '<span class="badge">🔁</span>' : ''}${t.splitId ? '<span class="badge">✂️</span>' : ''}${t.photos && t.photos.length ? `<span class="badge">📎${t.photos.length > 1 ? t.photos.length : ''}</span>` : ''}</div><div class="t2">${t2}</div></div><div class="amt ${cls}">${fmt(neg ? -t.amount : t.amount, tc)}${tc !== MAIN() && t.type !== 'tr' ? `<div class="muted">${T('approx', fmt(conv(t.amount, tc)))}</div>` : ''}${extraAmt}</div></div>`;
+  return `<div class="txrow${U._flash === t.id ? ' flash' : ''}" data-edit="${t.id}"><div class="ic" style="${bg}">${ic}</div><div class="mid"><div class="t1">${t1}${t.recId ? '<span class="badge">🔁</span>' : ''}${t.splitId ? '<span class="badge">✂️</span>' : ''}${t.iou ? '<span class="badge">🤝</span>' : ''}${t.photos && t.photos.length ? `<span class="badge">📎${t.photos.length > 1 ? t.photos.length : ''}</span>` : ''}</div><div class="t2">${t2}</div></div><div class="amt ${cls}">${fmt(neg ? -t.amount : t.amount, tc)}${tc !== MAIN() && t.type !== 'tr' ? `<div class="muted">${T('approx', fmt(conv(t.amount, tc)))}</div>` : ''}${extraAmt}</div></div>`;
 }
 function dayGroupsHTML(list, emptyMsg) {
   if (!list.length)
@@ -10840,7 +10881,7 @@ function renderAccounts() {
   const inSc = a => !sc || sc(a);
   const E0 = typeof cashEnd === 'function' ? cashEnd() : null;
   S.accounts.filter(inSc).forEach(a => {
-    const m = balance(a.id, E0, MAIN());
+    const m = accTotal(a.id, E0);
     bal[a.id] = m;
     if (isExcl(a)) return;
     if (m >= 0) assets += m;
@@ -25303,7 +25344,7 @@ function assetsTotal() {
 function accNet() {
   let n = 0;
   S.accounts.forEach(a => {
-    if (!isExcl(a)) n += balance(a.id, null, MAIN());
+    if (!isExcl(a)) n += accTotal(a.id);
   });
   return n;
 }
@@ -25319,7 +25360,7 @@ function accNetScope() {
   if (!w) return accNet();
   let n = 0;
   S.accounts.forEach(a => {
-    if (!isExcl(a) && accOwner(a) === w) n += balance(a.id, null, MAIN());
+    if (!isExcl(a) && accOwner(a) === w) n += accTotal(a.id);
   });
   return n;
 }
@@ -27117,7 +27158,7 @@ function khCalc(p, d, a0) {
   const accs = S.accounts.filter(a => !a.loanId && accOwner(a) === pid && !a.khEx);
   const ids = new Set(accs.map(a => a.id));
   const accL = accs
-    .map(a => ({id: a.id, n: nm(a), v: balance(a.id, d, MAIN())}))
+    .map(a => ({id: a.id, n: nm(a), v: accTotal(a.id, d)}))
     .filter(x => Math.abs(x.v) >= 0.5)
     .sort((x, y) => y.v - x.v);
   const cash = sumV(accL);
@@ -27496,7 +27537,7 @@ function renderKhums() {
        .map(a => {
          const own = accOwner(a),
            on = own === p.id && !a.khEx;
-         const b = balance(a.id, d, MAIN());
+         const b = accTotal(a.id, d);
          const op = own !== p.id ? (own === 'none' ? T('khNotMine') : T('khOf', khPN(khPer(own)) || '?')) : '';
          return `<div class="switch khacc ${on ? '' : 'off'}"><div style="min-width:0"><b>${esc(nm(a))}</b><div class="muted" style="font-size:12px">${on ? '' : op || T('khOff')}</div></div><div class="row" style="gap:10px;flex-wrap:nowrap"><b class="${on ? '' : 'muted'}" style="white-space:nowrap">${fmt(b)}</b><label class="tg"><input type="checkbox" data-khacc="${a.id}" ${on ? 'checked' : ''}><span></span></label></div></div>`;
        })
@@ -27945,6 +27986,7 @@ const GD = {
   <details><summary>📸 مسح إيصال</summary><p>في نموذج المعاملة اضغط «صوّر الإيصال». يمكنك تصوير الإيصال الطويل على أجزاء. راجع المبلغ والأصناف قبل الحفظ؛ التطبيق يتعلّم من تصحيحاتك.</p></details>
   <details><summary>🎙️ الإدخال الصوتي</summary><p>اضغط الميكروفون وقل مثلاً «صرفت خمسة وعشرين ألف بنزين». إن ظهر رمز مثل <code>#5</code> فهو سبب الخطأ — أرسله للدعم.</p></details>
   <details><summary>👆 السحب والضغط المطوّل</summary><p>اسحب أي معاملة أو حساب أو قرض أو أصل لليمين أو اليسار لإجراء سريع، أو اضغط مطوّلاً لكل الإجراءات. غيّر الأزرار من المزيد › الإيماءات.</p></details>
+  <details><summary>🤝 القروض بين الحسابات</summary><p>عند التحويل بين حسابين فعّل <b>قرض بين الحسابات</b>: الحساب المستلم يصبح مديناً للمرسل. كل حساب يعرض <b>مجموع المال</b> = النقد فيه + ما أقرضه − ما اقترضه، وتحت اسمه النقد والقروض. في صفحة الحساب ترى لكل حساب آخر ما له أو عليه، مع زر «استرداد» أو «سداد»، ويُقبل السداد الجزئي. التحويل بالعكس مع تفعيل المفتاح يُحسب سداداً تلقائياً. بين حسابات الشخص نفسه لا يتغير مجموعه، وبين أفراد العائلة يُحسب لكل فرد ما له وما عليه، ومنه الخمس.</p></details>
   <details><summary>🔀 ترتيب التبويبات</summary><p>من <b>الإعدادات › المظهر › ترتيب التبويبات</b>: استخدم ▲ ▼ لوضع أي تبويب سفلي قبل أو بعد غيره، واضغط قائمة التبويبات الفرعية تحت كل تبويب لترتيبها وتغيير أسمائها. يمكنك أيضاً الضغط مطوّلاً على أي تبويب فرعي. زر «افتراضي» يعيد كل شيء كما كان.</p></details>
   <details><summary>📎 مرفقات الأصول</summary><p>في نموذج الأصل أو صفحة تفاصيله اضغط <b>إضافة صورة</b> لتصوير أو اختيار صورة الإيصال أو الأصل نفسه أو مستند (سند، عقد، ضمان). اختر نوع الصور قبل الإضافة، أو اضغط عنوان الصورة لتغييره، واضغط الصورة لتكبيرها. الصور تبقى على جهازك فقط وتُشفَّر برمز القفل وتدخل في النسخة الاحتياطية. صور معاملة الشراء تظهر معها تلقائياً.</p></details>
   <details><summary>📈 مقارنة الأشهر والسنوات</summary><p>في <b>الإحصائيات › مقارنة</b>: اختر «شهري» أو «سنوي»، ثم <b>الفترة</b> و<b>مقارنة مع</b>. يظهر بجانب كل رقم (صافي الثروة، النقد، الأصول، الالتزامات، الدخل والمصروف) الفرق ▲/▼ ونسبته، وفي التفاصيل «كان X» لكل حساب وأصل. زر <b>جدول</b> يعرض الأشهر أو السنوات جنباً إلى جنب، واضغط أي صف لفتح تلك الفترة. تبويب الحسابات يعرض الأرقام الحالية فقط. أرصدة الحسابات في الماضي دقيقة؛ قيم الأصول تُحفظ كل شهر من الآن، وما قبل ذلك تقديري بسعر اليوم ومعلَّم بـ ≈.</p></details>
@@ -28040,6 +28082,7 @@ const GD = {
       b: `<details><summary>📸 Scan a receipt</summary><p>In the entry form tap “Scan receipt”. Long receipts can be shot in parts. Check the amount and items before saving.</p></details>
   <details><summary>🎙️ Voice</summary><p>Tap the mic and say e.g. “spent 25,000 fuel”. A code like <code>#5</code> tells support what failed.</p></details>
   <details><summary>👆 Swipe & hold</summary><p>Swipe any row left or right for quick actions, or hold for all of them. Change them in More › Gestures.</p></details>
+  <details><summary>🤝 Loans between accounts</summary><p>When transferring between two accounts, turn on <b>Loan between accounts</b>: the receiving account then owes the sender. Each account shows its <b>total money</b> = cash in it + what it lent − what it borrowed, with the cash and loans under its name. The account page lists every other account it owes or is owed by, with "Get it back" or "Pay back"; part payments are fine. A transfer the other way with the switch on counts as paying back. Between one person's own accounts their total does not change; between family members each person's share, and khums, includes what they owe or are owed.</p></details>
   <details><summary>🔀 Tabs order</summary><p>In <b>Settings › Appearance › Tabs order</b>: use ▲ ▼ to put any bottom tab before or after another, and tap the sub-tab list under a tab to move and rename its sub-tabs. You can also long-press any sub-tab. "Default" puts everything back.</p></details>
   <details><summary>📎 Asset attachments</summary><p>In the asset form or its details, tap <b>Add photo</b> to take or pick a photo of the receipt, the item itself or a document (deed, contract, warranty). Pick the type before adding, or tap a photo's label to change it; tap the photo to enlarge it. Photos stay on your device, are encrypted with your passcode and go into backups. Photos of the purchase transaction show with them automatically.</p></details>
   <details><summary>📈 Compare months and years</summary><p>In <b>Statistics › Compare</b>: pick Monthly or Yearly, then the <b>Period</b> and what to <b>Compare with</b>. Every number (net worth, cash, assets, liabilities, income and spending) shows the change ▲/▼ and its %, and the details show "was X" for each account and asset. <b>Table</b> lists months or years side by side; tap a row to open that period. The Accounts tab shows today's figures only. Past account balances are exact; asset values are saved every month from now on, earlier ones are estimated at today's value and marked ≈.</p></details>
@@ -28555,7 +28598,7 @@ function wData(who, E) {
   const past = E && E < todayS();
   const accs = S.accounts
     .filter(a => !isExcl(a) && (!who || accOwner(a) === who))
-    .map(a => ({a, v: balance(a.id, past ? E : null, MAIN())}))
+    .map(a => ({a, v: accTotal(a.id, past ? E : null)}))
     .filter(x => Math.abs(x.v) > 0.005);
   const cash = accs.filter(x => !x.a.loanId && x.v > 0),
     lent = accs.filter(x => x.a.loanId && x.v > 0),
@@ -29149,7 +29192,7 @@ hook('accounts:after', () => {
   /* the comparison: hero, each account */
   if (X.EB) {
     const inSc = a => !isExcl(a) && (!w || accOwner(a) === w);
-    const tot = E => S.accounts.filter(inSc).reduce((s, a) => s + balance(a.id, E, MAIN()), 0);
+    const tot = E => S.accounts.filter(inSc).reduce((s, a) => s + accTotal(a.id, E), 0);
     const big = hero.querySelector('.big');
     if (big)
       big.insertAdjacentHTML(
@@ -29160,8 +29203,8 @@ hook('accounts:after', () => {
       const end = r.lastElementChild;
       if (!end || end.querySelector('.wdl')) return;
       const id = r.dataset.acct;
-      const now = balance(id, X.cur ? null : X.EA, MAIN()),
-        then = balance(id, X.EB, MAIN());
+      const now = accTotal(id, X.cur ? null : X.EA),
+        then = accTotal(id, X.EB);
       end.insertAdjacentHTML('beforeend', `<div>${dl(now, then, now < 0)}</div>`);
     });
   }
@@ -29808,6 +29851,200 @@ function tabsOrderEditor() {
   };
   draw();
 }
+/* ================= Loans between accounts =================
+   A transfer with t.iou: the receiving account owes the money back (core: isIou, iouPairs, iouSum, accTotal in 02).
+   Sending money back the other way with the same switch pays it off. Each account shows its total money
+   = cash in it + lent − borrowed. Between two accounts of one person it cancels out in that person's totals. */
+Object.assign(I18N.en, {
+  iuSw: '🤝 Loan between accounts',
+  iuSwH: 'The receiving account owes this money back.',
+  iuLend: '{0} lends {1} {2}.',
+  iuRepay: '{0} pays back {1} to {2} (owes {3}).',
+  iuRepayAll: '{0} pays back all it owes {1} ({2}).',
+  iuOver: '{0} pays back {1} and lends {2} more.',
+  iuTitle: 'Between accounts',
+  iuTot: 'Total money',
+  iuCash: 'Cash in the account',
+  iuLent: 'Lent to accounts',
+  iuBor: 'Borrowed from accounts',
+  iuOwesMe: 'owes this account',
+  iuIOwe: 'this account owes',
+  iuCollect: 'Get it back',
+  iuPay: 'Pay back',
+  iuLendB: 'Lend to an account',
+  iuBorB: 'Borrow from an account',
+  iuNone: 'No loans with other accounts.',
+  iuLi: '💵 {0} · 🤝 {1}',
+  iuNoteL: 'Loan',
+  iuNoteR: 'Paid back',
+  iuHow: 'Total money = cash in the account + what other accounts owe it − what it owes them.'
+});
+Object.assign(I18N.ar, {
+  iuSw: '🤝 قرض بين الحسابات',
+  iuSwH: 'الحساب المستلم يجب أن يُرجع هذا المبلغ.',
+  iuLend: '{0} يُقرض {1} مبلغ {2}.',
+  iuRepay: '{0} يسدّد {1} إلى {2} (عليه {3}).',
+  iuRepayAll: '{0} يسدّد كل ما عليه لـ {1} ({2}).',
+  iuOver: '{0} يسدّد {1} ويُقرض {2} إضافية.',
+  iuTitle: 'بين الحسابات',
+  iuTot: 'مجموع المال',
+  iuCash: 'النقد في الحساب',
+  iuLent: 'أقرض حسابات',
+  iuBor: 'اقترض من حسابات',
+  iuOwesMe: 'عليه لهذا الحساب',
+  iuIOwe: 'على هذا الحساب له',
+  iuCollect: 'استرداد',
+  iuPay: 'سداد',
+  iuLendB: 'إقراض حساب',
+  iuBorB: 'اقتراض من حساب',
+  iuNone: 'لا توجد قروض مع حسابات أخرى.',
+  iuLi: '💵 {0} · 🤝 {1}',
+  iuNoteL: 'قرض',
+  iuNoteR: 'سداد',
+  iuHow: 'مجموع المال = النقد في الحساب + ما على الحسابات الأخرى له − ما عليه لها.'
+});
+const iuOk = id => {
+  const a = id && !String(id).startsWith('as:') && acc(id);
+  return !!(a && !a.loanId);
+};
+
+/* ---------- transfer form: the switch and what it will do ---------- */
+hook('txForm:fields', (t, type) => (type === 'tr' ? `<div id="tIouRow" class="iurow"></div>` : ''));
+function iouHint(t) {
+  const from = $('tAcc') && $('tAcc').value,
+    to = $('tTo') && $('tTo').value;
+  if (!iuOk(from) || !iuOk(to) || from === to) return '';
+  const amt = calc(($('tAmt') && $('tAmt').value) || '') || 0;
+  const v = amt ? conv(amt, ($('tCur') && $('tCur').value) || accCur(from)) : 0;
+  /* what "from" owes "to" now, leaving out this transfer when editing it */
+  const owes = -(iouPairs(from, null, t.id)[to] || 0);
+  const A = esc(nm(acc(from))),
+    B = esc(nm(acc(to)));
+  if (owes > 0.005 && v) {
+    if (Math.abs(v - owes) < 0.5) return T('iuRepayAll', A, B, fmt(owes));
+    if (v < owes) return T('iuRepay', A, fmt(v), B, fmt(owes));
+    return T('iuOver', A, fmt(owes), fmt(v - owes));
+  }
+  return v ? T('iuLend', A, B, fmt(v)) : T('iuSwH');
+}
+hook('txForm:bind', (t, type) => {
+  const row = $('tIouRow');
+  if (!row) return;
+  const sync = () => {
+    if ($('tIou')) t.iou = $('tIou').checked;
+    const from = $('tAcc') && $('tAcc').value,
+      to = $('tTo') && $('tTo').value;
+    if (!iuOk(from) || !iuOk(to) || from === to) {
+      row.innerHTML = '';
+      row.style.display = 'none';
+      return;
+    }
+    row.style.display = '';
+    row.innerHTML = `<label class="cdchk"><input type="checkbox" id="tIou" ${t.iou ? 'checked' : ''}> <span><b>${T('iuSw')}</b>${t.iou ? `<br><small class="muted">${iouHint(t)}</small>` : ''}</span></label>`;
+    $('tIou').onchange = sync;
+  };
+  sync();
+  $('tAcc').addEventListener('change', sync);
+  if ($('tTo')) $('tTo').addEventListener('change', sync);
+  if ($('tAmt')) $('tAmt').addEventListener('input', () => t.iou && sync());
+});
+hook('txForm:keep', t => {
+  if ($('tIou')) t.iou = $('tIou').checked;
+});
+hook('txForm:build', (t, o, type) => {
+  if (type === 'tr' && t.iou && iuOk(o.accountId) && iuOk(o.toAccountId)) o.iou = 1;
+});
+
+/* ---------- accounts list: cash and loans under the name (the number shown is the total) ---------- */
+hook('accounts:after', () => {
+  if (U.tab !== 'accounts' || U.acctView) return;
+  $('main')
+    .querySelectorAll('[data-acct]')
+    .forEach(el => {
+      if (el.querySelector('.iuli')) return;
+      const s = iouSum(el.dataset.acct, typeof cashEnd === 'function' ? cashEnd() : null);
+      if (!s.lent && !s.borrowed) return;
+      const bits = [];
+      if (s.lent) bits.push(`<span class="inc">↗ ${fmt(s.lent)}</span>`);
+      if (s.borrowed) bits.push(`<span class="exp">↙ ${fmt(s.borrowed)}</span>`);
+      el.querySelector('.grow').insertAdjacentHTML(
+        'beforeend',
+        `<div class="iuli muted">💵 ${fmt(balance(el.dataset.acct, null, MAIN()))} · 🤝 ${bits.join(' · ')}</div>`
+      );
+    });
+});
+
+/* ---------- account page: total · cash · lent · borrowed, and each other account ---------- */
+function iouBoxHTML(a) {
+  const p = iouPairs(a.id),
+    s = iouSum(a.id),
+    cash = balance(a.id, null, MAIN());
+  const k = (cls, l, v) =>
+    `<div class="kpi cdk ${cls}"><span class="l">${l}</span><span class="v ${v < 0 ? 'exp' : ''}" data-count="${v}">${fmt(v)}</span></div>`;
+  const rows = Object.entries(p)
+    .sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))
+    .map(([id, v]) => {
+      const o = acc(id);
+      return `<div class="li"><div class="grow" style="min-width:0"><b>${esc(o ? nm(o) : '?')}</b><div class="muted">${T(v > 0 ? 'iuOwesMe' : 'iuIOwe')}</div></div><div style="text-align:end"><b class="${v > 0 ? 'inc' : 'exp'}">${fmt(Math.abs(v))}</b><div><button class="btn ghost sm" data-iupay="${id}">${v > 0 ? '↩️ ' + T('iuCollect') : '💸 ' + T('iuPay')}</button></div></div></div>`;
+    })
+    .join('');
+  return `<div class="card iubox" id="iuBox"><h3><span>🤝 ${T('iuTitle')}</span></h3>
+  <div class="cdin"><div class="cdks">${k('t', T('iuTot'), cash + s.net)}${k('r', '💵 ' + T('iuCash'), cash)}${k('c', '↗ ' + T('iuLent'), s.lent)}${k('c', '↙ ' + T('iuBor'), -s.borrowed)}</div>
+  <div class="muted" style="font-size:12px;margin-top:6px">${T('iuHow')}</div></div>
+  <div class="list">${rows || `<div class="li muted">${T('iuNone')}</div>`}</div>
+  <div class="row cdbtns" style="padding:10px 14px"><button class="btn ghost sm" data-iunew="lend">↗ ${T('iuLendB')}</button><button class="btn ghost sm" data-iunew="bor">↙ ${T('iuBorB')}</button></div></div>`;
+}
+function iouOther(a) {
+  const o = S.accounts.find(x => x.id !== a.id && !x.loanId);
+  return o ? o.id : '';
+}
+hook('account:after', a => {
+  if (U.tab !== 'accounts' || a.loanId || $('iuBox')) return;
+  if (S.accounts.filter(x => !x.loanId).length < 2) return;
+  /* the big number on top is the total money too, as in the list */
+  const s0 = iouSum(a.id);
+  const big = $('main').querySelector('.hero .big');
+  if (big && (s0.lent || s0.borrowed)) {
+    const tot = accTotal(a.id);
+    big.dataset.count = tot;
+    big.textContent = fmt(tot);
+    const w = $('main').querySelector('.hero .lbl .w');
+    if (w) w.textContent = T('iuTot');
+  }
+  const anchor = $('cdBox') || $('main').querySelector('.hero');
+  anchor
+    ? anchor.insertAdjacentHTML('afterend', iouBoxHTML(a))
+    : $('main').insertAdjacentHTML('beforeend', iouBoxHTML(a));
+  const box = $('iuBox');
+  box.querySelectorAll('[data-iupay]').forEach(
+    b =>
+      (b.onclick = () => {
+        const o = b.dataset.iupay,
+          v = iouPairs(a.id)[o] || 0;
+        /* v > 0: the other account pays this one; v < 0: this account pays the other */
+        const from = v > 0 ? o : a.id,
+          to = v > 0 ? a.id : o;
+        const cur = accCur(from);
+        txForm({
+          type: 'tr',
+          accountId: from,
+          toAccountId: to,
+          iou: 1,
+          cur,
+          amount: rnd(conv(Math.abs(v), MAIN(), cur), cur),
+          note: T('iuNoteR')
+        });
+      })
+  );
+  box.querySelectorAll('[data-iunew]').forEach(
+    b =>
+      (b.onclick = () => {
+        const lend = b.dataset.iunew === 'lend',
+          o = iouOther(a);
+        txForm({type: 'tr', accountId: lend ? a.id : o, toAccountId: lend ? o : a.id, iou: 1, note: T('iuNoteL')});
+      })
+  );
+});
 /* ================= Boot ================= */
 /* Walletti app icons: 10 motifs × 20 palettes = 100 (index 0 = the original icon) */
 var PLI = (function () {

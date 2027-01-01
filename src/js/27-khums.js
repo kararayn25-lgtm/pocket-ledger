@@ -435,7 +435,7 @@ function khCalc(p, d, a0) {
   const accs = S.accounts.filter(a => !a.loanId && accOwner(a) === pid && !a.khEx);
   const ids = new Set(accs.map(a => a.id));
   const accL = accs
-    .map(a => ({id: a.id, n: nm(a), v: balance(a.id, d, MAIN())}))
+    .map(a => ({id: a.id, n: nm(a), v: accTotal(a.id, d)}))
     .filter(x => Math.abs(x.v) >= 0.5)
     .sort((x, y) => y.v - x.v);
   const cash = sumV(accL);
@@ -814,7 +814,7 @@ function renderKhums() {
        .map(a => {
          const own = accOwner(a),
            on = own === p.id && !a.khEx;
-         const b = balance(a.id, d, MAIN());
+         const b = accTotal(a.id, d);
          const op = own !== p.id ? (own === 'none' ? T('khNotMine') : T('khOf', khPN(khPer(own)) || '?')) : '';
          return `<div class="switch khacc ${on ? '' : 'off'}"><div style="min-width:0"><b>${esc(nm(a))}</b><div class="muted" style="font-size:12px">${on ? '' : op || T('khOff')}</div></div><div class="row" style="gap:10px;flex-wrap:nowrap"><b class="${on ? '' : 'muted'}" style="white-space:nowrap">${fmt(b)}</b><label class="tg"><input type="checkbox" data-khacc="${a.id}" ${on ? 'checked' : ''}><span></span></label></div></div>`;
        })

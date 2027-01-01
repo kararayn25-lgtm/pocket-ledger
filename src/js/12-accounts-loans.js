@@ -13,7 +13,7 @@ function renderAccounts() {
   const inSc = a => !sc || sc(a);
   const E0 = typeof cashEnd === 'function' ? cashEnd() : null;
   S.accounts.filter(inSc).forEach(a => {
-    const m = balance(a.id, E0, MAIN());
+    const m = accTotal(a.id, E0);
     bal[a.id] = m;
     if (isExcl(a)) return;
     if (m >= 0) assets += m;

@@ -107,7 +107,7 @@ function wData(who, E) {
   const past = E && E < todayS();
   const accs = S.accounts
     .filter(a => !isExcl(a) && (!who || accOwner(a) === who))
-    .map(a => ({a, v: balance(a.id, past ? E : null, MAIN())}))
+    .map(a => ({a, v: accTotal(a.id, past ? E : null)}))
     .filter(x => Math.abs(x.v) > 0.005);
   const cash = accs.filter(x => !x.a.loanId && x.v > 0),
     lent = accs.filter(x => x.a.loanId && x.v > 0),
@@ -701,7 +701,7 @@ hook('accounts:after', () => {
   /* the comparison: hero, each account */
   if (X.EB) {
     const inSc = a => !isExcl(a) && (!w || accOwner(a) === w);
-    const tot = E => S.accounts.filter(inSc).reduce((s, a) => s + balance(a.id, E, MAIN()), 0);
+    const tot = E => S.accounts.filter(inSc).reduce((s, a) => s + accTotal(a.id, E), 0);
     const big = hero.querySelector('.big');
     if (big)
       big.insertAdjacentHTML(
@@ -712,8 +712,8 @@ hook('accounts:after', () => {
       const end = r.lastElementChild;
       if (!end || end.querySelector('.wdl')) return;
       const id = r.dataset.acct;
-      const now = balance(id, X.cur ? null : X.EA, MAIN()),
-        then = balance(id, X.EB, MAIN());
+      const now = accTotal(id, X.cur ? null : X.EA),
+        then = accTotal(id, X.EB);
       end.insertAdjacentHTML('beforeend', `<div>${dl(now, then, now < 0)}</div>`);
     });
   }
