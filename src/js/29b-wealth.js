@@ -628,7 +628,8 @@ function renderOverview() {
   o += `<div class="card"><h3><span>🩺 ${T('wHealth')}</span></h3><div class="wsts">${st('debt', T('wDebt'), pctS(rA[0]), rA[0] > 40 ? 'exp' : '', rB ? dlP(rA[0], rB[0], 1) : '')}${st('liq', T('wLiq'), pctS(rA[1]), '', rB ? dlP(rA[1], rB[1]) : '')}${st('cover', T('wCover'), rA[2] != null ? pctS(rA[2]) : '∞', '', rB && rA[2] != null && rB[2] != null ? dlP(rA[2], rB[2]) : '')}</div></div>`;
   const perT = X.cur ? T(X.t === 'y' ? 'cmpThisY' : 'wMonth') : esc(pLabel(X.t, X.a));
   o += `<div class="card"><h3><span>🗓️ ${perT}</span><span class="muted" style="font-size:12px">${vsT}</span></h3><div class="wsts">${st('min', T('wIn'), fmt(M.incT), 'inc', MB ? dl(M.incT, MB.incT) : '')}${st('mout', T('wOut'), fmt(M.expT), 'exp', MB ? dl(M.expT, MB.expT, 1) : '')}${st('msave', T('wSaved'), fmt(sv), sv < 0 ? 'exp' : 'inc', MB ? dl(sv, svB) : '')}${st('msave', T('wRate'), M.incT ? pctS(pct(sv, M.incT)) : '—', '', MB && MB.incT && M.incT ? dlP(pct(sv, M.incT), pct(svB, MB.incT)) : '')}</div></div>`;
-  o += `<div class="row" style="justify-content:center;margin:4px 0 12px"><button class="btn ghost sm" id="wTabs">✏️ ${T('wTabs')}</button></div>`;
+  if (U.tab === 'accounts')
+    o += `<div class="row" style="justify-content:center;margin:4px 0 12px"><button class="btn ghost sm" id="wTabs">✏️ ${T('wTabs')}</button></div>`;
   $('main').innerHTML = o;
   const m = $('main');
   m.querySelectorAll('[data-wx]').forEach(
@@ -646,7 +647,7 @@ function renderOverview() {
         explain('grp:' + el.dataset.wgrp);
       })
   );
-  $('wTabs').onclick = () => subTabsEditor('accounts');
+  if ($('wTabs')) $('wTabs').onclick = () => subTabsEditor('accounts');
   cmpBind();
 }
 addSubView('accounts', {id: 'overview', label: 'acSubO', render: () => renderOverview()}, 'accounts');

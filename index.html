@@ -6369,6 +6369,7 @@ const I18N = {
     paUp: '{0} up {1}% (usually {2})',
     paDown: '{0} down {1}% (usually {2})',
     sInsights: 'Insights',
+    sCmp: 'Compare',
     sPrices: 'Prices',
     whT: '⏱️ Cost in work hours',
     whInc: 'Monthly income',
@@ -7322,6 +7323,7 @@ const I18N = {
     paUp: '{0} ارتفع {1}٪ (المعتاد {2})',
     paDown: '{0} انخفض {1}٪ (المعتاد {2})',
     sInsights: 'رؤى',
+    sCmp: 'مقارنة',
     sPrices: 'الأسعار',
     whT: '⏱️ الكلفة بساعات العمل',
     whInc: 'الدخل الشهري',
@@ -8015,7 +8017,7 @@ function migrate() {
     })
   );
 }
-const APPV = '6.9';
+const APPV = '7.0';
 /* ---------- data store: IndexedDB (no 5 MB limit), localStorage only as a fallback ----------
    A small marker in localStorage says the data lives in IndexedDB; clearing site data removes both together. */
 const DS = {
@@ -9211,6 +9213,7 @@ const SUBI = {
   report: '📑',
   forecast: '🔮',
   insights: '💡',
+  compare: '📈',
   prices: '🛒',
   smart: '🧺',
   budget: '🎯',
@@ -9290,7 +9293,7 @@ function subBarHTML(tab, cur, attr) {
 const subViewOf = (tab, cur) => SUBVIEWS[tab].find(v => v.id === cur && v.render);
 const SUBS = {
   tx: ['daily', 'calendar', 'weekly', 'monthly', 'notes'],
-  stats: ['cats', 'insights', 'smart', 'prices', 'report', 'forecast'],
+  stats: ['cats', 'insights', 'compare', 'smart', 'prices', 'report', 'forecast'],
   budget: ['budget', 'goals'],
   lsub: ['schedule', 'payments', 'balanceChart'],
   lf: ['active', 'closed']
@@ -9962,6 +9965,7 @@ function renderStats() {
   $('subtabs').innerHTML = [
     ['cats', 'sCats'],
     ['insights', 'sInsights'],
+    ['compare', 'sCmp'],
     ['smart', 'sSmart'],
     ['prices', 'sPrices'],
     ['report', 'sReport'],
@@ -9969,6 +9973,7 @@ function renderStats() {
   ]
     .map(([k, l]) => `<button class="${U.statSub === k ? 'on' : ''}" data-ssub="${k}">${T(l)}</button>`)
     .join('');
+  if (U.statSub === 'compare') return renderCompare();
   if (U.statSub === 'report') return renderReport();
   if (U.statSub === 'forecast') return renderForecast();
   if (U.statSub === 'insights') return renderInsights();
@@ -27889,7 +27894,7 @@ const GD = {
   <details><summary>🎙️ الإدخال الصوتي</summary><p>اضغط الميكروفون وقل مثلاً «صرفت خمسة وعشرين ألف بنزين». إن ظهر رمز مثل <code>#5</code> فهو سبب الخطأ — أرسله للدعم.</p></details>
   <details><summary>👆 السحب والضغط المطوّل</summary><p>اسحب أي معاملة أو حساب أو قرض أو أصل لليمين أو اليسار لإجراء سريع، أو اضغط مطوّلاً لكل الإجراءات. غيّر الأزرار من المزيد › الإيماءات.</p></details>
   <details><summary>📎 مرفقات الأصول</summary><p>في نموذج الأصل أو صفحة تفاصيله اضغط <b>إضافة صورة</b> لتصوير أو اختيار صورة الإيصال أو الأصل نفسه أو مستند (سند، عقد، ضمان). اختر نوع الصور قبل الإضافة، أو اضغط عنوان الصورة لتغييره، واضغط الصورة لتكبيرها. الصور تبقى على جهازك فقط وتُشفَّر برمز القفل وتدخل في النسخة الاحتياطية. صور معاملة الشراء تظهر معها تلقائياً.</p></details>
-  <details><summary>📈 مقارنة الأشهر والسنوات</summary><p>أعلى <b>الكلي</b> و<b>النقد</b>: اختر «شهري» أو «سنوي»، ثم <b>الفترة</b> التي تريد رؤيتها و<b>مقارنة مع</b>. يظهر بجانب كل رقم الفرق ▲/▼ ونسبته، وفي التفاصيل «كان X» لكل بند. زر <b>جدول</b> يعرض الأشهر أو السنوات جنباً إلى جنب، واضغط أي صف لفتح تلك الفترة. في <b>الأصول</b> تُقارن القيم الحالية بفترة سابقة. أرصدة الحسابات في الماضي دقيقة؛ أما قيم الأصول فتُحفظ كل شهر من الآن، وما قبل ذلك تقديري بسعر اليوم ومعلَّم بـ ≈.</p></details>
+  <details><summary>📈 مقارنة الأشهر والسنوات</summary><p>في <b>الإحصائيات › مقارنة</b>: اختر «شهري» أو «سنوي»، ثم <b>الفترة</b> و<b>مقارنة مع</b>. يظهر بجانب كل رقم (صافي الثروة، النقد، الأصول، الالتزامات، الدخل والمصروف) الفرق ▲/▼ ونسبته، وفي التفاصيل «كان X» لكل حساب وأصل. زر <b>جدول</b> يعرض الأشهر أو السنوات جنباً إلى جنب، واضغط أي صف لفتح تلك الفترة. تبويب الحسابات يعرض الأرقام الحالية فقط. أرصدة الحسابات في الماضي دقيقة؛ قيم الأصول تُحفظ كل شهر من الآن، وما قبل ذلك تقديري بسعر اليوم ومعلَّم بـ ≈.</p></details>
   <details><summary>📊 الحسابات: الكلي · النقد · الأصول · الخمس</summary><p><b>الكلي</b> يجمع النقد والأصول والديون لك والالتزامات، مع المؤشرات وتطوّر الثروة وتوزيعها على أفراد العائلة. اضغط أي رقم لترى تفاصيله وطريقة حسابه. <b>النقد</b> فيه تبويب لكل فرد. لتغيير أسماء التبويبات وترتيبها: اضغط مطوّلاً على أي تبويب، أو زر «ترتيب وتسمية التبويبات» أسفل الكلي.</p></details>
   <details><summary>💳 بطاقة مع كاش معي</summary><p>عدّل الحساب (مثلاً «Card») وفعّل «بطاقة مع كاش منفصل معي». كل تحويل وارد إليه يُحسب <b>كاشاً معك</b> إلا إذا علّمت «أُودع فعلاً في البطاقة». المصروف يُخصم من البطاقة، أو من الكاش إن علّمت «دُفع من الكاش». صفحة الحساب تعرض: المجموع · في البطاقة فعلاً · الكاش معك، مع أزرار الإيداع والسحب والضبط. اضغط «الكاش معك» لترى كل بند.</p></details>
   <details><summary>💎 إضافة أصل</summary><p>الحسابات › الأصول › إضافة أصل. اختر النوع واملأ التفاصيل والحساب التابع له. لشراء أصل من حساب: معاملة نقل › «إلى» › 💎 شراء أصل جديد.</p></details>
@@ -27983,7 +27988,7 @@ const GD = {
   <details><summary>🎙️ Voice</summary><p>Tap the mic and say e.g. “spent 25,000 fuel”. A code like <code>#5</code> tells support what failed.</p></details>
   <details><summary>👆 Swipe & hold</summary><p>Swipe any row left or right for quick actions, or hold for all of them. Change them in More › Gestures.</p></details>
   <details><summary>📎 Asset attachments</summary><p>In the asset form or its details, tap <b>Add photo</b> to take or pick a photo of the receipt, the item itself or a document (deed, contract, warranty). Pick the type before adding, or tap a photo's label to change it; tap the photo to enlarge it. Photos stay on your device, are encrypted with your passcode and go into backups. Photos of the purchase transaction show with them automatically.</p></details>
-  <details><summary>📈 Compare months and years</summary><p>At the top of <b>Overview</b> and <b>Cash</b>: pick Monthly or Yearly, then the <b>Period</b> to view and what to <b>Compare with</b>. Every number shows the change ▲/▼ and its %, and the details show "was X" for each line. <b>Table</b> lists months or years side by side; tap a row to open that period. On <b>Assets</b>, today's values are compared with an earlier period. Past account balances are exact; asset values are saved every month from now on, earlier ones are estimated at today's value and marked ≈.</p></details>
+  <details><summary>📈 Compare months and years</summary><p>In <b>Statistics › Compare</b>: pick Monthly or Yearly, then the <b>Period</b> and what to <b>Compare with</b>. Every number (net worth, cash, assets, liabilities, income and spending) shows the change ▲/▼ and its %, and the details show "was X" for each account and asset. <b>Table</b> lists months or years side by side; tap a row to open that period. The Accounts tab shows today's figures only. Past account balances are exact; asset values are saved every month from now on, earlier ones are estimated at today's value and marked ≈.</p></details>
   <details><summary>📊 Accounts: Overview · Cash · Assets · Khums</summary><p><b>Overview</b> adds up cash, assets, money owed to you and liabilities, with indicators, the net-worth trend and a split per family member. Tap any number to see its details and how it is worked out. <b>Cash</b> has a tab for each family member. To rename or reorder the tabs: long-press any tab, or use “Arrange & rename tabs” at the bottom of Overview.</p></details>
   <details><summary>💳 Card with cash in hand</summary><p>Edit the account (e.g. “Card”) and switch on “Card with separate cash in hand”. Every transfer into it counts as <b>cash with you</b> unless you tick “Really deposited to the card”. Spending comes off the card, or off the cash if you tick “Paid from the cash with me”. The account page shows Total · On the card · Cash with you, with put / take / set buttons. Tap “Cash with you” to see every item.</p></details>
   <details><summary>💎 Add an asset</summary><p>Accounts › Assets › Add asset. To buy one from an account: a transfer › “To” › 💎 Buy a new asset.</p></details>
@@ -29017,7 +29022,8 @@ function renderOverview() {
   o += `<div class="card"><h3><span>🩺 ${T('wHealth')}</span></h3><div class="wsts">${st('debt', T('wDebt'), pctS(rA[0]), rA[0] > 40 ? 'exp' : '', rB ? dlP(rA[0], rB[0], 1) : '')}${st('liq', T('wLiq'), pctS(rA[1]), '', rB ? dlP(rA[1], rB[1]) : '')}${st('cover', T('wCover'), rA[2] != null ? pctS(rA[2]) : '∞', '', rB && rA[2] != null && rB[2] != null ? dlP(rA[2], rB[2]) : '')}</div></div>`;
   const perT = X.cur ? T(X.t === 'y' ? 'cmpThisY' : 'wMonth') : esc(pLabel(X.t, X.a));
   o += `<div class="card"><h3><span>🗓️ ${perT}</span><span class="muted" style="font-size:12px">${vsT}</span></h3><div class="wsts">${st('min', T('wIn'), fmt(M.incT), 'inc', MB ? dl(M.incT, MB.incT) : '')}${st('mout', T('wOut'), fmt(M.expT), 'exp', MB ? dl(M.expT, MB.expT, 1) : '')}${st('msave', T('wSaved'), fmt(sv), sv < 0 ? 'exp' : 'inc', MB ? dl(sv, svB) : '')}${st('msave', T('wRate'), M.incT ? pctS(pct(sv, M.incT)) : '—', '', MB && MB.incT && M.incT ? dlP(pct(sv, M.incT), pct(svB, MB.incT)) : '')}</div></div>`;
-  o += `<div class="row" style="justify-content:center;margin:4px 0 12px"><button class="btn ghost sm" id="wTabs">✏️ ${T('wTabs')}</button></div>`;
+  if (U.tab === 'accounts')
+    o += `<div class="row" style="justify-content:center;margin:4px 0 12px"><button class="btn ghost sm" id="wTabs">✏️ ${T('wTabs')}</button></div>`;
   $('main').innerHTML = o;
   const m = $('main');
   m.querySelectorAll('[data-wx]').forEach(
@@ -29035,7 +29041,7 @@ function renderOverview() {
         explain('grp:' + el.dataset.wgrp);
       })
   );
-  $('wTabs').onclick = () => subTabsEditor('accounts');
+  if ($('wTabs')) $('wTabs').onclick = () => subTabsEditor('accounts');
   cmpBind();
 }
 addSubView('accounts', {id: 'overview', label: 'acSubO', render: () => renderOverview()}, 'accounts');
@@ -29315,8 +29321,14 @@ function cmpState() {
   if (c.b === undefined) c.b = pPrev(c.t, c.a);
   return c;
 }
-/* what each tab reads: {A: [t, k], B: [t, k] | null, EA, EB} — Assets always shows "now" */
+/* comparing lives in Statistics › Compare; every other screen shows today's figures */
+const cmpOn = () => U.tab === 'stats' && U.statSub === 'compare';
+/* what a screen reads: {t, a, b ('' = no comparison), EA, EB, cur} */
 function cmpCtx(nowOnly) {
+  if (!cmpOn()) {
+    const k = pCurKey('m');
+    return {t: 'm', a: k, b: '', EA: pEnd('m', k), EB: null, cur: true};
+  }
   const c = cmpState();
   const a = nowOnly ? pCurKey(c.t) : c.a;
   return {
@@ -29329,6 +29341,7 @@ function cmpCtx(nowOnly) {
   };
 }
 function cmpBarHTML(nowOnly) {
+  if (!cmpOn()) return '';
   const c = cmpState();
   const l = pList(c.t, 60);
   /* the month picker is narrow on phones: the long "(this month)" note is kept for years only */
@@ -29466,50 +29479,15 @@ function cmpTable() {
 
 /* ---------- Cash tab: the period it shows ---------- */
 function cashEnd() {
-  if (U.tab !== 'accounts' || U.acctView || (U.accSub || subFirst('accounts')) !== 'accounts' || !U.cmp) return null;
-  const x = cmpCtx();
-  return x.cur ? null : x.EA;
+  /* the Cash tab always shows today's balances now that comparing moved to Statistics */
+  return null;
 }
 
-/* ---------- Assets tab: compare now with a past period ---------- */
-hook('assets:after', () => {
-  if (U.tab !== 'accounts' || (U.accSub || subFirst('accounts')) !== 'assets') return;
-  const m = $('main');
-  if (!$('wCmp')) {
-    const hero = m.querySelector('.hero');
-    if (hero) hero.insertAdjacentHTML('afterend', cmpBarHTML(true));
-    cmpBind();
-  }
-  const x = cmpCtx(true);
-  if (!x.EB) return;
-  const who = typeof asWho === 'function' ? asWho() : '';
-  const dA = wData(who, null),
-    dB = wData(who, x.EB);
-  const big = m.querySelector('.hero .big');
-  if (big && !m.querySelector('.hero .wchg'))
-    big.insertAdjacentHTML(
-      'afterend',
-      `<div class="wchg">${dl(dA.net, dB.net)} ${T('cmpVs', esc(pLabel(x.t, x.b)))}</div>`
-    );
-  /* each asset: its value then (when it is known, not estimated) */
-  if (!dB.est)
-    m.querySelectorAll('#asList [data-asset]').forEach(r => {
-      if (r.querySelector('.wdl')) return;
-      const a = (S.assets || []).find(z => z.id === r.dataset.asset);
-      if (!a) return;
-      const then = dB.vals[a.id] != null ? dB.vals[a.id] : 0;
-      const end = r.lastElementChild;
-      if (end) end.insertAdjacentHTML('beforeend', `<div>${dl(assetVal(a), then)}</div>`);
-    });
-  m.querySelectorAll('#asList .asgrp').forEach(g => {
-    const h = g.querySelector('h3 > span:last-child');
-    if (!h || g.querySelector('h3 .wdl')) return;
-    const ids = [...g.querySelectorAll('[data-asset]')].map(r => r.dataset.asset);
-    const now = ids.reduce((s, id) => s + dA.val(id), 0),
-      then = ids.reduce((s, id) => s + dB.val(id), 0);
-    h.insertAdjacentHTML('beforeend', ` ${dl(now, then)}`);
-  });
-});
+/* ---------- Statistics › Compare: net worth, cash, assets and the month's flows, any two periods ---------- */
+function renderCompare() {
+  renderOverview();
+  $('title').textContent = T('titleStats');
+}
 /* ================= Asset attachments: photos of the receipt, the item, documents =================
    a.att = [{id, k, d}] — id is a key in the on-device photo store (IDB, encrypted with the passcode like
    receipt photos), k the type (ATK), d the day it was added. Photos of the transfer that paid for the asset

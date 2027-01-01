@@ -19,25 +19,25 @@ await p.evaluate(()=>{const a0=S.accounts[0];a0.initial=10000000;a0.cur='IQD';co
   const y=new Date().getFullYear();S.assets=[{id:'g1',kind:'gold',name:'ليرات',qty:2,unit:'mq',karat:21,cost:900000,costCur:'IQD',buy:(y-2)+'-01-01'},{id:'c1',kind:'car',name:'سيارة',cost:20000000,costCur:'IQD',buy:(y-3)+'-01-01',dep:10},{id:'k1',kind:'land',name:'أرض',cost:30000000,costCur:'IQD',value:36000000,khSt:'khumsed',buy:(y-5)+'-01-01'},{id:'w1',kind:'gold',name:'سوار',qty:10,unit:'g',karat:21,accId:'wacc'}];
   S.loans.push({id:'ln1',name:'سلفة',kind:'borrowed',principal:2000000,cur:'IQD',accountId:'lacc',start:todayS(),first:todayS(),date:todayS(),rate:0,term:10,freq:'monthly'});S.accounts.push({id:'lacc',name:'سلفة',groupId:(S.groups.find(g=>g.type==='loan')||S.groups[0]).id,initial:-2000000,cur:'IQD',loanId:'ln1'});save();render()});
 await p.waitForTimeout(300);
-st=await p.evaluate(()=>{const c=khCalc(khPer('me'),todayS(),todayS().slice(0,4)+'-01-01');return {cash:c.cash,cp:c.cashPart,as:c.asL.map(x=>[x.id,x.st,Math.round(x.due)]),debt:c.debtL.map(x=>[x.n,x.v,x.on]),due:c.due,tax:c.taxable}});
+st=await p.evaluate(()=>{const c=khCalc(khPer('me'),todayS(),ymd(new Date(parseD(todayS()).getTime()-100*864e5)));return {cash:c.cash,cp:c.cashPart,as:c.asL.map(x=>[x.id,x.st,Math.round(x.due)]),debt:c.debtL.map(x=>[x.n,x.v,x.on]),due:c.due,tax:c.taxable}});
 /* cash 10M − 1M khumsed = 9M; gold 2 mq unused = 1,000,000 due on whole; car used = 0; land khumsed 36M−30M = 6M; wife’s bracelet not mine */
 ok(st.cash===10000000&&st.cp===9000000&&JSON.stringify(st.as)==='[["g1","unused",1000000],["c1","used",0],["k1","khumsed",6000000]]'&&st.tax===16000000&&st.due===3200000,'calculation: cash surplus + unused gold (full) + khumsed land (increase), car exempt '+JSON.stringify(st));
 ok(st.debt.length===1&&st.debt[0][1]===2000000&&!st.debt[0][2],'borrowed loan listed, off by default');
 await p.evaluate(()=>render());await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-khd="ln1"]').click());await p.waitForTimeout(300);
-st=await p.evaluate(()=>khCalc(khPer('me'),todayS(),todayS().slice(0,4)+'-01-01').due);ok(st===2800000,'deducting the debt: (16M − 2M) × 20% = 2.8M '+st);
+st=await p.evaluate(()=>khCalc(khPer('me'),todayS(),ymd(new Date(parseD(todayS()).getTime()-100*864e5))).due);ok(st===2800000,'deducting the debt: (16M − 2M) × 20% = 2.8M '+st);
 st=await p.evaluate(()=>document.querySelector('.khhero .big').dataset.count);ok(+st===2800000,'hero shows the due '+st);
 /* asset status chips */
 await p.evaluate(()=>document.querySelector('[data-khas="c1"] [data-u="unused"]').click());await p.waitForTimeout(300);
 st=await p.evaluate(()=>({s:khSt(S.assets.find(a=>a.id==='c1')),on:document.querySelector('[data-khas="c1"] [data-u="unused"]').classList.contains('on')}));ok(st.s==='unused'&&st.on,'tap a status chip changes it');
 await p.evaluate(()=>{document.querySelector('[data-khas="c1"] [data-u="used"]').click()});await p.waitForTimeout(300);
 /* v5.8 · "bought with": khumsed / un-khumsed / mixed */
-st=await p.evaluate(()=>{const y0=todayS().slice(0,4)+'-01-01';const before=khCalc(khPer('me'),todayS(),y0);
+st=await p.evaluate(()=>{const y0=ymd(new Date(parseD(todayS()).getTime()-100*864e5));const before=khCalc(khPer('me'),todayS(),y0);
   S.assets.push({id:'m1',kind:'other',name:'مختلط',cost:2000000,costCur:'IQD',cur:'IQD',value:2200000,buy:todayS(),khUse:'unused',khSrc:'m',khPart:1500000});const c=khCalc(khPer('me'),todayS(),y0);const x=c.asL.find(z=>z.id==='m1');
   const r={st:x.st,b:x.b,due:x.due,buy:c.buyL.map(z=>z.v),dBase:before.baseEff-c.baseEff};S.assets=S.assets.filter(z=>z.id!=='m1');return r});
 ok(st.st==='mixed'&&st.b===1500000&&st.due===700000&&st.buy.join()==='1500000'&&st.dBase===1000000,'mixed: khums on the un-khumsed part + increase; the khumsed part leaves the khumsed pool '+JSON.stringify(st));
 await p.evaluate(()=>render());await p.waitForTimeout(200);
 await p.evaluate(()=>{window.prompt=()=>'400000';document.querySelector('[data-khas="g1"] [data-src="m"]').click()});await p.waitForTimeout(300);
-st=await p.evaluate(()=>{const g=S.assets.find(a=>a.id==='g1');return {src:g.khSrc,part:g.khPart,st:khSt(g),due:khCalc(khPer('me'),todayS(),todayS().slice(0,4)+'-01-01').asL.find(z=>z.id==='g1').due}});ok(st.src==='m'&&st.part===400000&&st.st==='mixed'&&st.due===600000,'tap "Mixed" asks the khumsed part '+JSON.stringify(st));
+st=await p.evaluate(()=>{const g=S.assets.find(a=>a.id==='g1');return {src:g.khSrc,part:g.khPart,st:khSt(g),due:khCalc(khPer('me'),todayS(),ymd(new Date(parseD(todayS()).getTime()-100*864e5))).asL.find(z=>z.id==='g1').due}});ok(st.src==='m'&&st.part===400000&&st.st==='mixed'&&st.due===600000,'tap "Mixed" asks the khumsed part '+JSON.stringify(st));
 await p.evaluate(()=>{document.querySelector('[data-khas="g1"] [data-src="n"]').click()});await p.waitForTimeout(300);
 st=await p.evaluate(()=>{const g=S.assets.find(a=>a.id==='g1');return [khSrc(g),g.khPart,khSt(g)]});ok(st[0]==='n'&&st[1]===undefined&&st[2]==='unused','back to un-khumsed '+JSON.stringify(st));
 st=await p.evaluate(()=>{const x=khSuggest(S.accounts[0].id,500000),y=khSuggest(S.accounts[0].id,5000000);return [x,y]});ok(st[0].src==='k'&&st[1].src==='m'&&st[1].part===1000000,'transfer purchase suggests the source from your khumsed money '+JSON.stringify(st));
@@ -46,13 +46,13 @@ st=await p.evaluate(()=>({m:document.querySelector('#asKsr [data-ksr="m"]').clas
 await p.evaluate(()=>closeModal());await p.waitForTimeout(250);
 /* exempt income */
 await p.evaluate(()=>{const ic=S.categories.inc[0];S.tx.push({id:'inh',type:'inc',date:todayS(),amount:500000,accountId:S.accounts[0].id,catId:ic.id,note:'إرث',ts:Date.now(),cur:'IQD',tags:['مخمس']});save();render()});await p.waitForTimeout(200);
-st=await p.evaluate(()=>{const c=khCalc(khPer('me'),todayS(),todayS().slice(0,4)+'-01-01');return {ex:c.exL.length,cp:c.cashPart}});ok(st.ex===1&&st.cp===9000000,'income tagged #مخمس is exempt '+JSON.stringify(st));
+st=await p.evaluate(()=>{const c=khCalc(khPer('me'),todayS(),ymd(new Date(parseD(todayS()).getTime()-100*864e5)));return {ex:c.exL.length,cp:c.cashPart}});ok(st.ex===1&&st.cp===9000000,'income tagged #مخمس is exempt '+JSON.stringify(st));
 /* wife has her own year */
 await p.evaluate(()=>document.querySelector('[data-khp="wife"]').click());await p.waitForTimeout(300);ok(await p.evaluate(()=>!!$('ksGo')&&/زوجتي/.test($('main').innerText)),'family member has their own setup');
-await p.evaluate(()=>{const w=khPer('wife');Object.assign(w,{hd:1,hm:1,start:todayS().slice(0,4)+'-01-01',base:0});save();render()});await p.waitForTimeout(200);
-st=await p.evaluate(()=>{const c=khCalc(khPer('wife'),todayS(),todayS().slice(0,4)+'-01-01');return {cash:c.cash,as:c.asL.map(x=>x.id)}});ok(st.cash===3000000&&st.as.join()==='w1','wife: her account and her bracelet only '+JSON.stringify(st));
+await p.evaluate(()=>{const w=khPer('wife');Object.assign(w,{hd:1,hm:1,start:ymd(new Date(parseD(todayS()).getTime()-100*864e5)),base:0});save();render()});await p.waitForTimeout(200);
+st=await p.evaluate(()=>{const c=khCalc(khPer('wife'),todayS(),ymd(new Date(parseD(todayS()).getTime()-100*864e5)));return {cash:c.cash,as:c.asL.map(x=>x.id)}});ok(st.cash===3000000&&st.as.join()==='w1','wife: her account and her bracelet only '+JSON.stringify(st));
 /* close my year (head moved to yesterday) */
-await p.evaluate(()=>{U.khP='me';const p=khPer('me');p.start=todayS().slice(0,4)+'-01-01';const cur=khCur(p);p.heads[cur.hy]=ymd(new Date(parseD(todayS()).getTime()-864e5));window.__hy=cur.hy;save();render()});const HY=await p.evaluate(()=>__hy);await p.waitForTimeout(300);
+await p.evaluate(()=>{U.khP='me';const p=khPer('me');p.start=ymd(new Date(parseD(todayS()).getTime()-100*864e5));const cur=khCur(p);p.heads[cur.hy]=ymd(new Date(parseD(todayS()).getTime()-864e5));window.__hy=cur.hy;save();render()});const HY=await p.evaluate(()=>__hy);await p.waitForTimeout(300);
 ok(await p.evaluate(()=>/منذ 1/.test($('khCd').innerText)),'overdue year head shows');
 await p.evaluate(()=>$('khClose').click());await p.waitForTimeout(700);
 st=await p.evaluate(()=>{const r=khYs()[0];const p=khPer('me');const g=S.assets.find(a=>a.id==='g1'),k=S.assets.find(a=>a.id==='k1');return {due:r&&r.due,hy:r&&r.hy,base:p.base,g:[khSt(g),g.khBase],k:[khSt(k),k.khBase],pay:!!$('kpSave')}});

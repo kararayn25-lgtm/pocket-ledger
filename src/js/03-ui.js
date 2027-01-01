@@ -161,6 +161,7 @@ const SUBI = {
   report: '📑',
   forecast: '🔮',
   insights: '💡',
+  compare: '📈',
   prices: '🛒',
   smart: '🧺',
   budget: '🎯',
@@ -240,7 +241,7 @@ function subBarHTML(tab, cur, attr) {
 const subViewOf = (tab, cur) => SUBVIEWS[tab].find(v => v.id === cur && v.render);
 const SUBS = {
   tx: ['daily', 'calendar', 'weekly', 'monthly', 'notes'],
-  stats: ['cats', 'insights', 'smart', 'prices', 'report', 'forecast'],
+  stats: ['cats', 'insights', 'compare', 'smart', 'prices', 'report', 'forecast'],
   budget: ['budget', 'goals'],
   lsub: ['schedule', 'payments', 'balanceChart'],
   lf: ['active', 'closed']

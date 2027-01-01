@@ -98,8 +98,14 @@ function cmpState() {
   if (c.b === undefined) c.b = pPrev(c.t, c.a);
   return c;
 }
-/* what each tab reads: {A: [t, k], B: [t, k] | null, EA, EB} — Assets always shows "now" */
+/* comparing lives in Statistics › Compare; every other screen shows today's figures */
+const cmpOn = () => U.tab === 'stats' && U.statSub === 'compare';
+/* what a screen reads: {t, a, b ('' = no comparison), EA, EB, cur} */
 function cmpCtx(nowOnly) {
+  if (!cmpOn()) {
+    const k = pCurKey('m');
+    return {t: 'm', a: k, b: '', EA: pEnd('m', k), EB: null, cur: true};
+  }
   const c = cmpState();
   const a = nowOnly ? pCurKey(c.t) : c.a;
   return {
@@ -112,6 +118,7 @@ function cmpCtx(nowOnly) {
   };
 }
 function cmpBarHTML(nowOnly) {
+  if (!cmpOn()) return '';
   const c = cmpState();
   const l = pList(c.t, 60);
   /* the month picker is narrow on phones: the long "(this month)" note is kept for years only */
@@ -249,47 +256,12 @@ function cmpTable() {
 
 /* ---------- Cash tab: the period it shows ---------- */
 function cashEnd() {
-  if (U.tab !== 'accounts' || U.acctView || (U.accSub || subFirst('accounts')) !== 'accounts' || !U.cmp) return null;
-  const x = cmpCtx();
-  return x.cur ? null : x.EA;
+  /* the Cash tab always shows today's balances now that comparing moved to Statistics */
+  return null;
 }
 
-/* ---------- Assets tab: compare now with a past period ---------- */
-hook('assets:after', () => {
-  if (U.tab !== 'accounts' || (U.accSub || subFirst('accounts')) !== 'assets') return;
-  const m = $('main');
-  if (!$('wCmp')) {
-    const hero = m.querySelector('.hero');
-    if (hero) hero.insertAdjacentHTML('afterend', cmpBarHTML(true));
-    cmpBind();
-  }
-  const x = cmpCtx(true);
-  if (!x.EB) return;
-  const who = typeof asWho === 'function' ? asWho() : '';
-  const dA = wData(who, null),
-    dB = wData(who, x.EB);
-  const big = m.querySelector('.hero .big');
-  if (big && !m.querySelector('.hero .wchg'))
-    big.insertAdjacentHTML(
-      'afterend',
-      `<div class="wchg">${dl(dA.net, dB.net)} ${T('cmpVs', esc(pLabel(x.t, x.b)))}</div>`
-    );
-  /* each asset: its value then (when it is known, not estimated) */
-  if (!dB.est)
-    m.querySelectorAll('#asList [data-asset]').forEach(r => {
-      if (r.querySelector('.wdl')) return;
-      const a = (S.assets || []).find(z => z.id === r.dataset.asset);
-      if (!a) return;
-      const then = dB.vals[a.id] != null ? dB.vals[a.id] : 0;
-      const end = r.lastElementChild;
-      if (end) end.insertAdjacentHTML('beforeend', `<div>${dl(assetVal(a), then)}</div>`);
-    });
-  m.querySelectorAll('#asList .asgrp').forEach(g => {
-    const h = g.querySelector('h3 > span:last-child');
-    if (!h || g.querySelector('h3 .wdl')) return;
-    const ids = [...g.querySelectorAll('[data-asset]')].map(r => r.dataset.asset);
-    const now = ids.reduce((s, id) => s + dA.val(id), 0),
-      then = ids.reduce((s, id) => s + dB.val(id), 0);
-    h.insertAdjacentHTML('beforeend', ` ${dl(now, then)}`);
-  });
-});
+/* ---------- Statistics › Compare: net worth, cash, assets and the month's flows, any two periods ---------- */
+function renderCompare() {
+  renderOverview();
+  $('title').textContent = T('titleStats');
+}

@@ -4,6 +4,7 @@ function renderStats() {
   $('subtabs').innerHTML = [
     ['cats', 'sCats'],
     ['insights', 'sInsights'],
+    ['compare', 'sCmp'],
     ['smart', 'sSmart'],
     ['prices', 'sPrices'],
     ['report', 'sReport'],
@@ -11,6 +12,7 @@ function renderStats() {
   ]
     .map(([k, l]) => `<button class="${U.statSub === k ? 'on' : ''}" data-ssub="${k}">${T(l)}</button>`)
     .join('');
+  if (U.statSub === 'compare') return renderCompare();
   if (U.statSub === 'report') return renderReport();
   if (U.statSub === 'forecast') return renderForecast();
   if (U.statSub === 'insights') return renderInsights();

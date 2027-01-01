@@ -15,7 +15,7 @@ const K=await p.evaluate(()=>{S.settings.lang='en';S.settings.mainCur='IQD';cons
   {id:'t3',type:'inc',date:d(m0),amount:300000,accountId:'a2',catId:ic,cur:'IQD',ts:4},
   {id:'t4',type:'exp',date:d(m0),amount:50000,accountId:'a1',catId:ec,cur:'IQD',ts:5}];
  S.assets=[{id:'x1',kind:'land',name:'Plot',value:4000000,buy:y1+'-01-01'},{id:'x2',kind:'other',name:'Ring',value:1000000,buy:d(m0)}];
- S.wSnap={};U.cmp=null;U.tab='accounts';U.accSub='overview';U.acctView=null;save();render();return {m0,m1,m2,y0,y1}});
+ S.wSnap={};U.cmp=null;U.tab='stats';U.statSub='compare';U.acctView=null;save();render();return {m0,m1,m2,y0,y1}});
 await p.waitForTimeout(300);
 /* 1 · exact balances at the end of each month */
 let v=await p.evaluate(K=>[wData('',pEnd('m',K.m2)).cashT,wData('',pEnd('m',K.m1)).cashT,wData('').cashT],K);
@@ -41,25 +41,27 @@ await p.selectOption('#cmpB','');await p.waitForTimeout(250);ok(await p.evaluate
 /* 5 · yearly */
 await p.click('[data-cmpt="y"]');await p.waitForTimeout(250);
 ok(await p.evaluate(K=>$('cmpA').value===K.y0&&$('cmpB').value===K.y1,K),'yearly: this year vs last year');
-v=await p.evaluate(K=>[wFlow(null,'y',K.y1).incT,wFlow(null,'y',K.y0).incT],K);ok(v[0]===200000&&v[1]>=300000,'yearly income per year '+v);
+v=await p.evaluate(K=>{const sum=y=>S.tx.filter(t=>t.type==='inc'&&t.date.startsWith(y)).reduce((s,t)=>s+t.amount,0);return [wFlow(null,'y',K.y1).incT,sum(K.y1),wFlow(null,'y',K.y0).incT,sum(K.y0)]},K);ok(v[0]===v[1]&&v[2]===v[3]&&v[2]>0,'yearly income per year '+v);
 /* 6 · the table */
 await p.click('#cmpTabB');await p.waitForTimeout(250);ok(await p.evaluate(()=>document.querySelectorAll('#modal .wtab tbody tr').length>=2),'table: one row per year');
 await p.click('#modal [data-tbt="m"]');await p.waitForTimeout(250);ok(await p.evaluate(()=>document.querySelectorAll('#modal .wtab tbody tr').length>=3&&/≈/.test($('modal').innerText)),'table by month, estimated values marked ≈');
 await p.click(`#modal [data-cmprow="${K.m2}"]`);await p.waitForTimeout(250);ok(await p.evaluate(K=>U.cmp.a===K.m2&&!$('ov').classList.contains('show'),K),'tapping a row opens that month');
-/* 7 · Cash tab follows the period */
-await p.evaluate(K=>{U.cmp={t:'m',a:K.m1,b:K.m2};U.accSub='accounts';U.acWho='';render()},K);await p.waitForTimeout(250);
+/* 7 · the Accounts tab shows today's figures only: no bar, no badges */
+for(const sub of ['overview','accounts','assets']){await p.evaluate(([K,sub])=>{U.cmp={t:'m',a:K.m1,b:K.m2};U.tab='accounts';U.accSub=sub;U.acWho='';render()},[K,sub]);await p.waitForTimeout(300);
+ok(await p.evaluate(()=>!$('wCmp')&&![...document.querySelectorAll('main .wdl')].some(e=>!(e.closest('.card')&&e.closest('.card').querySelector('[data-wx="trend"]')))),'accounts › '+sub+': no comparison')}
+await p.evaluate(()=>{U.accSub='accounts';render()});await p.waitForTimeout(250);
 v=await p.evaluate(()=>[...document.querySelectorAll('main .li[data-acct]')].map(r=>r.dataset.acct+':'+r.querySelector('b.inc,b.exp').innerText.replace(/[^\d-]/g,'')).join());
-ok(/a1:1500000/.test(v),'cash tab shows balances at the end of the chosen month '+v);
-ok(await p.evaluate(()=>!!document.querySelector('.hero .wchg')&&document.querySelectorAll('.li[data-acct] .wdl').length===2),'cash tab: hero and each account show the change');
-await p.evaluate(()=>explain('nw'));await p.waitForTimeout(200);ok(await p.evaluate(()=>/1,500,000/.test($('modal').innerText)),'its explanation uses the same month');await p.evaluate(()=>closeModal());
-await p.click('[data-acwho="w1"]');await p.waitForTimeout(250);ok(await p.evaluate(()=>/Zainab/.test(document.querySelector('.hero').innerText)&&!!$('wCmp')),'person + period together');
-/* 8 · Assets tab: now vs a past month */
-await p.evaluate(K=>{U.acWho='';U.cmp={t:'m',a:K.m0,b:K.m1};S.wSnap[K.m1]={x1:3500000};U.accSub='assets';render()},K);await p.waitForTimeout(300);
-ok(await p.evaluate(()=>!!$('wCmp')&&!$('cmpA')),'assets tab: bar with "now" fixed');
-v=await p.evaluate(()=>[...document.querySelectorAll('#asList [data-asset]')].map(r=>r.dataset.asset+':'+(r.querySelector('.wdl')||{}).innerText).join(' | '));
-ok(/x1:▲ \D?500,000/.test(v)&&/x2:new/.test(v),'each asset: change since the saved month, new ones marked '+v);
+ok(/a1:1450000/.test(v),'cash tab: today’s balances '+v);
+await p.evaluate(()=>{U.accSub='overview';render()});await p.waitForTimeout(800);
+ok(await p.evaluate(()=>+document.querySelector('.hero .big').dataset.count===wData('').net&&!$('wTabs')===false),'overview: today’s net worth, tab editor button still there');
+await p.evaluate(()=>wx('cash',''));await p.waitForTimeout(150);ok(await p.evaluate(()=>!/was /.test($('modal').innerText)),'accounts details sheet: no "was"');await p.evaluate(()=>closeModal());
+/* 8 · Statistics › Compare: assets compared per asset */
+await p.evaluate(K=>{U.tab='stats';U.statSub='compare';U.cmp={t:'m',a:K.m0,b:K.m1};S.wSnap[K.m1]={x1:3500000};render()},K);await p.waitForTimeout(400);
+ok(await p.evaluate(()=>!!$('wCmp')&&!$('wTabs')&&/Compare/.test($('subtabs').innerText)&&$('subtabs').querySelector('.on').dataset.ssub==='compare'),'statistics › compare: bar there, no accounts tab editor');
+await p.evaluate(()=>wx('assets',''));await p.waitForTimeout(150);
+v=await p.evaluate(()=>$('modal').innerText);ok(/was/.test(v)&&/3,500,000/.test(v),'assets sheet: each asset with its value then');await p.evaluate(()=>closeModal());
 /* 9 · Arabic + width */
-await p.evaluate(()=>{S.settings.lang='ar';U.accSub='overview';render()});await p.waitForTimeout(300);
+await p.evaluate(()=>{S.settings.lang='ar';render()});await p.waitForTimeout(300);
 ok(await p.evaluate(()=>/مقارنة مع/.test($('wCmp').innerText)&&/شهري/.test($('wCmp').innerText)),'Arabic labels');
 ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no sideways overflow');
 ok(errs.length===0,'no page errors '+errs.join(' | '));

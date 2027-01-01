@@ -8,6 +8,7 @@ await p.evaluate(()=>{S.settings.lang='ar';const a=S.accounts[0].id,E=S.categori
   const td=parseD(todayS());const D=n=>ymd(new Date(td.getTime()-n*864e5));let k=0;const add=(d,cat,amt,note,shop,type)=>S.tx.push({id:'s'+(k++),type:type||'exp',date:d,amount:amt,accountId:a,catId:cat,note:note||'',desc:'',shop,ts:Date.now()-k,cur:'IQD'});
   for(let i=1;i<=80;i+=2)add(D(i),food.id,7250,'غداء','مطعم الريف');for(let i=0;i<80;i+=5)add(D(i),tr.id,3000,'تكسي');
   for(let m=0;m<3;m++){add(D(m*30+2),(I[0]||{}).id,1500000,'راتب',null,'inc');add(D(m*30+4),E[3].id,25000,'Netflix')}
+  /* early in a month (and on 1 January) "this month / this year" would be empty */if(td.getDate()<5){add(D(0),(I[0]||{}).id,1500000,'راتب',null,'inc');add(D(0),food.id,7250,'غداء','مطعم الريف')}
   S.budgets[food.id]=150000;S.budgets[tr.id]=30000;save();render()});
 await p.waitForTimeout(400);
 /* 24 · ask */
